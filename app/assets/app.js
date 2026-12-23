@@ -1,7 +1,7 @@
 // The three screens: home, one card, all cards. Everything shown comes from the packs, whose tables were made by running the code.
 (function () {
   const A = window.Android, L = window.Logic, app = document.getElementById('app'), dlg = document.getElementById('dlg');
-  let cards = [], progress = L.empty(), view = 'home', session = null, broken = false;
+  let cards = [], progress = L.empty(), view = 'home', session = null, broken = false, waiting = null, arrived = 0, checking = false, draft = ['', ''];
   const today = () => L.day(new Date());
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const byId = id => cards.find(c => c.id === id);
@@ -28,21 +28,75 @@
 
   function home() {
     view = 'home'; session = null;
+    if (waiting) { const had = new Set(cards.map(c => c.id)); arrived += waiting.filter(c => !had.has(c.id)).length; cards = waiting; waiting = null; }
     const q = L.queue(cards, progress, today()), n = q.due.length + q.fresh.length, nx = L.next(cards, progress);
     const known = cards.filter(c => (progress.cards[c.id] || {}).box >= 3).length;
     app.innerHTML = '<h1>Code Cards</h1><p class="dim">Read the code, guess, then see what it really does.</p>' +
       (broken ? '<div class="say wrong"><b>Your progress file could not be read.</b>It was kept as progress-unreadable.json. You can restore a backup below.</div>' : '') +
+      (arrived ? '<div class="say right" id="new"><b>' + L.news(arrived) + '</b>Waiting under Start learning.</div>' : '') +
       (n ? '<p>' + q.due.length + ' to repeat, ' + q.fresh.length + ' new</p><button class="main" id="b-learn">Start learning</button>'
          : '<div class="say right"><b>Nothing to do now.</b>' + (nx ? 'The next card comes back on ' + nx + '. ' : '') + 'You can explore any card below.</div>') +
       '<h3>Your cards</h3><button class="item" id="b-all"><span>All cards</span><span class="dim">' + cards.length + ' cards, ' + known + ' known well</span></button>' +
+      '<h3>New cards</h3><button class="item" id="b-idea">New idea</button><button class="item" id="b-check">Check for new cards</button>' +
       '<h3>Your progress</h3><button class="item" id="b-backup">Save a backup</button><button class="item" id="b-restore">Restore a backup</button><button class="item" id="b-share">Share what I got wrong</button><button class="item" id="b-settings">Settings</button>';
     $('#b-settings').onclick = settings;
-    if (n) $('#b-learn').onclick = () => { session = { ids: q.due.concat(q.fresh), at: 0, right: 0 }; ask(byId(session.ids[0])); };
+    $('#b-idea').onclick = idea;
+    $('#b-check').onclick = () => A ? check(true) : message('Only in the app', 'New cards are downloaded by the installed app.');
+    if (n) $('#b-learn').onclick = () => { arrived = 0; session = { ids: q.due.concat(q.fresh), at: 0, right: 0 }; ask(byId(session.ids[0])); };
     $('#b-all').onclick = all;
     $('#b-backup').onclick = () => A ? A.saveFile('code-cards-' + today() + '.json', L.writeBackup(progress, today())) : message('Only in the app', 'Backups work in the installed app.');
     $('#b-restore').onclick = () => A ? A.openFile() : message('Only in the app', 'Backups work in the installed app.');
     $('#b-share').onclick = () => A ? A.share(L.summary(cards, progress)) : message('What you got wrong', L.summary(cards, progress));
     scrollTo(0, 0);
+  }
+  function idea() {
+    view = 'idea'; session = null;
+    app.innerHTML = '<button class="link" id="b-home">‹ Home</button><h1>New idea</h1><p class="dim">Copilot writes five cards about it and R runs them. For now: dplyr, tidyr, stringr and base R.</p>' +
+      '<label for="topic">What should the cards be about?</label><input class="words" id="topic" maxlength="120" placeholder="joins that repeat rows">' +
+      '<label for="more">What confuses you? (optional)</label><textarea id="more" maxlength="1500"></textarea>' +
+      '<button class="main" id="b-send">Open GitHub to send it</button><h3>What happens next</h3>' +
+      '<p>1. On GitHub, submit the request. It is already filled in, and everyone can read it, so write nothing private.</p><p>2. After some minutes, tell Claude: “check the new cards”. Claude reads and corrects them.</p><p>3. The app downloads them the next time you open it.</p>';
+    $('#topic').value = draft[0]; $('#more').value = draft[1];
+    const keep = () => { draft = [$('#topic').value, $('#more').value]; };
+    $('#topic').oninput = keep; $('#more').oninput = keep;
+    $('#b-home').onclick = home;
+    $('#b-send').onclick = () => {
+      const r = L.idea(draft[0], draft[1]); if (r.error) return message('Not yet', r.error);
+      if (!A) return message('Only in the app', 'Ideas are sent from the installed app.');
+      if (!A.openIdea(r.title, r.body)) message('Not opened', 'This phone has no browser.');
+    };
+    scrollTo(0, 0);
+  }
+  // New cards: the list first, then each pack one by one; the list is kept only when every pack is here.
+  const answers = {};
+  const call = (event, go) => new Promise((yes, no) => { answers[event] = (ok, text) => ok ? yes(text) : no(new Error(text)); go(); });
+  window.onFeed = (ok, text) => answers.onFeed && answers.onFeed(ok, text);
+  window.onPack = (ok, text) => answers.onPack && answers.onPack(ok, text);
+  async function check(asked) {
+    if (checking) { if (asked) message('Checking', 'The app is looking for new cards now.'); return; }
+    checking = true;
+    try {
+      const text = await call('onFeed', () => A.feedIndex()), r = L.readFeed(text);
+      if (r.error) throw new Error(r.error);
+      for (const p of r.packs) await call('onPack', () => A.feedPack(p.file, p.sha256));
+      if (!A.feedKeep(text)) throw new Error('The phone could not save them. Is its storage full?');
+      const had = new Set(cards.map(c => c.id)); waiting = await packs();
+      const n = waiting.filter(c => !had.has(c.id)).length;
+      if (view === 'home' && !dlg.open) home();
+      if (asked) message(n ? L.news(n) : 'No new cards yet', n ? 'Waiting under Start learning.' : 'You have all the cards that were checked so far.');
+    } catch (e) { if (asked) message('No new cards now', e.message); }
+    checking = false;
+  }
+  /** Every pack: those in the app, then the downloaded ones. A downloaded copy of the same pack is the newer one. */
+  async function packs() {
+    const files = (await (await fetch('packs/index.json')).json()).packs, inApp = new Set(files), more = A && A.feedRead('index.json');
+    if (more) for (const p of L.readFeed(more).packs || []) if (!files.includes(p.file)) files.push(p.file);
+    const all = [];
+    for (const f of files) {
+      const got = A ? L.readPack(A.feedRead(f)) : [];
+      all.push(got.length ? got : inApp.has(f) ? L.readPack(await (await fetch('packs/' + f)).text()) : []);
+    }
+    return L.merge(all);
   }
   function settings() {
     view = 'settings'; session = null;
@@ -137,7 +191,7 @@
   }
 
   // Called by Java.
-  window.onBack = () => { if (dlg.open) { dlg.close(); return true; } if (view === 'home') return false; if (view === 'all' || view === 'settings' || session) home(); else all(); return true; };
+  window.onBack = () => { if (dlg.open) { dlg.close(); return true; } if (view === 'home') return false; if (view === 'all' || view === 'settings' || view === 'idea' || session) home(); else all(); return true; };
   window.onFile = (ok, text) => {
     if (!ok) return message('That did not work', text);
     const r = L.readBackup(text); if (r.error) return message('Not restored', r.error);
@@ -148,11 +202,11 @@
 
   (async function start() {
     try {
-      const index = await (await fetch('packs/index.json')).json();
-      for (const f of index.packs) cards = cards.concat((await (await fetch('packs/' + f)).json()).cards);
+      cards = await packs();
       const text = load();
       if (text) { const r = L.readBackup('{"app":"code-cards","progress":' + text + '}'); if (r.error) { broken = true; if (A) A.keepUnreadable(); } else progress = r.progress; }
       home();
+      if (A) check(false);
     } catch (e) { app.innerHTML = '<h1>Code Cards</h1><p>The cards could not be opened.</p><p class="dim">' + esc(e) + '</p>'; }
   })();
 })();

@@ -24,20 +24,23 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import org.json.JSONObject;
 
-/** One WebView on the pages inside the APK, plus the bridge named Android. The app has no internet permission. */
+/** One WebView on the pages inside the APK, plus the bridge named Android. Only Feed.java uses the internet; the page itself cannot. */
 public class MainActivity extends Activity {
     private static final String TAG = "CodeCards";
     private static final int SAVE = 1, OPEN = 2;
+    private static final String IDEA_PAGE = "https://github.com/jacekkotowski/apk-code-cards/issues/new";
     private static final String SECRET_PAGE = "https://github.com/jacekkotowski/apk-code-cards/settings/secrets/actions/new";
     private WebView web;
     private Store store;
     private Token token;
+    private Feed feed;
     private volatile String pending; // the backup's text while the "save file" screen is open
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         store = new Store(getFilesDir());
         token = new Token(getNoBackupFilesDir());
+        feed = new Feed(new java.io.File(getNoBackupFilesDir(), "packs"), Feed.BASE);
         if (b != null) pending = b.getString("pending");
         web = new WebView(this);
         web.setBackgroundColor(0);
@@ -45,6 +48,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        s.setBlockNetworkLoads(true);
         web.setWebViewClient(new Client());
         web.addJavascriptInterface(new Bridge(), "Android");
         FrameLayout root = new FrameLayout(this);
@@ -98,6 +102,16 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> { try { startActivityForResult(i, code); } catch (Exception e) { js(fn, false, "This phone has no app for files."); } });
     }
 
+    private InputStream inApp(String name) {
+        if (!Feed.isPack(name)) return null;
+        try { return getAssets().open("packs/" + name); } catch (IOException e) { return null; } // not in the app: it will be downloaded
+    }
+
+    /** A reason a person can read: my own words, or that there is no connection. */
+    private static String why(IOException e) {
+        return e.getClass() == IOException.class && e.getMessage() != null ? e.getMessage() : "GitHub could not be reached. Is the phone online?";
+    }
+
     private class Bridge {
         @JavascriptInterface public String loadProgress() {
             try { return store.load(); } catch (IOException e) { Log.w(TAG, "load failed", e); return "unreadable"; }
@@ -136,6 +150,28 @@ public class MainActivity extends Activity {
                 if (openGitHub) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SECRET_PAGE))); } catch (Exception e) { Log.w(TAG, "no browser"); }
             });
             return true;
+        }
+        /** Asks GitHub for the list of packs; the answer comes to window.onFeed(ok, text). */
+        @JavascriptInterface public void feedIndex() {
+            new Thread(() -> { try { js("onFeed", true, feed.index()); } catch (IOException e) { Log.w(TAG, "no feed: " + e); js("onFeed", false, why(e)); } }).start();
+        }
+        /** Makes sure one pack is on the phone; the answer comes to window.onPack(ok, reason). One at a time. */
+        @JavascriptInterface public void feedPack(String name, String sha) {
+            new Thread(() -> {
+                try (InputStream in = inApp(name)) { feed.pack(name, sha, in); js("onPack", true, ""); }
+                catch (IOException e) { Log.w(TAG, "no pack: " + e); js("onPack", false, why(e)); }
+            }).start();
+        }
+        @JavascriptInterface public boolean feedKeep(String index) {
+            try { feed.saveIndex(index); return true; } catch (IOException e) { Log.w(TAG, "list not saved", e); return false; }
+        }
+        @JavascriptInterface public String feedRead(String name) {
+            try { return feed.read(name); } catch (IOException e) { Log.w(TAG, "pack unreadable", e); return ""; }
+        }
+        /** Opens GitHub's page for a new request with the idea filled in; nothing is sent until the user submits it there. */
+        @JavascriptInterface public boolean openIdea(String title, String body) {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(IDEA_PAGE).buildUpon().appendQueryParameter("title", "Cards: " + title).appendQueryParameter("body", body).build());
+            try { startActivity(i); return true; } catch (Exception e) { Log.w(TAG, "no browser"); return false; }
         }
         @JavascriptInterface public void share(String text) {
             Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);

@@ -1,9 +1,11 @@
 #!/bin/bash
 # In the emulator: open the app, answer one card, look at the answer, close the app and check that the answer was kept.
-cd "$(dirname "$0")/.."; P=pl.codecards; F=0; N=$(grep -hc '^      "id"' app/assets/packs/*-*.json | paste -sd+ | bc)
+cd "$(dirname "$0")/.."; P=pl.codecards; F=0; count() { grep -hc '^      "id"' $1 | paste -sd+ | bc; }
+# The app downloads feed/ from GitHub while the test runs, so both numbers of cards are right: those inside the app and those in feed/.
+IN=$(count 'app/assets/packs/*-*.json'); ALL=$(count 'feed/*-*.json')
 dump() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml > smoke_ui.xml 2>/dev/null; }
 # Middle of the first thing on the screen whose text or description matches (whole text, extended regex); waits up to 30 s.
-find_text() { local i b; for i in $(seq 15); do dump; b=$(python3 - "$1" <<'PY'
+where() { python3 - "$1" <<'PY'
 import re,sys,xml.etree.ElementTree as E
 try: r=E.parse('smoke_ui.xml').getroot()
 except Exception: sys.exit()
@@ -12,17 +14,22 @@ for n in r.iter('node'):
         a=list(map(int,re.findall(r'\d+',n.get('bounds'))));
         if a[2]>a[0] and a[3]>a[1]: print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 PY
-); [ -n "$b" ] && { echo "$b"; return; }; sleep 2; done; }
+}
+find_text() { local i b; for i in $(seq 15); do dump; b=$(where "$1"); [ -n "$b" ] && { echo "$b"; return; }; sleep 2; done; }
 screen() { python3 -c "import xml.etree.ElementTree as E;print('  on the screen:',[n.get('text') or n.get('content-desc') for n in E.parse('smoke_ui.xml').getroot().iter('node') if n.get('text') or n.get('content-desc')])"; }
 see() { if [ -n "$(find_text "$1")" ]; then echo "seen: $1"; else echo "NOT SEEN: $1"; screen; F=1; fi; }
-tap() { local b; b=$(find_text "$1"); if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; screen; F=1; fi; }
+# Taps it; scrolls down first when it is below the edge of the screen.
+tap() { local b k H; H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); find_text "$1" > /dev/null; for k in 1 2 3 4 5; do b=$(where "$1"); [ -n "$b" ] && [ "${b#* }" -lt $((H-40)) ] && break; b=; adb shell input swipe 100 $((H*3/4)) 100 $((H/3)) 400; sleep 1; dump; done
+  if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; screen; F=1; fi; }
 adb install -r CodeCards.apk || exit 1
 adb logcat -c; adb shell am start -W -n $P/.MainActivity
-see "0 to repeat, $N new"; adb exec-out screencap -p > smoke_home.png
+see "0 to repeat, ($IN|$ALL) new"; adb exec-out screencap -p > smoke_home.png
 tap 'Start learning'; see 'What is share in the first row\?'; adb exec-out screencap -p > smoke_card.png
 tap 'I have a guess'; tap '0\.17'; see 'The answer is 0\.25'; adb exec-out screencap -p > smoke_answer.png
-adb shell input keyevent 4; see "0 to repeat, $((N-1)) new"
-adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; see "0 to repeat, $((N-1)) new"
+adb shell input keyevent 4; see "0 to repeat, ($((IN-1))|$((ALL-1))) new"
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; see "0 to repeat, ($((IN-1))|$((ALL-1))) new"
+tap 'Check for new cards'; see '(No new cards yet|[0-9]+ new cards? arrived)'; adb exec-out screencap -p > smoke_check.png; tap 'OK'
+tap 'New idea'; see 'Open GitHub to send it'; adb exec-out screencap -p > smoke_idea.png; adb shell input keyevent 4
 tap 'Settings'; see 'Save token'
 B=$(python3 - <<'PY'
 import re,xml.etree.ElementTree as E

@@ -1,5 +1,7 @@
-## Code Cards 0.1.3: five cards on joins
+## Code Cards 0.2: ideas in, new cards out
 
-- **A repeated right key**, **The rows that disappear**, **Both keys repeat**, **Which unmatched rows stay?** and **Missing keys match**.
+- **New idea**: write a topic, and what confuses you if you like. The app opens GitHub with the request filled in; you submit it there. GitHub Copilot writes five cards and R runs them.
+- **New cards arrive by themselves**: once the cards are checked, the app downloads them the next time you open it. **Check for new cards** looks at once. No new version to install.
+- The app now has the internet permission. It only downloads cards from this project on GitHub, and learning still works offline.
 
-GitHub Copilot wrote these from an idea. R ran every one; the explanations were then read, and three cards were corrected. Installs over earlier versions and keeps your progress. Not tested on a phone.
+Installs over earlier versions and keeps your progress. Not tested on a phone.

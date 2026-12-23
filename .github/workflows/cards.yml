@@ -31,7 +31,7 @@ jobs:
           BODY: ${{ github.event.issue.body }}
         run: |
           [ -n "$COPILOT_GITHUB_TOKEN" ] || { echo "::error::The secret COPILOT_TOKEN is missing, see README.md, Copilot"; exit 1; }
-          FIRST=$(bash cards/new_pack.sh "$N")
+          FIRST=$(bash cards/new_pack.sh "$N" "${TITLE#Cards:}")
           npm install -g --no-fund --no-audit @github/copilot@1.0.129
           { cat prompts/new-cards.md; printf '\nFolder: cards/idea-%s\nFirst id: %s\nThe idea:\n%s\n%s\n' "$N" "$FIRST" "${TITLE#Cards:}" "$BODY"; } > /tmp/ask.md
           copilot -s -p "$(cat /tmp/ask.md)" --allow-tool=write --deny-tool=shell --no-ask-user --disable-builtin-mcps
@@ -136,12 +136,12 @@ jobs:
           B="cards/idea-$N"; W=/tmp/a/written; R=/tmp/a/result
           if [ "$SECOND" = success ] && [ -f /tmp/a/result2/pack.json ]; then W=/tmp/a/written2; R=/tmp/a/result2; fi
           if [ -f $R/pack.json ]; then
-            mkdir -p "$B"; cp $W/pack.json "$B/"; cp $R/pack.json "app/assets/packs/idea-$N.json"
+            mkdir -p "$B"; cp $W/pack.json "$B/"; cp $R/pack.json "feed/idea-$N.json"
             IDS=$(jq -r '.cards[].id | select(test("^tv-[0-9]{3}$"))' $R/pack.json); for i in $IDS; do cp "$W/$i.json" "$B/"; done
-            node -e 'const f="app/assets/packs/index.json",fs=require("fs"),i=JSON.parse(fs.readFileSync(f));i.packs.push("idea-"+process.env.N+".json");fs.writeFileSync(f,JSON.stringify(i)+"\n")'
+            node cards/feed_index.js
             git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git checkout -q -b "$B"; git add cards app/assets/packs; git commit -q -m "Cards for idea #$N, written by Copilot, run in R"; git push -q origin "$B"
-            echo "$(echo "$IDS" | wc -l) cards ran in R and are on the branch \`$B\`. The explanations were not checked by a person: read them before merging." > /tmp/say.md
+            git checkout -q -b "$B"; git add cards feed; git commit -q -m "Cards for idea #$N, written by Copilot, run in R"; git push -q origin "$B"
+            echo "$(echo "$IDS" | wc -l) cards ran in R and are on the branch \`$B\`. The explanations were not checked by a person: read them before merging. Next step: tell Claude \"check the new cards\"." > /tmp/say.md
           else
             echo "No card passed, nothing was added." > /tmp/say.md
           fi

@@ -68,6 +68,34 @@
     }
     return 'Code Cards: what I got wrong\n' + (missed.join('\n') || '- nothing yet') + (marked.length ? '\n\nCards I marked as wrong or unclear\n' + marked.join('\n') : '');
   }
+  /** The feed's list -> its packs, or an error in words. */
+  function readFeed(text) {
+    let o; try { o = JSON.parse(text); } catch (e) { return { error: 'The list of cards could not be read.' }; }
+    if (!o || !Array.isArray(o.packs)) return { error: 'The list of cards could not be read.' };
+    if (o.format !== 1) return { error: 'These cards need a newer version of the app.' };
+    if (!o.packs.every(p => p && /^[a-z0-9-]{1,40}\.json$/.test(p.file) && p.file !== 'index.json' && /^[0-9a-f]{64}$/.test(p.sha256))) return { error: 'The list of cards could not be read.' };
+    return { packs: o.packs };
+  }
+  /** A pack's text -> the cards this version can show. A card with a missing part is left out, so it can never break the page. */
+  function readPack(text) {
+    let o; try { o = JSON.parse(text); } catch (e) { return []; }
+    if (!o || o.format !== 1 || !Array.isArray(o.cards)) return [];
+    const str = x => typeof x === 'string', strs = x => Array.isArray(x) && x.length > 0 && x.every(str);
+    const tab = t => t && strs(t.cols) && Array.isArray(t.rows) && t.rows.every(r => strs(r) && r.length === t.cols.length) && Array.isArray(t.num) && Array.isArray(t.groups) && t.groups.every(str);
+    return o.cards.filter(c => c && /^[a-z]+-\d{3}$/.test(c.id) && ['topic', 'title', 'ask', 'right', 'why'].every(k => str(c[k])) && strs(c.code) &&
+      Array.isArray(c.data) && c.data.every(d => tab(d) && str(d.name)) && Array.isArray(c.wrong) && c.wrong.length > 0 && c.wrong.every(w => w && str(w.text) && strs(w.code) && str(w.why)) &&
+      Array.isArray(c.steps) && c.steps.length > 0 && c.steps.every(s => tab(s) && Number.isInteger(s.line)) && Array.isArray(c.whatif) && c.whatif.every(w => tab(w) && str(w.label) && strs(w.code) && str(w.say)));
+  }
+  /** All packs' cards in order; an id that comes twice counts once. */
+  function merge(packs) { const seen = new Set(); return [].concat(...packs).filter(c => !seen.has(c.id) && seen.add(c.id)); }
+  const news = n => n + (n === 1 ? ' new card' : ' new cards') + ' arrived';
+  /** What GitHub's page is filled with, or an error in words. */
+  function idea(topic, more) {
+    const t = String(topic).replace(/\s+/g, ' ').trim(), b = String(more).trim();
+    if (t.length < 3) return { error: 'Write a topic first, for example "joins that repeat rows".' };
+    if (t.length > 120 || b.length > 1500) return { error: 'This is too long. Up to 120 characters for the topic and 1500 for the rest.' };
+    return { title: t, body: b };
+  }
   /** R code -> pieces [{t: kind, s: text}] for colouring. The pieces joined are the line, unchanged. */
   function tokens(line) {
     const re = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\|>|<-|~)|(\b(?:TRUE|FALSE|NA|NULL|if|else|function|for|in)\b)|([A-Za-z.][\w.]*(?=\())|([A-Za-z.][\w.]*)|(\d+(?:\.\d+)?)/g;
@@ -76,6 +104,6 @@
     if (at < line.length) out.push({ t: '', s: line.slice(at) });
     return out;
   }
-  const api = { DAYS, empty, day, addDays, answer, hide, queue, next, choices, readBackup, writeBackup, summary, tokens };
+  const api = { DAYS, empty, day, addDays, answer, hide, queue, next, choices, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens };
   if (typeof module !== 'undefined') module.exports = api; else root.Logic = api;
 })(this);

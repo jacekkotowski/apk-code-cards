@@ -1,12 +1,13 @@
 # Code Cards
 
-An Android app for learning to read code. You see a small table and a short piece of code, guess the result, and then explore what really happens, line by line. It works offline and needs no permissions.
+An Android app for learning to read code. You see a small table and a short piece of code, guess the result, and then explore what really happens, line by line. It works offline; the internet is used only to download new cards.
 
 It has ten tidyverse cards and five on window functions and five on joins (written by Copilot, corrected after reading). Every result shown, including the wrong choices, comes from running the code in R.
 
 ## How it works
 
-- `cards/<pack>/`: the cards, one JSON file each ([format](cards/FORMAT.md)). `cards/run.R` runs them and writes the packs in `app/assets/packs/`.
+- `cards/<pack>/`: the cards, one JSON file each ([format](cards/FORMAT.md)). `cards/run.R` runs them; `bash cards/feed.sh` puts the packs in `feed/`.
+- `feed/`: the packs an installed app downloads from the main branch, checked by SHA-256 (`feed/index.json`). The packs in `app/assets/packs/` are the ones inside the app.
 - `app/`: the app. A WebView page (`index.html`, `app.js`, `logic.js`) and a small Java bridge for the progress file, backup and sharing.
 - Progress is kept under each card's permanent id, so new cards and versions never erase it.
 
@@ -16,6 +17,6 @@ It has ten tidyverse cards and five on window functions and five on joins (writt
 
 ## Copilot
 
-`.github/workflows/cards.yml` lets GitHub Copilot write cards. The owner opens an issue titled `Cards: <idea>`; Copilot writes five cards, R runs them, and cards that pass go to a branch for reading and merging. Refused cards go back to Copilot once with the reasons; a card refused twice is left out, and the issue gets the reasons. Closing and reopening the issue starts a new try.
+`.github/workflows/cards.yml` lets GitHub Copilot write cards. The owner opens an issue titled `Cards: <idea>`, by hand or from the app's New idea screen; Copilot writes five cards, R runs them, and cards that pass go to a branch for reading and merging. Refused cards go back to Copilot once with the reasons; a card refused twice is left out, and the issue gets the reasons. Closing and reopening the issue starts a new try.
 
 It needs one secret, `COPILOT_TOKEN`: a fine-grained personal access token with the permission "Copilot Requests". Without it the workflow stops and says so. First real run: 2026-12-23, five cards written, two refused by R.
