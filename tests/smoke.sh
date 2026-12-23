@@ -22,6 +22,9 @@ tap 'Start learning'; see 'What is share in the first row\?'; adb exec-out scree
 tap 'I have a guess'; tap '0\.17'; see 'The answer is 0\.25'; adb exec-out screencap -p > smoke_answer.png
 adb shell input keyevent 4; see '0 to repeat, 9 new'
 adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; see '0 to repeat, 9 new'
+tap 'Settings'; tap '(github_pat_…|Copilot token)'; adb shell input text github_pat_SMOKESMOKESMOKESMOKE7890; sleep 1; if adb shell dumpsys input_method | grep -q "mInputShown=true"; then adb shell input keyevent 4; sleep 1; fi
+tap 'Save token'; see 'It ends in 7890'; adb exec-out screencap -p > smoke_settings.png
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; tap 'Settings'; see 'It ends in 7890'; adb shell input keyevent 4
 tap 'Save a backup'; sleep 4; dump; if grep -q "code-cards-" smoke_ui.xml; then echo "seen: the save screen with the backup's name"; else echo "NOT SEEN: the save screen"; F=1; fi
 adb exec-out screencap -p > smoke_backup.png
 adb logcat -d > logcat.txt; if grep -A4 "FATAL EXCEPTION" logcat.txt | grep -q $P; then echo "The app crashed"; F=1; fi

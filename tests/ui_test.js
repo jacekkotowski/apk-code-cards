@@ -9,7 +9,7 @@ const cards = JSON.parse(fs.readFileSync(root + '/packs/tidyverse-1.json')).card
   const open = async (dark, saved, width) => {
     const p = await (await br.newContext({ viewport: { width: width || 390, height: 800 }, deviceScaleFactor: shots ? 2 : 1, colorScheme: dark ? 'dark' : 'light' })).newPage();
     p.errors = []; p.on('pageerror', e => p.errors.push(String(e)));
-    await p.addInitScript(s => { window.T = { file: s || '', saved: [], shared: '' }; window.Android = { loadProgress: () => T.file, saveProgress: x => { if (T.full) return false; T.file = x; return true; }, keepUnreadable: () => { T.kept = true; }, saveFile: (a, b) => T.saved.push([a, b]), openFile: () => { T.opened = true; }, share: x => { T.shared = x; } }; }, saved);
+    await p.addInitScript(s => { window.T = { file: s || '', saved: [], shared: '' }; window.Android = { loadProgress: () => T.file, saveProgress: x => { if (T.full) return false; T.file = x; return true; }, keepUnreadable: () => { T.kept = true; }, saveFile: (a, b) => T.saved.push([a, b]), openFile: () => { T.opened = true; }, share: x => { T.shared = x; }, tokenEnd: () => (T.token || '').slice(-4), saveToken: x => { if (!/^github_pat_\w+$/.test(x.trim())) return false; T.token = x.trim(); return true; }, removeToken: () => { T.token = ''; return true; }, copyToken: g => { T.copied = g; return !!T.token; } }; }, saved);
     await p.goto(url); await p.waitForSelector('h1'); return p;
   };
   const shot = (p, name) => shots ? p.screenshot({ path: shots + '/' + name + '.png' }) : null;
@@ -37,6 +37,11 @@ const cards = JSON.parse(fs.readFileSync(root + '/packs/tidyverse-1.json')).card
   await p.setViewportSize({ width: 360, height: 740 });
   for (const c of cards) { await p.click('#b-all'); await p.click('[data-id="' + c.id + '"]'); await pick(p, c.right); for (let i = 0; i < c.whatif.length; i++) { await p.click('[data-w="' + i + '"]'); ok(c.id + ' what-if ' + i + ' fits 360 px', !(await wide(p)) && await p.evaluate(() => [...document.querySelectorAll('.code,.scroll')].every(e => e.scrollWidth <= e.clientWidth))); } await p.evaluate(() => onBack()); await p.evaluate(() => onBack()); }
   ok('looking at a card again before its day does not move it', await p.evaluate(() => JSON.parse(T.file).cards['tv-002'].seen === 1));
+  await p.click('#b-settings'); await p.fill('#token', 'hello'); await p.click('#b-save'); ok('a wrong token is refused in words', /starts with github_pat_/.test(await p.textContent('#dlg'))); await p.click('#d-no');
+  await p.fill('#token', 'github_pat_TESTTESTTESTwxyz'); await p.click('#b-save'); ok('a saved token shows only its end', /ends in wxyz/.test(await p.textContent('#has')) && !(await p.content()).includes('TESTTEST')); ok('settings fit 360 px', !(await wide(p))); await shot(p, '7-settings');
+  await p.click('#b-github'); ok('one tap copies it and opens GitHub', await p.evaluate(() => T.copied === true));
+  await p.evaluate(() => onBack()); await p.click('#b-backup'); ok('the token is not in a backup', !(await p.evaluate(() => T.saved[T.saved.length - 1][1])).includes('github_pat_'));
+  await p.click('#b-settings'); await p.click('#b-remove'); await p.click('#d-yes'); ok('a removed token is gone', await p.locator('#has').count() === 0); await p.click('#b-home');
   ok('back on home leaves the app', await p.evaluate(() => onBack() === false));
   // A mark, a restore, a full phone, an unreadable file.
   await p.click('#b-all'); await p.click('[data-id="tv-003"]'); await pick(p, '2'); await p.click('#b-wrong'); await p.click('#d-yes'); ok('a marked card is hidden', /marked as wrong, hidden/.test(await p.textContent('[data-id="tv-003"]')));

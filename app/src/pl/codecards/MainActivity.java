@@ -1,9 +1,12 @@
 package pl.codecards;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PersistableBundle;
 import android.util.Log;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -25,13 +28,16 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final String TAG = "CodeCards";
     private static final int SAVE = 1, OPEN = 2;
+    private static final String SECRET_PAGE = "https://github.com/jacekkotowski/apk-code-cards/settings/secrets/actions/new";
     private WebView web;
     private Store store;
+    private Token token;
     private volatile String pending; // the backup's text while the "save file" screen is open
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         store = new Store(getFilesDir());
+        token = new Token(getNoBackupFilesDir());
         if (b != null) pending = b.getString("pending");
         web = new WebView(this);
         web.setBackgroundColor(0);
@@ -45,7 +51,7 @@ public class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         root.setOnApplyWindowInsetsListener((v, i) -> {
             if (android.os.Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets p = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                android.graphics.Insets p = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 v.setPadding(p.left, p.top, p.right, p.bottom);
             } else v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(), i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom());
             return i.consumeSystemWindowInsets();
@@ -108,6 +114,28 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void openFile() {
             open(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), OPEN, "onFile");
+        }
+        /** The last four characters of the saved token, "" for none. The page never gets the whole token back. */
+        @JavascriptInterface public String tokenEnd() {
+            try { return token.end(); } catch (IOException e) { Log.w(TAG, "token unreadable"); return ""; }
+        }
+        @JavascriptInterface public boolean saveToken(String s) {
+            try { return token.save(s); } catch (IOException e) { Log.w(TAG, "token not saved"); return false; }
+        }
+        @JavascriptInterface public boolean removeToken() { return token.remove(); }
+        /** Copies the token, marked as sensitive so the phone does not show it in its clipboard preview; then opens GitHub's page for it. */
+        @JavascriptInterface public boolean copyToken(boolean openGitHub) {
+            final String t;
+            try { t = token.load(); } catch (IOException e) { return false; }
+            if (t.isEmpty()) return false;
+            runOnUiThread(() -> {
+                ClipData c = ClipData.newPlainText("Copilot token", t);
+                PersistableBundle x = new PersistableBundle(); x.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                c.getDescription().setExtras(x);
+                getSystemService(ClipboardManager.class).setPrimaryClip(c);
+                if (openGitHub) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SECRET_PAGE))); } catch (Exception e) { Log.w(TAG, "no browser"); }
+            });
+            return true;
         }
         @JavascriptInterface public void share(String text) {
             Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);

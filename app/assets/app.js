@@ -35,12 +35,33 @@
       (n ? '<p>' + q.due.length + ' to repeat, ' + q.fresh.length + ' new</p><button class="main" id="b-learn">Start learning</button>'
          : '<div class="say right"><b>Nothing to do now.</b>' + (nx ? 'The next card comes back on ' + nx + '. ' : '') + 'You can explore any card below.</div>') +
       '<h3>Your cards</h3><button class="item" id="b-all"><span>All cards</span><span class="dim">' + cards.length + ' cards, ' + known + ' known well</span></button>' +
-      '<h3>Your progress</h3><button class="item" id="b-backup">Save a backup</button><button class="item" id="b-restore">Restore a backup</button><button class="item" id="b-share">Share what I got wrong</button>';
+      '<h3>Your progress</h3><button class="item" id="b-backup">Save a backup</button><button class="item" id="b-restore">Restore a backup</button><button class="item" id="b-share">Share what I got wrong</button><button class="item" id="b-settings">Settings</button>';
+    $('#b-settings').onclick = settings;
     if (n) $('#b-learn').onclick = () => { session = { ids: q.due.concat(q.fresh), at: 0, right: 0 }; ask(byId(session.ids[0])); };
     $('#b-all').onclick = all;
     $('#b-backup').onclick = () => A ? A.saveFile('code-cards-' + today() + '.json', L.writeBackup(progress, today())) : message('Only in the app', 'Backups work in the installed app.');
     $('#b-restore').onclick = () => A ? A.openFile() : message('Only in the app', 'Backups work in the installed app.');
     $('#b-share').onclick = () => A ? A.share(L.summary(cards, progress)) : message('What you got wrong', L.summary(cards, progress));
+    scrollTo(0, 0);
+  }
+  function settings() {
+    view = 'settings'; session = null;
+    const end = A ? A.tokenEnd() : '';
+    app.innerHTML = '<button class="link" id="b-home">‹ Home</button><h1>Settings</h1><h3>Copilot token</h3>' +
+      '<p class="dim">GitHub Copilot needs it to write new cards. It stays on this phone and is not in your backups. Copilot runs on GitHub, so the token must be added there once too.</p>' +
+      (end ? '<div class="say right" id="has"><b>Token saved</b>It ends in ' + esc(end) + '</div><button class="main" id="b-github">Copy and open GitHub</button>' +
+        '<p class="dim">On that page: Name is COPILOT_TOKEN, Secret is what was copied.</p><button class="item" id="b-copy">Copy token</button><button class="item" id="b-remove">Remove token</button><h3>Replace it</h3>' : '') +
+      '<input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="Copilot token"><button class="' + (end ? 'item' : 'main') + '" id="b-save">Save token</button>';
+    $('#b-home').onclick = home;
+    $('#b-save').onclick = () => {
+      if (!A) return message('Only in the app', 'The token is kept by the installed app.');
+      if (A.saveToken($('#token').value)) settings(); else message('Not saved', 'A Copilot token starts with github_pat_ and has only letters, digits and _ after it.');
+    };
+    if (end) {
+      $('#b-copy').onclick = () => A.copyToken(false) ? message('Copied', 'Paste it where you need it.') : message('Not copied', 'The token could not be read.');
+      $('#b-github').onclick = () => { if (!A.copyToken(true)) message('Not copied', 'The token could not be read.'); };
+      $('#b-remove').onclick = () => message('Remove the token?', 'Only from this phone. On GitHub it keeps working until you delete it there.', 'Remove', () => { if (A.removeToken()) settings(); });
+    }
     scrollTo(0, 0);
   }
   function all() {
@@ -115,7 +136,7 @@
   }
 
   // Called by Java.
-  window.onBack = () => { if (dlg.open) { dlg.close(); return true; } if (view === 'home') return false; if (view === 'all' || session) home(); else all(); return true; };
+  window.onBack = () => { if (dlg.open) { dlg.close(); return true; } if (view === 'home') return false; if (view === 'all' || view === 'settings' || session) home(); else all(); return true; };
   window.onFile = (ok, text) => {
     if (!ok) return message('That did not work', text);
     const r = L.readBackup(text); if (r.error) return message('Not restored', r.error);

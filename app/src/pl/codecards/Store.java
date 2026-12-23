@@ -22,7 +22,9 @@ public final class Store {
         try (InputStream in = new FileInputStream(file)) { return text(in); }
     }
 
-    public synchronized void save(String s) throws IOException {
+    public synchronized void save(String s) throws IOException { write(file, s); }
+
+    static void write(File file, String s) throws IOException {
         File part = new File(file.getPath() + ".part");
         try (FileOutputStream o = new FileOutputStream(part)) { o.write(s.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); }
         Files.move(part.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
