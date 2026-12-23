@@ -18,8 +18,9 @@ PY
 find_text() { local i b; for i in $(seq 15); do dump; b=$(where "$1"); [ -n "$b" ] && { echo "$b"; return; }; sleep 2; done; }
 screen() { python3 -c "import xml.etree.ElementTree as E;print('  on the screen:',[n.get('text') or n.get('content-desc') for n in E.parse('smoke_ui.xml').getroot().iter('node') if n.get('text') or n.get('content-desc')])"; }
 see() { if [ -n "$(find_text "$1")" ]; then echo "seen: $1"; else echo "NOT SEEN: $1"; screen; F=1; fi; }
-# Taps it; scrolls down first when it is below the edge of the screen.
-tap() { local b k H; H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); find_text "$1" > /dev/null; for k in 1 2 3 4 5; do b=$(where "$1"); [ -n "$b" ] && [ "${b#* }" -lt $((H-40)) ] && break; b=; adb shell input swipe 100 $((H*3/4)) 100 $((H/3)) 400; sleep 1; dump; done
+# Taps it; scrolls down first when it is at or below the edge. What stays in its place after a scroll is a fixed button: tapped there.
+tap() { local b old= k H; H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); find_text "$1" > /dev/null
+  for k in 1 2 3 4 5; do b=$(where "$1"); [ -n "$b" ] && { [ "${b#* }" -lt $((H-90)) ] || [ "$b" = "$old" ]; } && break; old=$b; adb shell input swipe 100 $((H*3/4)) 100 $((H/3)) 400; sleep 1; dump; done
   if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; screen; F=1; fi; }
 adb install -r CodeCards.apk || exit 1
 adb logcat -c; adb shell am start -W -n $P/.MainActivity
