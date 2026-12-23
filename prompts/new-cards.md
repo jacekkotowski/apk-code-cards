@@ -6,6 +6,8 @@ First read `cards/FORMAT.md` and the examples `cards/tidyverse-1/tv-001.json`, `
 - Use only dplyr, tidyr, stringr and base R. No files, no internet, no system calls, no random numbers.
 - Each card teaches one thing that surprises people: a default, a silent drop, an order that matters, a repeated row.
 - Every wrong choice is a real mistake: code that a reader could believe is the same. Its result must differ from the answer and from the other choices. Work the results out before you write.
+- A warning counts as a failure. A many-to-many join needs `relationship = "many-to-many"`.
+- Before you finish, work out by hand the result of the answer and of each wrong choice, and change any two that are equal.
 - Do not type results into the file. The code is run later and a card that fails is thrown away.
 - Lines of code are at most 34 characters.
 - Plain, short English. `why` says what happens and why, with the numbers of the example.

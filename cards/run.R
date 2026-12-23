@@ -1,11 +1,11 @@
 # Runs every card's code for real and writes the pack the app reads.
-#   Rscript cards/run.R <folder of cards> <pack.json>
+#   Rscript cards/run.R <folder of cards> <pack.json> [keep]
 # A card is refused (exit 1, every reason printed) if its code fails or warns, two choices are the same,
-# or it does not fit a phone. The card format is described in cards/FORMAT.md.
+# or it does not fit a phone. With "keep" the good cards are still written when others are refused (exit 1 only if none is good). The card format is described in cards/FORMAT.md.
 `%||%` <- function(a, b) if (is.null(a)) b else a
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(stringr); library(jsonlite) })
 MAX_LINE <- 34; MAX_ROWS <- 10; MAX_COLS <- 5; MAX_WIDTH <- 40
-args <- commandArgs(TRUE); dir <- args[1]; out <- args[2]
+args <- commandArgs(TRUE); dir <- args[1]; out <- args[2]; keep <- identical(args[3], "keep")
 problems <- character()
 bad <- function(id, ...) problems <<- c(problems, paste0(id, ": ", ...))
 
@@ -101,6 +101,12 @@ cards <- lapply(files, build)
 seen <- vapply(cards, function(c) if (is.null(c)) NA_character_ else paste(unlist(c$code), collapse = "\n"), "")
 dup <- which(duplicated(seen) & !is.na(seen))
 for (i in dup) bad(cards[[i]]$id, "has the same code as another card")
-if (length(problems)) { cat("REFUSED\n", paste0("  ", problems, "\n"), sep = ""); quit(status = 1) }
+if (length(problems)) {
+  cat("REFUSED\n", paste0("  ", problems, "\n"), sep = "")
+  ids <- sub("\\.json$", "", basename(files))
+  good <- !vapply(cards, is.null, NA) & !vapply(ids, function(i) any(startsWith(problems, paste0(i, ": ")) | startsWith(problems, paste0(i, ".json: "))), NA)
+  if (!keep || !any(good)) quit(status = 1)
+  cards <- unname(cards[good])
+}
 write(toJSON(list(format = 1, id = pack$id, lang = pack$lang, title = pack$title, cards = cards), auto_unbox = TRUE, pretty = TRUE), out)
 cat(length(cards), "cards ran and were written to", out, "\n")

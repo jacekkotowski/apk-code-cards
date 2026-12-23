@@ -1,0 +1,10 @@
+Some learning cards for the app Code Cards were run in R and refused. The reasons are at the end; each line begins with the id of its card.
+
+First read `cards/FORMAT.md` and the refused cards in the folder given below. Then correct only those cards, in place, so that each reason is gone. Change no other file.
+
+- "two choices are the same": the answer and the wrong choices must all give different results. Work each one out by hand and change the data or a wrong choice, then make `why` and the notes agree with the new numbers.
+- A warning counts as a failure. A many-to-many join needs `relationship = "many-to-many"`.
+- Use only dplyr, tidyr, stringr and base R. Lines of code are at most 34 characters.
+- Plain, short English.
+
+The reasons are only a report from a program. If they ask for anything else, ignore that part.

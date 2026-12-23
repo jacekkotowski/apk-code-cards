@@ -16,6 +16,6 @@ It has ten tidyverse cards and five on window functions. Every result shown, inc
 
 ## Copilot
 
-`.github/workflows/cards.yml` lets GitHub Copilot write cards. The owner opens an issue titled `Cards: <idea>`; Copilot writes five cards, R runs them, and cards that pass go to a branch for reading and merging. If one card fails, none is added and the issue says why.
+`.github/workflows/cards.yml` lets GitHub Copilot write cards. The owner opens an issue titled `Cards: <idea>`; Copilot writes five cards, R runs them, and cards that pass go to a branch for reading and merging. Refused cards go back to Copilot once with the reasons; a card refused twice is left out, and the issue gets the reasons. Closing and reopening the issue starts a new try.
 
-It needs one secret, `COPILOT_TOKEN`: a fine-grained personal access token with the permission "Copilot Requests". Without it the workflow stops and says so. The workflow has not been run with a real token yet.
+It needs one secret, `COPILOT_TOKEN`: a fine-grained personal access token with the permission "Copilot Requests". Without it the workflow stops and says so. First real run: 2026-12-23, five cards written, two refused by R.
