@@ -60,7 +60,7 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: google_apis
+          target: default   # no Play services: they restart after boot and Android closes the app with them (WebView uses their font provider)
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-audio
           script: bash tests/smoke.sh
