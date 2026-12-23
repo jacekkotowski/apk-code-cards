@@ -1,6 +1,9 @@
-## Code Cards 0.1.1: a place for the Copilot token
+## Code Cards 0.1.2: five cards on window functions
 
-- **Settings, Copilot token**: save it on the phone, copy it, replace it or remove it. It is not in your backups and only its last four characters are shown.
-- **Copy and open GitHub** copies it and opens the page where it has to be added once, because Copilot writes the cards on GitHub, not in the app.
+- **Ties in a ranking**: min_rank, dense_rank and row_number.
+- **filter() inside groups**: above whose average?
+- **cumsum() inside groups**: where the total starts again.
+- **lag() inside groups**: the first day of the second city.
+- **summarise() then mutate()**: the group that stayed.
 
-Installs over 0.1 and keeps your progress. Not tested on a phone.
+Every result comes from running the code in R. Installs over earlier versions and keeps your progress: only these five are new. Not tested on a phone.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # In the emulator: open the app, answer one card, look at the answer, close the app and check that the answer was kept.
-cd "$(dirname "$0")/.."; P=pl.codecards; F=0
+cd "$(dirname "$0")/.."; P=pl.codecards; F=0; N=$(grep -hc '^      "id"' app/assets/packs/*-*.json | paste -sd+ | bc)
 dump() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml > smoke_ui.xml 2>/dev/null; }
 # Middle of the first thing on the screen whose text or description matches (whole text, extended regex); waits up to 30 s.
 find_text() { local i b; for i in $(seq 15); do dump; b=$(python3 - "$1" <<'PY'
@@ -18,11 +18,11 @@ see() { if [ -n "$(find_text "$1")" ]; then echo "seen: $1"; else echo "NOT SEEN
 tap() { local b; b=$(find_text "$1"); if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; screen; F=1; fi; }
 adb install -r CodeCards.apk || exit 1
 adb logcat -c; adb shell am start -W -n $P/.MainActivity
-see '0 to repeat, 10 new'; adb exec-out screencap -p > smoke_home.png
+see "0 to repeat, $N new"; adb exec-out screencap -p > smoke_home.png
 tap 'Start learning'; see 'What is share in the first row\?'; adb exec-out screencap -p > smoke_card.png
 tap 'I have a guess'; tap '0\.17'; see 'The answer is 0\.25'; adb exec-out screencap -p > smoke_answer.png
-adb shell input keyevent 4; see '0 to repeat, 9 new'
-adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; see '0 to repeat, 9 new'
+adb shell input keyevent 4; see "0 to repeat, $((N-1)) new"
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; see "0 to repeat, $((N-1)) new"
 tap 'Settings'; see 'Save token'
 B=$(python3 - <<'PY'
 import re,xml.etree.ElementTree as E

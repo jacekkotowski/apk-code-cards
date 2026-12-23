@@ -1,7 +1,7 @@
 // The real page in headless Chromium at a phone's size, with a stand-in for the Android bridge.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '../app/assets'), shots = process.env.SHOTS;
-const cards = JSON.parse(fs.readFileSync(root + '/packs/tidyverse-1.json')).cards;
+const cards = [].concat(...JSON.parse(fs.readFileSync(root + '/packs/index.json')).packs.map(f => JSON.parse(fs.readFileSync(root + '/packs/' + f)).cards));
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'application/json' }); r.end(fs.readFileSync(f)); }).listen(0);
   const url = 'http://localhost:' + srv.address().port + '/';
@@ -17,7 +17,7 @@ const cards = JSON.parse(fs.readFileSync(root + '/packs/tidyverse-1.json')).card
   const wide = p => p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
 
   let p = await open(false);
-  ok('ten new cards wait on the first day', /0 to repeat, 10 new/.test(await p.textContent('main'))); await shot(p, '1-home');
+  ok('every card waits on the first day', (await p.textContent('main')).includes('0 to repeat, ' + cards.length + ' new')); await shot(p, '1-home');
   await p.click('#b-learn');
   ok('the choices are hidden until you have a guess', await p.locator('.choice').count() === 0);
   ok('the answer is nowhere on the page before that', !(await p.textContent('main')).includes('0.25')); await shot(p, '2-think');
@@ -30,7 +30,7 @@ const cards = JSON.parse(fs.readFileSync(root + '/packs/tidyverse-1.json')).card
   await p.click('[data-w="0"]'); ok('a second tap goes back to the card', await p.locator('[data-s]').count() === 3);
   await p.click('#b-next');
   for (const c of cards.slice(1)) { ok(c.id + ' asks its question', (await p.textContent('.ask')) === c.ask); await pick(p, c.right); ok(c.id + ' accepts the right answer', /Right: /.test(await p.textContent('#why'))); ok(c.id + ' does not push the page sideways', !(await wide(p))); await p.click('#b-next'); }
-  ok('the end says how it went', /9 of 10 right/.test(await p.textContent('#done'))); ok('nothing is left today', /Nothing to do now/.test(await p.textContent('main')));
+  ok('the end says how it went', (await p.textContent('#done')).includes((cards.length - 1) + ' of ' + cards.length + ' right')); ok('nothing is left today', /Nothing to do now/.test(await p.textContent('main')));
   await p.click('#b-share'); ok('the summary to share names the missed card', /tv-001/.test(await p.evaluate(() => T.shared)));
   await p.click('#b-backup'); const saved = await p.evaluate(() => T.saved[0]); ok('the backup has a dated name', /^code-cards-\d{4}-\d\d-\d\d\.json$/.test(saved[0]));
   // Every card at the narrowest phone, each what-if opened.
@@ -50,6 +50,8 @@ const cards = JSON.parse(fs.readFileSync(root + '/packs/tidyverse-1.json')).card
   await p.evaluate(s => onFile(true, s), saved[1]); ok('nothing is replaced before yes', await p.evaluate(x => T.file === x, now)); await p.click('#d-yes'); ok('yes restores the backup', await p.evaluate(() => !JSON.parse(T.file).cards['tv-003'].hidden));
   await p.evaluate(() => { T.full = true; }); await p.click('#b-all'); await p.click('[data-id="tv-004"]'); await pick(p, '4'); ok('a failed save is said', /Not saved/.test(await p.textContent('#dlg')));
   ok('no script errors', p.errors.length === 0);
+  p = await open(false, JSON.stringify({ format: 1, cards: Object.fromEntries(cards.slice(0, 10).map(c => [c.id, { box: 1, due: '2999-01-01', seen: 1, right: 1 }])) }));
+  ok('after an update only the added cards are new', (await p.textContent('main')).includes('0 to repeat, ' + (cards.length - 10) + ' new'));
   p = await open(true, 'not json'); ok('an unreadable file is kept and named', await p.evaluate(() => T.kept) && /could not be read/.test(await p.textContent('main')));
   p = await open(true); await p.click('#b-learn'); await pick(p, '0.25'); await shot(p, '5-dark');
   p = await open(false); await p.click('#b-all'); await shot(p, '6-all');
