@@ -1,0 +1,81 @@
+// What to show and when. No page and no Android in here, so tests/logic_test.js runs it on a PC.
+// Progress: { format: 1, cards: { "tv-001": { box, due, seen, right, last, pick, hidden } } }, keyed by the card's
+// permanent id, so new versions and new packs never touch what was learned.
+(function (root) {
+  const DAYS = [1, 3, 7, 21, 60];            // box 0..4: days until the card comes back
+  const empty = () => ({ format: 1, cards: {} });
+  const day = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  function addDays(s, n) { const p = s.split('-').map(Number); return day(new Date(p[0], p[1] - 1, p[2] + n, 12)); }
+
+  /** The state after an answer: right moves one box up, wrong goes back to the first. */
+  function answer(progress, id, right, pick, today) {
+    const old = progress.cards[id] || {};
+    const box = right ? (old.seen ? Math.min((old.box || 0) + 1, DAYS.length - 1) : 1) : 0;
+    const c = Object.assign({}, old, { box, due: addDays(today, DAYS[box]), seen: (old.seen || 0) + 1, right: (old.right || 0) + (right ? 1 : 0), last: today, pick });
+    return { format: 1, cards: Object.assign({}, progress.cards, { [id]: c }) };
+  }
+  function hide(progress, id, hidden) {
+    return { format: 1, cards: Object.assign({}, progress.cards, { [id]: Object.assign({}, progress.cards[id], { hidden }) }) };
+  }
+  /** Ids to show now: cards that are due (longest waiting first), then cards never seen, in pack order. */
+  function queue(cards, progress, today) {
+    const st = id => progress.cards[id] || {};
+    const open = cards.filter(c => !st(c.id).hidden);
+    const due = open.filter(c => st(c.id).seen && st(c.id).due <= today).sort((a, b) => st(a.id).due < st(b.id).due ? -1 : st(a.id).due > st(b.id).due ? 1 : 0);
+    const fresh = open.filter(c => !st(c.id).seen);
+    return { due: due.map(c => c.id), fresh: fresh.map(c => c.id) };
+  }
+  /** The day the next card comes back, or null. */
+  function next(cards, progress) {
+    const d = cards.map(c => progress.cards[c.id]).filter(c => c && c.seen && !c.hidden).map(c => c.due).sort();
+    return d.length ? d[0] : null;
+  }
+  /** Choices in an order that changes with each showing, so the place of the answer cannot be learned. */
+  function choices(card, seen) {
+    const all = [{ text: card.right, right: true }].concat(card.wrong.map((w, i) => ({ text: w.text, wrong: i })));
+    let h = 2166136261; for (const ch of card.id + ':' + seen) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    for (let i = all.length - 1; i > 0; i--) { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; const j = Math.floor(h / 4294967296 * (i + 1)); const t = all[i]; all[i] = all[j]; all[j] = t; }
+    return all;
+  }
+  /** A backup file's text -> progress, or an error in words. Only known fields are kept. */
+  function readBackup(text) {
+    let o; try { o = JSON.parse(text); } catch (e) { return { error: 'This file is not a Code Cards backup.' }; }
+    if (!o || o.app !== 'code-cards' || !o.progress || typeof o.progress.cards !== 'object' || !o.progress.cards) return { error: 'This file is not a Code Cards backup.' };
+    if (o.progress.format !== 1) return { error: 'This backup is from a newer version of the app.' };
+    const cards = {};
+    for (const id of Object.keys(o.progress.cards)) {
+      const c = o.progress.cards[id];
+      if (!/^[a-z]+-\d{3}$/.test(id) || !c || typeof c !== 'object') continue;
+      const k = {};
+      for (const f of ['box', 'seen', 'right']) if (Number.isInteger(c[f]) && c[f] >= 0) k[f] = c[f];
+      for (const f of ['due', 'last']) if (/^\d{4}-\d\d-\d\d$/.test(c[f])) k[f] = c[f];
+      if (typeof c.pick === 'string') k.pick = c.pick.slice(0, 80);
+      if (c.hidden === true) k.hidden = true;
+      if (k.box > DAYS.length - 1) k.box = DAYS.length - 1;
+      if (k.seen && !k.due) k.due = '2000-01-01';
+      cards[id] = k;
+    }
+    return { progress: { format: 1, cards }, saved: String(o.saved || '') };
+  }
+  const writeBackup = (progress, today) => JSON.stringify({ app: 'code-cards', saved: today, progress }, null, 1);
+  /** What went wrong, in words, to share when asking for new cards. */
+  function summary(cards, progress) {
+    const missed = [], marked = [];
+    for (const c of cards) {
+      const p = progress.cards[c.id]; if (!p) continue;
+      if (p.seen > (p.right || 0)) missed.push('- ' + c.id + ' ' + c.topic + ' ("' + c.title + '"): right ' + (p.right || 0) + ' of ' + p.seen + ', last answer ' + p.pick + ', correct ' + c.right);
+      if (p.hidden) marked.push('- ' + c.id + ' ' + c.title);
+    }
+    return 'Code Cards: what I got wrong\n' + (missed.join('\n') || '- nothing yet') + (marked.length ? '\n\nCards I marked as wrong or unclear\n' + marked.join('\n') : '');
+  }
+  /** R code -> pieces [{t: kind, s: text}] for colouring. The pieces joined are the line, unchanged. */
+  function tokens(line) {
+    const re = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\|>|<-|~)|(\b(?:TRUE|FALSE|NA|NULL|if|else|function|for|in)\b)|([A-Za-z.][\w.]*(?=\())|([A-Za-z.][\w.]*)|(\d+(?:\.\d+)?)/g;
+    const kind = ['com', 'str', 'pipe', 'kw', 'fn', '', 'num']; const out = []; let at = 0, m;
+    while ((m = re.exec(line))) { if (m.index > at) out.push({ t: '', s: line.slice(at, m.index) }); out.push({ t: kind[m.slice(1).findIndex(x => x !== undefined)], s: m[0] }); at = m.index + m[0].length; }
+    if (at < line.length) out.push({ t: '', s: line.slice(at) });
+    return out;
+  }
+  const api = { DAYS, empty, day, addDays, answer, hide, queue, next, choices, readBackup, writeBackup, summary, tokens };
+  if (typeof module !== 'undefined') module.exports = api; else root.Logic = api;
+})(this);

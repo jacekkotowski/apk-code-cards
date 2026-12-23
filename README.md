@@ -1,0 +1,21 @@
+# Code Cards
+
+An Android app for learning to read code. You see a small table and a short piece of code, guess the result, and then explore what really happens, line by line. It works offline and needs no permissions.
+
+Version 0.1 has ten tidyverse cards. Every result shown, including the wrong choices, comes from running the code in R.
+
+## How it works
+
+- `cards/<pack>/`: the cards, one JSON file each ([format](cards/FORMAT.md)). `cards/run.R` runs them and writes the packs in `app/assets/packs/`.
+- `app/`: the app. A WebView page (`index.html`, `app.js`, `logic.js`) and a small Java bridge for the progress file, backup and sharing.
+- Progress is kept under each card's permanent id, so new cards and versions never erase it.
+
+## Build and test
+
+`bash tests/run.sh` needs R (dplyr, tidyr, stringr, jsonlite), node, playwright and Java 21. `bash build.sh` needs `ANDROID_SDK_ROOT` (platform 36, build-tools 36.0.0) and a `signing.env` with `KS_FILE` and `KS_PASS`. No Gradle, no third-party libraries in the app.
+
+## Copilot
+
+`.github/workflows/cards.yml` lets GitHub Copilot write cards. The owner opens an issue titled `Cards: <idea>`; Copilot writes five cards, R runs them, and cards that pass go to a branch for reading and merging. If one card fails, none is added and the issue says why.
+
+It needs one secret, `COPILOT_TOKEN`: a fine-grained personal access token with the permission "Copilot Requests". Without it the workflow stops and says so. The workflow has not been run with a real token yet.

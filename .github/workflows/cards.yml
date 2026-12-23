@@ -1,0 +1,91 @@
+# New cards from an idea, written by GitHub Copilot (the Free plan is enough to run it).
+# Start it: open an issue whose title begins with "Cards:", for example "Cards: window functions in dplyr". Only the owner's issues count.
+# Three jobs, so that code written by an AI never runs beside a secret: write (has the Copilot token, runs no card),
+# check (runs the cards in R, has no secret), publish (puts cards that passed on a branch and answers the issue).
+name: cards
+on:
+  issues:
+    types: [opened]
+permissions: {}
+concurrency: cards
+jobs:
+  write:
+    if: startsWith(github.event.issue.title, 'Cards:') && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Copilot writes the cards
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_TOKEN }}
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          [ -n "$COPILOT_GITHUB_TOKEN" ] || { echo "::error::The secret COPILOT_TOKEN is missing, see README.md, Copilot"; exit 1; }
+          FIRST=$(bash cards/new_pack.sh "$NUMBER")
+          npm install -g --no-fund --no-audit @github/copilot@1.0.129
+          { cat prompts/new-cards.md; printf '\nFolder: cards/idea-%s\nFirst id: %s\nThe idea:\n%s\n%s\n' "$NUMBER" "$FIRST" "${TITLE#Cards:}" "$BODY"; } > /tmp/ask.md
+          copilot -s -p "$(cat /tmp/ask.md)" --allow-tool=write --deny-tool=shell --no-ask-user --disable-builtin-mcps
+          ls "cards/idea-$NUMBER"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: written
+          path: cards/idea-${{ github.event.issue.number }}
+
+  check:
+    needs: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: written, path: 'written' }
+      - name: R
+        run: sudo apt-get update -q > /dev/null && sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-dplyr r-cran-tidyr r-cran-stringr r-cran-jsonlite > /dev/null
+      - name: Run the cards
+        env:
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          mkdir result; if timeout 120 Rscript cards/run.R written result/pack.json > result/log.txt 2>&1; then touch result/passed; fi
+          cat result/log.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: result, path: result }
+
+  publish:
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: written, path: '/tmp/written' }
+      - uses: actions/download-artifact@v4
+        with: { name: result, path: '/tmp/result' }
+      - name: A branch with the cards, or the reasons they were refused
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          B="cards/idea-$N"
+          if [ -f /tmp/result/passed ]; then
+            mkdir -p "$B"; cp /tmp/written/pack.json /tmp/written/tv-[0-9][0-9][0-9].json "$B/"
+            cp /tmp/result/pack.json "app/assets/packs/idea-$N.json"
+            node -e 'const f="app/assets/packs/index.json",fs=require("fs"),i=JSON.parse(fs.readFileSync(f));i.packs.push("idea-"+process.env.N+".json");fs.writeFileSync(f,JSON.stringify(i)+"\n")'
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -q -b "$B"; git add cards app/assets/packs; git commit -q -m "Cards for idea #$N, written by Copilot, run in R"; git push -q origin "$B"
+            { echo "The cards ran in R and are on the branch \`$B\`. The explanations were not checked by a person: read them before merging."; } > /tmp/say.md
+          else
+            { echo "The cards were refused, nothing was added:"; echo '```'; tr -d '`' < /tmp/result/log.txt | head -c 5000; echo; echo '```'; } > /tmp/say.md
+          fi
+          gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body-file /tmp/say.md

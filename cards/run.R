@@ -1,0 +1,106 @@
+# Runs every card's code for real and writes the pack the app reads.
+#   Rscript cards/run.R <folder of cards> <pack.json>
+# A card is refused (exit 1, every reason printed) if its code fails or warns, two choices are the same,
+# or it does not fit a phone. The card format is described in cards/FORMAT.md.
+`%||%` <- function(a, b) if (is.null(a)) b else a
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(stringr); library(jsonlite) })
+MAX_LINE <- 34; MAX_ROWS <- 10; MAX_COLS <- 5; MAX_WIDTH <- 40
+args <- commandArgs(TRUE); dir <- args[1]; out <- args[2]
+problems <- character()
+bad <- function(id, ...) problems <<- c(problems, paste0(id, ": ", ...))
+
+fmt <- function(x) {
+  if (is.numeric(x)) ifelse(is.na(x), "NA", format(round(x, 2), trim = TRUE, drop0trailing = TRUE, scientific = FALSE, nsmall = 0))
+  else ifelse(is.na(x), "NA", as.character(x))
+}
+fmt1 <- function(x) vapply(x, fmt, "")            # each number on its own, so 10 is not written 10.00
+table_of <- function(d) {
+  g <- if (is_grouped_df(d)) group_vars(d) else character()
+  d <- ungroup(d)
+  list(cols = as.list(names(d)),
+       rows = lapply(seq_len(nrow(d)), function(i) as.list(unname(vapply(d, function(col) fmt(col[[i]]), "")))),
+       num = as.list(unname(vapply(d, is.numeric, NA))), groups = as.list(g))
+}
+fits <- function(id, what, t) {
+  if (length(t$rows) > MAX_ROWS) bad(id, what, " has ", length(t$rows), " rows, at most ", MAX_ROWS)
+  if (length(t$cols) > MAX_COLS) bad(id, what, " has ", length(t$cols), " columns, at most ", MAX_COLS)
+  w <- vapply(seq_along(t$cols), function(j) max(nchar(c(t$cols[[j]], vapply(t$rows, function(r) r[[j]], "")))), 0)
+  if (sum(w) > MAX_WIDTH) bad(id, what, " is too wide for a phone (", sum(w), " characters, at most ", MAX_WIDTH, ")")
+}
+# Runs code lines in a fresh copy of the card's data. A warning counts as a failure: the reader would see it too.
+run <- function(setup, lines) {
+  env <- new.env(parent = globalenv())
+  old <- options(warn = 2, dplyr.summarise.inform = FALSE); on.exit(options(old))
+  for (s in setup) eval(parse(text = s), env)
+  if (is.null(lines)) return(env)
+  e <- parse(text = lines)
+  if (length(e) != 1) stop("the code must be one expression (one pipeline), not ", length(e))
+  eval(e[[1]], env)
+}
+try_run <- function(id, what, setup, lines) tryCatch(run(setup, lines), error = function(e) { bad(id, what, " failed: ", conditionMessage(e)); NULL })
+answer <- function(id, what, value, expr) tryCatch({
+  v <- eval(parse(text = expr), list(out = value), globalenv())
+  if (length(v) != 1) stop("the answer must be one value, got ", length(v))
+  unname(fmt(v))
+}, error = function(e) { bad(id, what, ": ", conditionMessage(e)); NULL })
+wide <- function(id, what, lines) for (l in lines) if (nchar(l) > MAX_LINE) bad(id, what, " line is ", nchar(l), " characters, at most ", MAX_LINE, ": ", l)
+
+build <- function(file) {
+  c0 <- tryCatch(fromJSON(file, simplifyVector = FALSE), error = function(e) { bad(basename(file), "is not valid JSON"); NULL })
+  if (is.null(c0)) return(NULL)
+  id <- sub("\\.json$", "", basename(file))
+  if (!identical(c0$id, id)) { bad(id, "the id inside the file is not the file's name"); return(NULL) }
+  if (!grepl("^[a-z]+-[0-9]{3}$", id)) bad(id, "an id is letters, a dash and three digits")
+  need <- c("topic", "title", "setup", "code", "ask", "answer", "why", "wrong", "whatif")
+  miss <- need[!need %in% names(c0)]
+  if (length(miss)) { bad(id, "missing: ", paste(miss, collapse = ", ")); return(NULL) }
+  setup <- unlist(c0$setup); code <- unlist(c0$code)
+  wide(id, "code", code)
+  env <- try_run(id, "setup", setup, NULL); if (is.null(env)) return(NULL)
+  data <- lapply(ls(env, sorted = FALSE), function(n) c(list(name = n), table_of(get(n, env))))
+  for (d in data) fits(id, paste0("table ", d$name), d)
+  value <- try_run(id, "code", setup, code); if (is.null(value)) return(NULL)
+  if (!is.data.frame(value)) { bad(id, "the code must give a table"); return(NULL) }
+  # The table after every line that ends a step of the pipeline.
+  steps <- list()
+  for (k in seq_along(code)) {
+    if (k < length(code) && !grepl("\\|>\\s*$", code[k])) next
+    part <- code[seq_len(k)]; part[k] <- sub("\\s*\\|>\\s*$", "", part[k])
+    if (inherits(try(parse(text = part), silent = TRUE), "try-error")) next
+    t <- table_of(run(setup, part)); fits(id, paste0("the table after line ", k), t)
+    steps <- c(steps, list(c(list(line = k, note = c0$notes[[as.character(k)]] %||% ""), t)))
+  }
+  right <- answer(id, "answer", value, c0$answer)
+  wrong <- lapply(seq_along(c0$wrong), function(i) {
+    w <- c0$wrong[[i]]; what <- paste("wrong choice", i); wl <- unlist(w$code)
+    wide(id, what, wl)
+    v <- try_run(id, what, setup, wl); if (is.null(v)) return(NULL)
+    if (!nzchar(w$why %||% "")) bad(id, what, " has no why")
+    list(text = answer(id, what, v, w$answer %||% c0$answer), code = as.list(wl), why = w$why)
+  })
+  texts <- c(right, unlist(lapply(wrong, `[[`, "text")))
+  if (length(wrong) < 2) bad(id, "needs at least two wrong choices")
+  if (anyDuplicated(texts)) bad(id, "two choices are the same: ", paste(texts, collapse = " | "))
+  whatif <- lapply(seq_along(c0$whatif), function(i) {
+    w <- c0$whatif[[i]]; what <- paste("what if", i); wl <- unlist(w$code)
+    wide(id, what, wl)
+    v <- try_run(id, what, setup, wl); if (is.null(v)) return(NULL)
+    if (!is.data.frame(v)) { bad(id, what, " must give a table"); return(NULL) }
+    t <- table_of(v); fits(id, what, t)
+    c(list(label = w$label, code = as.list(wl), say = w$say), t)
+  })
+  if (length(whatif) < 1) bad(id, "needs at least one what if")
+  list(id = id, topic = c0$topic, title = c0$title, data = data, code = as.list(code), ask = c0$ask,
+       right = right, why = c0$why, wrong = wrong, steps = steps, whatif = whatif)
+}
+
+files <- sort(setdiff(list.files(dir, "\\.json$", full.names = TRUE), file.path(dir, "pack.json")))
+if (!length(files)) { cat("No cards in", dir, "\n"); quit(status = 1) }
+pack <- fromJSON(file.path(dir, "pack.json"), simplifyVector = FALSE)
+cards <- lapply(files, build)
+seen <- vapply(cards, function(c) if (is.null(c)) NA_character_ else paste(unlist(c$code), collapse = "\n"), "")
+dup <- which(duplicated(seen) & !is.na(seen))
+for (i in dup) bad(cards[[i]]$id, "has the same code as another card")
+if (length(problems)) { cat("REFUSED\n", paste0("  ", problems, "\n"), sep = ""); quit(status = 1) }
+write(toJSON(list(format = 1, id = pack$id, lang = pack$lang, title = pack$title, cards = cards), auto_unbox = TRUE, pretty = TRUE), out)
+cat(length(cards), "cards ran and were written to", out, "\n")

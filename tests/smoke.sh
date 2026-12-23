@@ -1,0 +1,28 @@
+#!/bin/bash
+# In the emulator: open the app, answer one card, look at the answer, close the app and check that the answer was kept.
+cd "$(dirname "$0")/.."; P=pl.codecards; F=0
+dump() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml > smoke_ui.xml 2>/dev/null; }
+# Middle of the first thing on the screen whose text or description matches (whole text, extended regex); waits up to 30 s.
+find_text() { local i b; for i in $(seq 15); do dump; b=$(python3 - "$1" <<'PY'
+import re,sys,xml.etree.ElementTree as E
+try: r=E.parse('smoke_ui.xml').getroot()
+except Exception: sys.exit()
+for n in r.iter('node'):
+    if any(re.fullmatch(sys.argv[1],n.get(k) or '') for k in ('text','content-desc')):
+        a=list(map(int,re.findall(r'\d+',n.get('bounds'))));
+        if a[2]>a[0] and a[3]>a[1]: print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+PY
+); [ -n "$b" ] && { echo "$b"; return; }; sleep 2; done; }
+see() { if [ -n "$(find_text "$1")" ]; then echo "seen: $1"; else echo "NOT SEEN: $1"; F=1; fi; }
+tap() { local b; b=$(find_text "$1"); if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; F=1; fi; }
+adb install -r CodeCards.apk || exit 1
+adb logcat -c; adb shell am start -W -n $P/.MainActivity
+see '0 to repeat, 10 new'; adb exec-out screencap -p > smoke_home.png
+tap 'Start learning'; see 'What is share in the first row\?'; adb exec-out screencap -p > smoke_card.png
+tap 'I have a guess'; tap '0\.17'; see 'The answer is 0\.25'; adb exec-out screencap -p > smoke_answer.png
+adb shell input keyevent 4; see '0 to repeat, 9 new'
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; see '0 to repeat, 9 new'
+tap 'Save a backup'; sleep 4; dump; if grep -q "code-cards-" smoke_ui.xml; then echo "seen: the save screen with the backup's name"; else echo "NOT SEEN: the save screen"; F=1; fi
+adb exec-out screencap -p > smoke_backup.png
+adb logcat -d > logcat.txt; if grep -A4 "FATAL EXCEPTION" logcat.txt | grep -q $P; then echo "The app crashed"; F=1; fi
+[ $F = 0 ] && echo "SMOKE PASSED" || echo "SMOKE FAILED"; exit $F
