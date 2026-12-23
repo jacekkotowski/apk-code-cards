@@ -31,7 +31,7 @@ fits <- function(id, what, t) {
 run <- function(setup, lines) {
   env <- new.env(parent = globalenv())
   old <- options(warn = 2, dplyr.summarise.inform = FALSE); on.exit(options(old))
-  for (s in setup) eval(parse(text = s), env)
+  for (e in parse(text = setup)) eval(e, env)      # a table may be written over several lines
   if (is.null(lines)) return(env)
   e <- parse(text = lines)
   if (length(e) != 1) stop("the code must be one expression (one pipeline), not ", length(e))
