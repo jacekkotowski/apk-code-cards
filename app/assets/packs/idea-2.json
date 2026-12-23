@@ -1,0 +1,185 @@
+{
+  "format": 1,
+  "id": "idea-2",
+  "lang": "R",
+  "title": "Idea 2",
+  "cards": [
+    {
+      "id": "tv-018",
+      "topic": "many-to-many",
+      "title": "Both keys repeat",
+      "data": [
+        {
+          "name": "notes",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "name": "visits",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "visits |>",
+        "  left_join(notes, by=\"id\",",
+        "    relationship=\"many-to-many\")"
+      ],
+      "ask": "How many rows does this join make?",
+      "right": "6",
+      "why": "For a, 2 visits meet 2 notes: 4 rows. For b, 1 visit meets 2 notes: 2 rows. The answer is 6.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "visits |>",
+            "  left_join(",
+            "    distinct(notes, id),",
+            "    by=\"id\"",
+            "  )"
+          ],
+          "why": "Making notes unique gives 1 note for a and 1 for b. It makes 3 rows, not 6."
+        },
+        {
+          "text": "4",
+          "code": [
+            "notes |>",
+            "  right_join(",
+            "    distinct(visits, id),",
+            "    by=\"id\"",
+            "  )"
+          ],
+          "why": "Making visits unique leaves 2 visits for a and b to match in notes. It makes 4 rows."
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "inner join",
+          "code": [
+            "visits |>",
+            "  inner_join(notes, by=\"id\",",
+            "    relationship=\"many-to-many\")"
+          ],
+          "say": "The repeated matches still make 6 rows. inner_join does not remove these matches.",
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

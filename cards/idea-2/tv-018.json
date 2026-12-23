@@ -1,0 +1,50 @@
+{
+  "id": "tv-018",
+  "topic": "many-to-many",
+  "title": "Both keys repeat",
+  "setup": [
+    "visits <- tibble(id=c(\"a\",\"a\",\"b\"))",
+    "notes <- tibble(id=c(\"a\",\"a\",\"b\",\"b\"))"
+  ],
+  "code": [
+    "visits |>",
+    "  left_join(notes, by=\"id\",",
+    "    relationship=\"many-to-many\")"
+  ],
+  "ask": "How many rows does this join make?",
+  "answer": "nrow(out)",
+  "why": "For a, 2 visits meet 2 notes: 4 rows. For b, 1 visit meets 2 notes: 2 rows. The answer is 6.",
+  "wrong": [
+    {
+      "code": [
+        "visits |>",
+        "  left_join(",
+        "    distinct(notes, id),",
+        "    by=\"id\"",
+        "  )"
+      ],
+      "why": "Making notes unique gives 1 note for a and 1 for b. It makes 3 rows, not 6."
+    },
+    {
+      "code": [
+        "notes |>",
+        "  right_join(",
+        "    distinct(visits, id),",
+        "    by=\"id\"",
+        "  )"
+      ],
+      "why": "Making visits unique leaves 2 visits for a and b to match in notes. It makes 4 rows."
+    }
+  ],
+  "whatif": [
+    {
+      "label": "inner join",
+      "code": [
+        "visits |>",
+        "  inner_join(notes, by=\"id\",",
+        "    relationship=\"many-to-many\")"
+      ],
+      "say": "The repeated matches still make 6 rows. inner_join does not remove these matches."
+    }
+  ]
+}
