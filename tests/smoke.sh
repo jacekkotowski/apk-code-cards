@@ -13,8 +13,9 @@ for n in r.iter('node'):
         if a[2]>a[0] and a[3]>a[1]: print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 PY
 ); [ -n "$b" ] && { echo "$b"; return; }; sleep 2; done; }
-see() { if [ -n "$(find_text "$1")" ]; then echo "seen: $1"; else echo "NOT SEEN: $1"; F=1; fi; }
-tap() { local b; b=$(find_text "$1"); if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; F=1; fi; }
+screen() { python3 -c "import xml.etree.ElementTree as E;print('  on the screen:',[n.get('text') or n.get('content-desc') for n in E.parse('smoke_ui.xml').getroot().iter('node') if n.get('text') or n.get('content-desc')])"; }
+see() { if [ -n "$(find_text "$1")" ]; then echo "seen: $1"; else echo "NOT SEEN: $1"; screen; F=1; fi; }
+tap() { local b; b=$(find_text "$1"); if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; screen; F=1; fi; }
 adb install -r CodeCards.apk || exit 1
 adb logcat -c; adb shell am start -W -n $P/.MainActivity
 see '0 to repeat, 10 new'; adb exec-out screencap -p > smoke_home.png
@@ -22,8 +23,15 @@ tap 'Start learning'; see 'What is share in the first row\?'; adb exec-out scree
 tap 'I have a guess'; tap '0\.17'; see 'The answer is 0\.25'; adb exec-out screencap -p > smoke_answer.png
 adb shell input keyevent 4; see '0 to repeat, 9 new'
 adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; see '0 to repeat, 9 new'
-tap 'Settings'; tap '(github_pat_…|Copilot token)'; adb shell input text github_pat_SMOKESMOKESMOKESMOKE7890; sleep 1; if adb shell dumpsys input_method | grep -q "mInputShown=true"; then adb shell input keyevent 4; sleep 1; fi
-tap 'Save token'; see 'It ends in 7890'; adb exec-out screencap -p > smoke_settings.png
+tap 'Settings'; see 'Save token'
+B=$(python3 - <<'PY'
+import re,xml.etree.ElementTree as E
+for n in E.parse('smoke_ui.xml').getroot().iter('node'):
+    if n.get('class')=='android.widget.EditText': a=list(map(int,re.findall(r'\d+',n.get('bounds')))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+PY
+); [ -n "$B" ] || { echo "NOT FOUND: the token field"; F=1; }
+adb shell input tap $B; sleep 2; adb shell input text github_pat_SMOKESMOKESMOKESMOKE7890; sleep 1; adb shell input keyevent 66
+see 'It ends in 7890'; adb exec-out screencap -p > smoke_settings.png
 adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; tap 'Settings'; see 'It ends in 7890'; adb shell input keyevent 4
 tap 'Save a backup'; sleep 4; dump; if grep -q "code-cards-" smoke_ui.xml; then echo "seen: the save screen with the backup's name"; else echo "NOT SEEN: the save screen"; F=1; fi
 adb exec-out screencap -p > smoke_backup.png

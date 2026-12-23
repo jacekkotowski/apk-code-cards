@@ -57,6 +57,7 @@
       if (!A) return message('Only in the app', 'The token is kept by the installed app.');
       if (A.saveToken($('#token').value)) settings(); else message('Not saved', 'A Copilot token starts with github_pat_ and has only letters, digits and _ after it.');
     };
+    $('#token').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); $('#b-save').click(); } };
     if (end) {
       $('#b-copy').onclick = () => A.copyToken(false) ? message('Copied', 'Paste it where you need it.') : message('Not copied', 'The token could not be read.');
       $('#b-github').onclick = () => { if (!A.copyToken(true)) message('Not copied', 'The token could not be read.'); };
