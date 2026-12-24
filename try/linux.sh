@@ -1,5 +1,5 @@
 t() { local s=$(date +%s); "$@"; echo "  took $(( $(date +%s) - s )) s: $1 $2 $3"; }
-t sudo apt-get update -q > /dev/null; t sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-dplyr r-cran-tidyr r-cran-stringr r-cran-jsonlite > /dev/null
+t sudo apt-get update -q > /dev/null; t sudo apt-get install -y -q --no-install-recommends r-base-core r-recommended r-cran-dplyr r-cran-tidyr r-cran-stringr r-cran-jsonlite > /dev/null
 pip install -q duckdb pandas polars 2>&1 | tail -1; python3 -c "import duckdb; print('duckdb', duckdb.__version__); print(duckdb.sql(\"select store, sum(amount) t from (values ('A',10),('A',30),('B',20)) s(store,amount) group by all order by 1\"))"
 mkdir -p ~/rlib; s=$(date +%s)
 R_LIBS_USER=~/rlib Rscript -e 'options(repos=c(P="https://packagemanager.posit.co/cran/__linux__/noble/latest"), HTTPUserAgent=sprintf("R/%s R (%s)", getRversion(), paste(getRversion(), R.version["platform"], R.version["arch"], R.version["os"]))); install.packages(c("parsnip","recipes","rsample","yardstick","workflows","tune","broom"), lib="~/rlib", quiet=TRUE)' 2>&1 | tail -3

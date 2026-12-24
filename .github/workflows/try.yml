@@ -6,14 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  m:
-    runs-on: windows-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with: { persist-credentials: false }
-      - shell: pwsh
-        run: ./try/m.ps1
   dax:
     runs-on: windows-latest
     timeout-minutes: 30
