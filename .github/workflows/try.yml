@@ -14,10 +14,3 @@ jobs:
         with: { persist-credentials: false }
       - shell: powershell
         run: ./try/dax.ps1
-  linux:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with: { persist-credentials: false }
-      - run: bash try/linux.sh

@@ -1,4 +1,4 @@
-{"createOrReplace": {"object": {"database": "Cards"}, "database": {"name": "Cards", "compatibilityLevel": 1600, "compatibilityMode": "powerBI", "model": {"culture": "en-US", "defaultPowerBIDataSourceVersion": "powerBI_V3", "tables": [
+{"createOrReplace": {"object": {"database": "Cards"}, "database": {"name": "Cards", "compatibilityLevel": 1600, "model": {"culture": "en-US", "defaultPowerBIDataSourceVersion": "powerBI_V3", "tables": [
   {"name": "sales", "columns": [
     {"type": "calculatedTableColumn", "name": "store", "dataType": "string", "isNameInferred": true, "isDataTypeInferred": true, "sourceColumn": "[store]"},
     {"type": "calculatedTableColumn", "name": "amount", "dataType": "int64", "isNameInferred": true, "isDataTypeInferred": true, "sourceColumn": "[amount]", "summarizeBy": "sum"}],
