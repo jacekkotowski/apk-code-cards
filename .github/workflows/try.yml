@@ -1,0 +1,31 @@
+# Temporary: can DAX, Power Query M, DuckDB SQL and tidymodels be run for real on GitHub's free machines? Not part of the app.
+name: try
+on:
+  push:
+    branches: [try-languages]
+permissions:
+  contents: read
+jobs:
+  m:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - shell: pwsh
+        run: ./try/m.ps1
+  dax:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - shell: powershell
+        run: ./try/dax.ps1
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: bash try/linux.sh

@@ -1,0 +1,7 @@
+t() { local s=$(date +%s); "$@"; echo "  took $(( $(date +%s) - s )) s: $1 $2 $3"; }
+t sudo apt-get update -q > /dev/null; t sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-dplyr r-cran-tidyr r-cran-stringr r-cran-jsonlite > /dev/null
+pip install -q duckdb pandas polars 2>&1 | tail -1; python3 -c "import duckdb; print('duckdb', duckdb.__version__); print(duckdb.sql(\"select store, sum(amount) t from (values ('A',10),('A',30),('B',20)) s(store,amount) group by all order by 1\"))"
+mkdir -p ~/rlib; s=$(date +%s)
+R_LIBS_USER=~/rlib Rscript -e 'options(repos=c(P="https://packagemanager.posit.co/cran/__linux__/noble/latest"), HTTPUserAgent=sprintf("R/%s R (%s)", getRversion(), paste(getRversion(), R.version["platform"], R.version["arch"], R.version["os"]))); install.packages(c("parsnip","recipes","rsample","yardstick","workflows","tune","broom"), lib="~/rlib", quiet=TRUE)' 2>&1 | tail -3
+echo "tidymodels parts installed in $(( $(date +%s) - s )) s"
+R_LIBS_USER=~/rlib Rscript -e 'suppressPackageStartupMessages({library(dplyr);library(parsnip);library(recipes);library(rsample);library(yardstick);library(workflows)}); d <- tibble(x=c(1,2,3,4,5,6), y=c(2.1,3.9,6.2,7.8,10.1,12)); f <- workflow() |> add_recipe(recipe(y ~ x, d)) |> add_model(linear_reg()) |> fit(d); print(predict(f, tibble(x=7))); print(sapply(c("parsnip","recipes","workflows","yardstick"), function(p) as.character(packageVersion(p))))'
