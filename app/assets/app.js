@@ -128,7 +128,7 @@
     const goal = small(w.result, 'goal', had), now = k ? small(L.tap(w, at.built.slice(0, -1), at.built[k - 1]), 'now', had) : start ? small(start, start.name) : '';
     const why = miss ? '<div class="say wrong" id="miss"><b>Not yet.</b> ' + say(w.lines[at.miss].why) + ' ' + say(L.differs(bad, w.result), bad.stop ? [] : w.result.cols.concat(bad.cols)) + '</div>' : at.over ? '<div class="say right" id="why"><b>✓</b> ' + say(w.why) + '</div>' : '';
     const lines = L.written(w, miss ? at.built.concat(at.miss) : at.built, !stands).map((part, i) => part.map(x => '<div' + (miss && i === k + 1 ? ' class="off"' : '') + '>' + paint(x) + '</div>').join(''));
-    if (!stands) lines.splice(k + 1, 0, '<div class="on">' + w.indent + '<i>tap the next line</i></div>' + ('<div>' + w.indent + '…</div>').repeat(w.steps - k - 1));
+    if (!stands) lines.splice(k + 1, 0, '<div class="on">' + esc(w.indent) + '<i>tap the next line</i></div>' + ('<div>' + esc(w.indent) + '…</div>').repeat(w.steps - k - 1));
     screen(bar(at.from ? at.over ? 'Look up' : 'Card' : 'Home', at.from ? '' : set.done + !at.over + ' of ' + set.ids.length, at.first ? '<button class="link" id="b-undo">Undo</button>' : '') + '<h2 class="ask">Write it: ' + esc(w.goal) + '</h2>' + why +
       '<div class="tabs pair">' + (at.over ? goal : miss ? (bad.stop ? now : small(bad, 'yours', had)) + goal + rest : now + rest + goal) + '</div><div class="code">' + lines.join('') + '</div>' + (stands ? doubt(c) : ''),
       miss ? main('b-again', 'Try another line') : at.over ? main('b-next', then()) : at.order.filter(i => !at.built.includes(i) && !at.out.includes(i)).map(i => '<button class="line" data-l="' + i + '">' + w.lines[i].code.map(paint).join('\n') + '</button>').join(''));

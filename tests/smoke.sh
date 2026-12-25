@@ -1,8 +1,8 @@
 #!/bin/bash
 # In the emulator: answer one card, let Android close the app and find the same answer again, write one card, then look at every other screen.
-cd "$(dirname "$0")/.."; P=pl.codecards; F=0; count() { grep -hc '^      "id"' $1 | paste -sd+ | bc; }
-# The app downloads feed/ from GitHub while the test runs, so both numbers of cards are right: those inside the app and those in feed/.
-IN=$(count 'app/assets/packs/*-*.json'); ALL=$(count 'feed/*-*.json')
+cd "$(dirname "$0")/.."; P=pl.codecards; F=0; IN=$(grep -h '^      "id"' app/assets/packs/*-*.json | wc -l) # the cards inside the app
+# Offline until the check for new cards: the app must do with the cards inside it, and for five minutes GitHub can still serve those from before a push.
+net() { adb shell svc wifi $1; adb shell svc data $1; for i in $(seq 30); do adb shell dumpsys connectivity | grep -q "Active default network: $2" && return; sleep 1; done; echo "THE NETWORK DID NOT CHANGE: $1"; F=1; }
 dump() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml > smoke_ui.xml 2>/dev/null; }
 # Middle of the first thing on the screen whose text or description matches (whole text, extended regex); waits up to 30 s.
 where() { python3 - "$1" <<'PY'
@@ -22,22 +22,22 @@ see() { if [ -n "$(find_text "$1")" ]; then echo "seen: $1"; else echo "NOT SEEN
 tap() { local b old= k H; H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); find_text "$1" > /dev/null
   for k in 1 2 3 4 5; do b=$(where "$1"); [ -n "$b" ] && { [ "${b#* }" -lt $((H-90)) ] || [ "$b" = "$old" ]; } && break; old=$b; adb shell input swipe 100 $((H*3/4)) 100 $((H/3)) 400; sleep 1; dump; done
   if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; screen; F=1; fi; }
-adb install -r CodeCards.apk || exit 1
+net disable none; adb install -r CodeCards.apk || exit 1
 adb logcat -c; start() { adb shell am start -W -n $P/.MainActivity | grep -i -E 'error|status'; }; shot() { adb exec-out screencap -p > smoke_$1.png; }; back() { adb shell input keyevent 4; sleep 1; }
-start; see "($IN|$ALL) new"; shot home
+start; see "$IN new"; shot home
 tap 'Start: 5 cards'; see 'What is share in the first row\?'; shot card
 tap 'I have a guess'; shot choices; tap '0\.17'; see '✓ 0\.25 .*'; see '✗ 0\.17 .*'; shot answer
 adb shell input keyevent 3; sleep 2; adb shell am kill $P; sleep 1; [ -z "$(adb shell pidof $P)" ] && echo "Android closed the app in the background" || { echo "NOT CLOSED"; F=1; }
 start; see '1 of 5'; see '✗ 0\.17 .*'; shot again
-tap '‹ Home'; see 'Continue: 4 left'; see "($((IN-1))|$((ALL-1))) new"
-adb shell am force-stop $P; start; see "($((IN-1))|$((ALL-1))) new"
+tap '‹ Home'; see 'Continue: 4 left'; see "$((IN-1)) new"
+adb shell am force-stop $P; start; see "$((IN-1)) new"
 tap 'Look up.*'; tap 'Share within a store.*'; see 'Ask me this card'; shot read; back; back
 # "Write it": a wrong line, what R gives for it, then the right ones up to the goal.
 tap 'Look up.*'; tap 'One row per what\?.*'; tap 'Write it'; see 'Write it: the total of each store'; see '.*tap the next line'; shot write
 tap 'mutate\(total = sum\(amount\)\)'; see 'Not yet\. .*the goal has 2\.'; shot wrong; tap 'Try another line'
 tap 'group_by\(store\)'; see 'grouped by store'; tap 'summarise\(total = sum\(amount\)\)'; see '✓ group_by\(\) makes .*'; shot written; tap 'Back to the list'; back
 tap 'New idea.*'; see 'Open GitHub to send it'; shot idea; back
-tap 'More.*'; shot more; tap 'Check for new cards.*'; see '(No new cards yet|[0-9]+ new cards? arrived)'; tap 'OK'
+tap 'More.*'; shot more; net enable '[0-9]'; tap 'Check for new cards.*'; see '(No new cards yet|[0-9]+ new cards? arrived)'; tap 'OK'
 tap 'Copilot token.*'; see 'Save token'
 B=$(python3 - <<'PY'
 import re,xml.etree.ElementTree as E
