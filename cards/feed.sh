@@ -3,7 +3,8 @@
 # "bundle" also puts all of them inside the app: only together with a new app version, or the released APK no longer equals its source.
 set -e
 cd "$(dirname "$0")/.."
-for d in cards/*/; do n=$(basename "$d"); Rscript cards/run.R "cards/$n" "feed/$n.json"; done
+P=; for d in cards/*/; do n=$(basename "$d"); Rscript cards/run.R "cards/$n" "feed/$n.json" & P="$P $!"; done
+for p in $P; do wait $p; done                        # a refused pack ends the script here
 node cards/feed_index.js
 if [ "$1" = bundle ]; then
   rm app/assets/packs/*.json; cp feed/*.json app/assets/packs/

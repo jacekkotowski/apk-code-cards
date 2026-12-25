@@ -5,7 +5,7 @@
    "file": "tidyverse-1.json",
    "title": "Tidyverse: first ten",
    "cards": 10,
-   "sha256": "76c5c0d6655a0ee63b62e39742d4cc0dfc715f5f0d19ec4280fdb84799288ea9"
+   "sha256": "f246cdfe1f78abe9d57760ac42eee6145f70f501d95cc8abac63c126057eefd6"
   },
   {
    "file": "window-1.json",
@@ -18,6 +18,30 @@
    "title": "Joins",
    "cards": 5,
    "sha256": "119ec7e46340fc7e813471b2898813b997e0cbad97eeac1d85e0b3c8a0c005b1"
+  },
+  {
+   "file": "tidyverse-2.json",
+   "title": "Traps in the tidyverse",
+   "cards": 30,
+   "sha256": "84489d209b772c2818f5edebefe91c9dabf25758b16288ddd973bffd1615abe2"
+  },
+  {
+   "file": "windows-2.json",
+   "title": "Moving windows",
+   "cards": 9,
+   "sha256": "3151eaa756a2df72f75b773f07d109ee560eb5c92be5725f3f4b97124764a53b"
+  },
+  {
+   "file": "forcats.json",
+   "title": "Factors",
+   "cards": 8,
+   "sha256": "0f44788d07e4e6ae9c0c33f31bee496aedb59d0075dc30195eefa0eb2da5f2ce"
+  },
+  {
+   "file": "purrr.json",
+   "title": "Lists in a table",
+   "cards": 9,
+   "sha256": "32a1f74a295b34e1bff557157fcc8881917da9a02b30eeb051bc4187c9fd92e3"
   }
  ]
 }
