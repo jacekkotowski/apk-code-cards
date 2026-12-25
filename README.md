@@ -1,8 +1,8 @@
 # Code Cards
 
-An Android app for learning to read code. You see a small table and a short piece of code, guess the result, and then explore what really happens, line by line. It works offline; the internet is used only to download new cards.
+An Android app for learning to read code. You see a question, a small table and a short piece of code, guess the result, and then explore what really happens, line by line, and what each wrong answer's code would do. Five cards a set; every card can be looked up later by a word in its code. It works offline; the internet is used only to download new cards.
 
-It has ten tidyverse cards and five on window functions and five on joins (written by Copilot, corrected after reading). Every result shown, including the wrong choices, comes from running the code in R.
+It has ten tidyverse cards and five on window functions and five on joins (written by Copilot, corrected after reading). Every result shown, including the wrong choices, comes from running the code in R. How other languages could be run the same way: [docs/languages.md](docs/languages.md).
 
 ## How it works
 

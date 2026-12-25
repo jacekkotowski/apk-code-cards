@@ -85,6 +85,7 @@ const parts = {
             const s = getComputedStyle(e), a = lum(rgb(s.color).slice(0, 3)), b = lum(back(e)), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
             if (r < 7) out.push(t.slice(0, 20) + ' contrast ' + r.toFixed(1)); if (parseFloat(s.fontSize) < 15) out.push(t.slice(0, 20) + ' ' + s.fontSize);
           }
+          document.querySelectorAll('input,textarea').forEach(e => { const a = lum(rgb(getComputedStyle(e, '::placeholder').color).slice(0, 3)), b = lum(back(e)), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if (e.placeholder && r < 7) out.push('hint ' + e.placeholder + ' contrast ' + r.toFixed(1)); });
           document.querySelectorAll('button,input').forEach(b => { const r = b.getBoundingClientRect(); if (r.width && (r.height < 47.9 || r.width < 47.9)) out.push(b.textContent + ' ' + r.width + 'x' + r.height); }); return out;
         });
         ok(theme + ' ' + where + ': contrast 7, text from 15 px, targets from 48 px: ' + bad.join(' | '), bad.length === 0);

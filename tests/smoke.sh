@@ -26,9 +26,9 @@ adb install -r CodeCards.apk || exit 1
 adb logcat -c; start() { adb shell am start -W -n $P/.MainActivity | grep -i -E 'error|status'; }; shot() { adb exec-out screencap -p > smoke_$1.png; }; back() { adb shell input keyevent 4; sleep 1; }
 start; see "0 to repeat, ($IN|$ALL) new"; shot home
 tap 'Start: 5 cards'; see 'What is share in the first row\?'; shot card
-tap 'I have a guess'; shot choices; tap '0\.17'; see '✓ 0\.25'; see '✗ 0\.17'; shot answer
+tap 'I have a guess'; shot choices; tap '0\.17'; see '✓ 0\.25 .*'; see '✗ 0\.17 .*'; shot answer
 adb shell input keyevent 3; sleep 2; adb shell am kill $P; sleep 1; [ -z "$(adb shell pidof $P)" ] && echo "Android closed the app in the background" || { echo "NOT CLOSED"; F=1; }
-start; see '1 of 5'; see '✗ 0\.17'; shot again
+start; see '1 of 5'; see '✗ 0\.17 .*'; shot again
 tap '‹ Home'; see 'Continue: 4 left'; see "0 to repeat, ($((IN-1))|$((ALL-1))) new"
 adb shell am force-stop $P; start; see "0 to repeat, ($((IN-1))|$((ALL-1))) new"
 tap 'Look up.*'; tap 'Share within a store.*'; see 'Ask me this card'; shot read; back; back
