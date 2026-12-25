@@ -10,7 +10,7 @@
   const today = () => L.day(new Date()), byId = id => cards.find(c => c.id === id), many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   /** A text of a card: names of functions, and the names given, look like code; a sum is not broken at the end of a line. */
-  const say = (s, names) => String(s).replace(/(\d) ([-+=/x]) (?=\d)/g, '$1\u00a0$2\u00a0').split(/([\w.]*\w(?:\(\))?)/).map((x, i) => i % 2 && (/\)$/.test(x) || names && names.includes(x)) ? '<code>' + esc(x) + '</code>' : esc(x)).join('');
+  const say = (s, names) => String(s).replace(/(\d) ([-+=/x]) (?=\d)/g, '$1\u00a0$2\u2060\u00a0').split(/([\w.]*\w(?:\(\))?)/).map((x, i) => i % 2 && (/\)$/.test(x) || names && names.includes(x)) ? '<code>' + esc(x) + '</code>' : esc(x)).join('');
   /** The question; a column that the code makes looks like code in it. */
   const asked = c => say(c.ask, (c.steps[c.steps.length - 1].cols || []).filter(x => !c.data.some(d => d.cols.includes(x))));
   const on = (id, f) => { if (el(id)) el(id).onclick = f; };
@@ -57,6 +57,8 @@
   }
   const look = (t, old) => (i, v) => ' class="' + (t.num[i] ? 'r' : '') + (old && !old.includes(t.cols[i]) ? ' made' : '') + (/^(NA|NULL|blank)$/.test(v) ? ' na' : '') + '"';
   const grid = (t, cls) => '<div class="box"><table><tr>' + t.cols.map((c, i) => '<th' + cls(i) + '>' + esc(c) + '</th>').join('') + '</tr>' + t.rows.map((r, k) => '<tr' + (k < L.rows(t) ? '' : ' class="total"') + '>' + r.map((v, i) => '<td' + cls(i, v) + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</table></div>';
+  /** A report of DAX is worked out anew, not from the table before: only the card's own measure is marked in it, and rows are compared only between two looks at the same table. */
+  const old = (c, t, before) => c.lang === 'DAX' && t.cols ? t.cols.filter(x => x !== (c.code[0].match(/^(.+?)\s*=/) || [])[1]) : before;
   const report = c => c.lang === 'DAX', input = d => table(d, '<b>' + esc(d.name) + '</b> '), model = c => (c.model || []).map(x => '<p class="model">' + esc(x) + '</p>').join('');
   /** A small table to compare with the one beside it; columns that are not among the old ones are marked. The number of rows is left out when the table is narrower than it. */
   const small = (t, name, old) => t.words ? '<figure><figcaption><b>' + esc(name) + '</b></figcaption><p class="words">' + esc(t.words) + '</p></figure>' : '<figure><figcaption><b>' + esc(name) + '</b> <i>' + many(L.rows(t), 'row') + '</i></figcaption>' + grid(t, look(t, old)) + (t.groups.length ? '<span class="made">grouped by ' + esc(t.groups.join(', ')) + '</span>' : '') + '</figure>';
@@ -114,7 +116,7 @@
   function next() { if (at.from) up(at.from); else if (set.done === set.ids.length) go('end'); else { const id = set.ids[set.done]; if (L.writes(byId(id), progress.cards[id])) build(id); else go('question', { id }); } }
 
   /** The subject, and how far the set is; `more` counts the card that is open. */
-  const place = (c, more) => esc(c.subject) + (at.from ? '' : ' · ' + (set.done + (more || 0)) + ' of ' + set.ids.length);
+  const place = (c, more) => esc(c.subject) + (at.from ? '' : ' · <span>' + (set.done + (more || 0)) + ' of ' + set.ids.length + '</span>');
   function question() {
     const c = byId(at.id);
     screen(bar(!at.from ? 'Home' : (progress.cards[c.id] || {}).seen ? 'Card' : list(at.from), place(c, 1)) + '<h2 class="ask">' + asked(c) + '</h2><div class="tabs' + (report(c) ? ' pair">' + c.data.map(d => small(d, d.name)).join('') : '">' + c.data.map(input).join('')) + '</div>' + model(c) + code(c, c.code), main('b-guess', 'I have a guess'));
@@ -164,11 +166,11 @@
     const lines = L.written(w, miss ? at.built.concat(at.miss) : at.built, !stands).map((part, i) => part.map(x => '<div' + (miss && i === k + 1 ? ' class="off"' : '') + '>' + paint(x, c) + '</div>').join(''));
     // Tables stand beside each other. A picture needs the whole width: the goal stands above the code, what there is now below it, and after a wrong line a tap changes between the goal and yours.
     const charts = w.result.svg, turn = charts && miss && bad.svg, side = at.side === undefined ? 1 : at.side;
-    const goal = charts ? '' : small(w.result, 'goal', had), now = charts ? '' : last ? small(last, 'now', had) : start ? small(start, start.name) : '';
+    const goal = charts ? '' : small(w.result, 'goal', old(c, w.result, had)), now = charts ? '' : last ? small(last, 'now', old(c, last, had)) : start ? small(start, start.name) : '';
     const shown = charts ? (turn ? '<div class="flip" role="group">' + ['goal', 'yours'].map((x, i) => '<button data-side="' + i + '" aria-pressed="' + (i === side) + '">' + x + '</button>').join('') + '</div>' : '') + '<figure class="pic">' + picture(turn && side ? bad.svg : w.result.svg) + '</figure>' : '';
     if (!stands) lines.splice(k + 1, 0, '<div class="on">' + esc(w.indent) + '<i>tap the next line</i></div>' + ('<div>' + esc(w.indent) + '…</div>').repeat(w.steps - k - 1));
     screen(bar(at.from ? at.over ? list(at.from) : 'Card' : 'Home', place(c, !at.over), at.first ? '<button class="link" id="b-undo">Undo</button>' : '') + '<h2 class="ask">Write it: ' + esc(w.goal) + '</h2>' + why +
-      (charts ? shown : '<div class="tabs pair">' + (at.over ? goal : miss ? (whole(bad) ? small(bad, 'yours', had) : now) + goal + (report(c) ? '' : rest) : report(c) ? now + goal : now + rest + goal) + '</div>') + '<div class="code">' + given(c) + lines.join('') + '</div>' + (report(c) && !at.over ? '<div class="tabs pair">' + rest + '</div>' : '') + (charts && !stands && last && last.svg ? '<figure class="pic"><figcaption><b>now</b></figcaption>' + picture(last.svg) + '</figure>' : '') + (stands ? doubt(c) : ''),
+      (charts ? shown : '<div class="tabs pair">' + (at.over ? goal : miss ? (whole(bad) ? small(bad, 'yours', old(c, bad, had)) : now) + goal + (report(c) ? '' : rest) : report(c) ? now + goal : now + rest + goal) + '</div>') + '<div class="code">' + given(c) + lines.join('') + '</div>' + (report(c) && !at.over ? '<div class="tabs pair">' + rest + '</div>' : '') + (charts && !stands && last && last.svg ? '<figure class="pic"><figcaption><b>now</b></figcaption>' + picture(last.svg) + '</figure>' : '') + (stands ? doubt(c) : ''),
       miss ? main('b-again', 'Try another line') : at.over ? main('b-next', then()) : at.order.filter(i => !at.built.includes(i) && !at.out.includes(i)).map(i => '<button class="line" data-l="' + i + '">' + w.lines[i].code.map(x => paint(x, c)).join('\n') + '</button>').join(''));
     if (!stands) app.querySelector('.on').scrollIntoView({ block: 'nearest' }); // on a small phone the place of the next line matters more than the bar at the top
     dock.querySelectorAll('[data-l]').forEach(b => b.onclick = () => put(c, +b.dataset.l)); on('b-next', next);
@@ -201,7 +203,7 @@
     const tab = i => {
       at.tab = i; app.querySelectorAll('[data-t]').forEach((b, j) => b.setAttribute('aria-pressed', i === j));
       if (!i) steps(c, at.step === undefined ? c.steps.length - 1 : at.step);
-      else { const [, x, text] = more[i - 1]; el('ex').innerHTML = code(c, x.code, c.code) + (text ? '<p>' + say(text) + '</p>' : '') + (there(x) ? beside(c, result(x, c.steps[0].cols)) : x.stop ? '<p class="words">' + who(c) + ' stops: ' + esc(x.stop) + '.</p>' : ''); fit(); }
+      else { const [, x, text] = more[i - 1]; el('ex').innerHTML = code(c, x.code, c.code) + (text ? '<p>' + say(text) + '</p>' : '') + (there(x) ? beside(c, result(x, old(c, x, c.steps[0].cols))) : x.stop ? '<p class="words">' + who(c) + ' stops: ' + esc(x.stop) + '.</p>' : ''); fit(); }
     };
     app.querySelectorAll('[data-t]').forEach((b, i) => b.onclick = () => { tab(i); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); keep(); });
     tab(at.tab || 0); doubts(c, next);
@@ -220,7 +222,7 @@
     const s = c.steps[k], was = c.steps[k - 1], order = !!s.from, parts = c.steps.map((x, j) => ({ a: x.from || (j ? c.steps[j - 1].line + 1 : 1), b: x.line, j })).sort((x, y) => x.a - y.a); let done = 0;
     const lines = (a, b) => c.code.slice(a - 1, b).map(l => paint(l, c)), frame = b => lines(done + 1, b).map(l => '<div>' + l + '</div>').join('');
     const html = parts.map(({ a, b, j }) => { const x = frame(a - 1) + '<button data-s="' + j + '" aria-pressed="' + (j === k) + '"' + (j === k ? ' class="on"' : '') + '>' + (order ? '<i>' + (j + 1) + '</i>' : '') + lines(a, b).join('\n') + '</button>'; done = b; return x; }).join('') + frame(c.code.length);
-    el('ex').innerHTML = '<div class="code">' + given(c) + html + '</div>' + (s.note ? '<p>' + say(s.note) + '</p>' : '') + beside(c, result(s, was && was.cols, was && was.cols && was.rows.length)) +
+    el('ex').innerHTML = '<div class="code">' + given(c) + html + '</div>' + (s.note ? '<p>' + say(s.note) + '</p>' : '') + beside(c, result(s, old(c, s, was && was.cols), was && was.cols && (!report(c) || String(was.cols) === String(s.cols)) ? was.rows.length : undefined)) +
       (tapped ? '' : '<p class="dim">' + (order ? who(c) + ' works in the order of the numbers. ' : '') + 'Tap another line to see what there is after it.</p>');
     app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { tapped = true; at.step = +b.dataset.s; steps(c, at.step); keep(); }); fit();
   }

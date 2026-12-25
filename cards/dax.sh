@@ -9,7 +9,7 @@ for i in $(seq 90); do
 done
 [ "$STATE" = completed ] || { echo "No finished run for ${SHA:0:7}. Is it pushed, and does it change a DAX card?"; exit 1; }
 JOB=$(gh api "$R/actions/runs/$ID/jobs" --jq '.jobs[0].id'); LOG=$(gh api "$R/actions/jobs/$JOB/logs" | sed 's/^[^ ]* //; s/\r$//')
-grep -v '^DATA ' <<< "$LOG" | grep -A2 -E '^(DIFFERENT|\[ *[0-9]+ s\])' | grep -v '^--$' | cut -c1-300; echo "Power BI: $END"
+grep -E '^(DIFFERENT|  (was|is ) |\[ *[0-9]+ s\])' <<< "$LOG" | cut -c1-300; echo "Power BI: $END"
 awk '/^FILE /{f = $2; gsub(/\\/, "/", f); sub(/^\.\//, "", f); b = ""} /^DATA /{b = b $2} /^END$/{print f, b}' <<< "$LOG" | while read -r f b; do
   [[ $f =~ ^cards/dax-[a-z0-9-]+/results\.json$ ]] && base64 -d <<< "$b" > "$f" && echo "written: $f"
 done
