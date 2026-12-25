@@ -43,5 +43,29 @@
       ],
       "say": "A left join still keeps all 3 rows of x, but the missing ids no longer borrow B from y."
     }
-  ]
+  ],
+  "write": {
+    "goal": "the rows whose id is known in both tables",
+    "why": "In dplyr NA matches NA. na_matches = \"never\" stops that, and inner_join() drops the rows without a match.",
+    "code": [
+      "x |>",
+      "  inner_join(y, by = \"id\",",
+      "    na_matches = \"never\")"
+    ],
+    "wrong": [
+      {
+        "code": [
+          "inner_join(y, by = \"id\")"
+        ],
+        "why": "The missing ids match each other, although nobody knows whether they are the same."
+      },
+      {
+        "code": [
+          "left_join(y, by = \"id\",",
+          "  na_matches = \"never\")"
+        ],
+        "why": "left_join() also keeps the rows of x that match nothing."
+      }
+    ]
+  }
 }

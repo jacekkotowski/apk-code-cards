@@ -61,5 +61,22 @@
       ],
       "say": "Now the three shares add up to 1 over the whole table (0.17 + 0.5 + 0.33)."
     }
-  ]
+  ],
+  "write": {
+    "goal": "each sale's share of its store",
+    "why": "group_by() comes first, so sum() is the store's own total: 40 for A and 20 for B.",
+    "early": {
+      "5": "Without group_by() first, sum() is the total of all stores, 60."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(",
+          "  share = amount / max(amount)",
+          ")"
+        ],
+        "why": "max() is the biggest sale, not the total."
+      }
+    ]
+  }
 }

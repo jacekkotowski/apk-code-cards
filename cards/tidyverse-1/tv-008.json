@@ -66,5 +66,27 @@
       ],
       "say": "mar was not named, so it stays a column and is repeated."
     }
-  ]
+  ],
+  "write": {
+    "goal": "one row for each shop and month",
+    "why": "names_to names the column for the old headings, and values_to the one for the numbers.",
+    "lines": [
+      4,
+      5
+    ],
+    "wrong": [
+      {
+        "code": [
+          "names_to = \"sold\""
+        ],
+        "why": "names_to is for the old headings: jan, feb and mar."
+      },
+      {
+        "code": [
+          "values_to = \"month\""
+        ],
+        "why": "values_to is for the numbers that stood under the months."
+      }
+    ]
+  }
 }

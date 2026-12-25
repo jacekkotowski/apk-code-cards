@@ -55,5 +55,20 @@
       ],
       "say": "cumsum() also depends on the order of the rows."
     }
-  ]
+  ],
+  "write": {
+    "goal": "the change since the day before",
+    "why": "lag() takes the row above, and arrange() makes that row the day before.",
+    "early": {
+      "3": "The days are not in order yet, and lag() takes the row above."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(diff = sold - first(sold))"
+        ],
+        "why": "first() is always the first row, not the row above."
+      }
+    ]
+  }
 }

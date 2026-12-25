@@ -57,5 +57,20 @@
       ],
       "say": "lead() looks at the next row, so now the last row of each city is NA."
     }
-  ]
+  ],
+  "write": {
+    "goal": "the change since the day before, in each city",
+    "why": "lag() does not look outside its city, so the first day of each city has nothing before it: NA.",
+    "early": {
+      "3": "Without group_by() first, Rome on day 1 is compared with Oslo on day 2."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(diff = lead(temp) - temp)"
+        ],
+        "why": "lead() takes the next day, so every change stands one row too early."
+      }
+    ]
+  }
 }

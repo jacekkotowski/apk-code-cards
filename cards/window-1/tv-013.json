@@ -56,5 +56,20 @@
       ],
       "say": "cumsum() and sum() together: how much of the store's total is reached by each day. The last row is always 1."
     }
-  ]
+  ],
+  "write": {
+    "goal": "a running total for each store",
+    "why": "cumsum() adds up row by row, and group_by() makes it start again in each store.",
+    "early": {
+      "3": "Without group_by() first, the total runs on from store A into store B."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(run = sum(amount))"
+        ],
+        "why": "sum() gives the whole total on every row."
+      }
+    ]
+  }
 }

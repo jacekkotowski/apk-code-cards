@@ -286,7 +286,250 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "each sale's share of its store",
+        "why": "group_by() comes first, so sum() is the store's own total: 40 for A and 20 for B.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "store",
+            "amount",
+            "share"
+          ],
+          "rows": [
+            [
+              "A",
+              "10",
+              "0.25"
+            ],
+            [
+              "A",
+              "30",
+              "0.75"
+            ],
+            [
+              "B",
+              "20",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "group_by(store)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(",
+              "  share = amount / sum(amount)",
+              ")"
+            ],
+            "why": "Without group_by() first, sum() is the total of all stores, 60."
+          },
+          {
+            "code": [
+              "mutate(",
+              "  share = amount / max(amount)",
+              ")"
+            ],
+            "why": "max() is the biggest sale, not the total."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "store",
+              "amount"
+            ],
+            "rows": [
+              [
+                "A",
+                "10"
+              ],
+              [
+                "A",
+                "30"
+              ],
+              [
+                "B",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [
+              "store"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "store",
+              "amount",
+              "share"
+            ],
+            "rows": [
+              [
+                "A",
+                "10",
+                "0.25"
+              ],
+              [
+                "A",
+                "30",
+                "0.75"
+              ],
+              [
+                "B",
+                "20",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "store"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "store",
+              "amount",
+              "share"
+            ],
+            "rows": [
+              [
+                "A",
+                "10",
+                "0.33"
+              ],
+              [
+                "A",
+                "30",
+                "1"
+              ],
+              [
+                "B",
+                "20",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "store"
+            ]
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "store",
+              "amount",
+              "share"
+            ],
+            "rows": [
+              [
+                "A",
+                "10",
+                "0.17"
+              ],
+              [
+                "A",
+                "30",
+                "0.5"
+              ],
+              [
+                "B",
+                "20",
+                "0.33"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "store",
+              "amount",
+              "share"
+            ],
+            "rows": [
+              [
+                "A",
+                "10",
+                "0.33"
+              ],
+              [
+                "A",
+                "30",
+                "1"
+              ],
+              [
+                "B",
+                "20",
+                "0.67"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-002",
@@ -536,7 +779,210 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "the total of each store",
+        "why": "group_by() makes the groups, and summarise() gives one row for each.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "store",
+            "total"
+          ],
+          "rows": [
+            [
+              "A",
+              "40"
+            ],
+            [
+              "B",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "group_by(store)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "summarise(total = sum(amount))"
+            ],
+            "why": "Without group_by() first, the whole table is one group."
+          },
+          {
+            "code": [
+              "mutate(total = sum(amount))"
+            ],
+            "why": "mutate() keeps every row."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "store",
+              "amount"
+            ],
+            "rows": [
+              [
+                "A",
+                "10"
+              ],
+              [
+                "A",
+                "30"
+              ],
+              [
+                "B",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [
+              "store"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "store",
+              "total"
+            ],
+            "rows": [
+              [
+                "A",
+                "40"
+              ],
+              [
+                "B",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "store",
+              "amount",
+              "total"
+            ],
+            "rows": [
+              [
+                "A",
+                "10",
+                "40"
+              ],
+              [
+                "A",
+                "30",
+                "40"
+              ],
+              [
+                "B",
+                "20",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": [
+              "store"
+            ]
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "total"
+            ],
+            "rows": [
+              [
+                "60"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "store",
+              "amount",
+              "total"
+            ],
+            "rows": [
+              [
+                "A",
+                "10",
+                "60"
+              ],
+              [
+                "A",
+                "30",
+                "60"
+              ],
+              [
+                "B",
+                "20",
+                "60"
+              ]
+            ],
+            "num": [
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-003",
@@ -763,7 +1209,144 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "the shops outside Rome and those with no city",
+        "why": "is.na() is TRUE where the city is unknown, and | means or. So filter() keeps shop Q.",
+        "first": [
+          "shops |>",
+          "  filter("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "city"
+          ],
+          "rows": [
+            [
+              "Q",
+              "NA"
+            ],
+            [
+              "R",
+              "Oslo"
+            ],
+            [
+              "S",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "city != \"Rome\" | is.na(city)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "city != \"Rome\""
+            ],
+            "why": "NA != \"Rome\" is NA, not TRUE, and filter() keeps only TRUE. So shop Q is lost."
+          },
+          {
+            "code": [
+              "is.na(city)"
+            ],
+            "why": "This keeps only the shop with no city."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "city"
+            ],
+            "rows": [
+              [
+                "Q",
+                "NA"
+              ],
+              [
+                "R",
+                "Oslo"
+              ],
+              [
+                "S",
+                "Oslo"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "city"
+            ],
+            "rows": [
+              [
+                "R",
+                "Oslo"
+              ],
+              [
+                "S",
+                "Oslo"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "city"
+            ],
+            "rows": [
+              [
+                "Q",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-004",
@@ -1044,7 +1627,183 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "every order once, with its first phone",
+        "why": "distinct() with .keep_all = TRUE keeps the first whole row of each id, so no order can match twice.",
+        "first": [
+          "orders |>",
+          "  left_join("
+        ],
+        "last": [
+          "    by = \"id\"",
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": ",",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "amount",
+            "phone"
+          ],
+          "rows": [
+            [
+              "1",
+              "50",
+              "home"
+            ],
+            [
+              "2",
+              "20",
+              "home"
+            ],
+            [
+              "3",
+              "70",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "distinct(phones, id,",
+              "         .keep_all = TRUE)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "phones"
+            ],
+            "why": "Order 1 has three phones, so it comes out three times."
+          },
+          {
+            "code": [
+              "distinct(phones, id)"
+            ],
+            "why": "This keeps only the column id of phones, so the phone itself is lost."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "amount",
+              "phone"
+            ],
+            "rows": [
+              [
+                "1",
+                "50",
+                "home"
+              ],
+              [
+                "2",
+                "20",
+                "home"
+              ],
+              [
+                "3",
+                "70",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "phone"
+            ],
+            "rows": [
+              [
+                "1",
+                "50",
+                "home"
+              ],
+              [
+                "1",
+                "50",
+                "work"
+              ],
+              [
+                "1",
+                "50",
+                "cell"
+              ],
+              [
+                "2",
+                "20",
+                "home"
+              ],
+              [
+                "3",
+                "70",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "amount"
+            ],
+            "rows": [
+              [
+                "1",
+                "50"
+              ],
+              [
+                "2",
+                "20"
+              ],
+              [
+                "3",
+                "70"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-005",
@@ -1243,7 +2002,130 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "the amount sold in each store",
+        "why": "wt = amount makes count() add up amount instead of counting rows.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "store",
+            "n"
+          ],
+          "rows": [
+            [
+              "A",
+              "40"
+            ],
+            [
+              "B",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "count(store, wt = amount)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "count(store)"
+            ],
+            "why": "This counts the rows of each store."
+          },
+          {
+            "code": [
+              "count(wt = amount)"
+            ],
+            "why": "No column is named to count by, so everything is added up together."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "store",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "40"
+              ],
+              [
+                "B",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "store",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "2"
+              ],
+              [
+                "B",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "n"
+            ],
+            "rows": [
+              [
+                "60"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-006",
@@ -1424,7 +2306,112 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "the average of the known temperatures",
+        "why": "na.rm = TRUE leaves the missing day out: (10 + 20) / 2.",
+        "first": [
+          "temps |>",
+          "  summarise("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "avg"
+          ],
+          "rows": [
+            [
+              "15"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "avg = mean(temp, na.rm = TRUE)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "avg = mean(temp)"
+            ],
+            "why": "One value is unknown, so the average is unknown too."
+          },
+          {
+            "code": [
+              "avg = mean(coalesce(temp, 0))"
+            ],
+            "why": "coalesce() turns the missing day into 0 degrees, and that pulls the average down."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "avg"
+            ],
+            "rows": [
+              [
+                "15"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "avg"
+            ],
+            "rows": [
+              [
+                "NA"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "avg"
+            ],
+            "rows": [
+              [
+                "10"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-007",
@@ -1715,7 +2702,218 @@
             "store"
           ]
         }
-      ]
+      ],
+      "write": {
+        "goal": "the biggest sale of each store, one row each",
+        "why": "with_ties = FALSE keeps one row of each store, even when several are equally big.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "store",
+            "amount"
+          ],
+          "rows": [
+            [
+              "A",
+              "30"
+            ],
+            [
+              "B",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "group_by(store)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "slice_max(amount, n = 1,",
+              "          with_ties = FALSE)"
+            ],
+            "why": "Without group_by() first, you get the biggest sale of the whole table."
+          },
+          {
+            "code": [
+              "slice_max(amount, n = 1)"
+            ],
+            "why": "slice_max() keeps ties, and store A has three rows at 30."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "store",
+              "amount"
+            ],
+            "rows": [
+              [
+                "A",
+                "30"
+              ],
+              [
+                "A",
+                "30"
+              ],
+              [
+                "A",
+                "30"
+              ],
+              [
+                "B",
+                "20"
+              ],
+              [
+                "B",
+                "10"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [
+              "store"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "store",
+              "amount"
+            ],
+            "rows": [
+              [
+                "A",
+                "30"
+              ],
+              [
+                "B",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [
+              "store"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "store",
+              "amount"
+            ],
+            "rows": [
+              [
+                "A",
+                "30"
+              ],
+              [
+                "A",
+                "30"
+              ],
+              [
+                "A",
+                "30"
+              ],
+              [
+                "B",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [
+              "store"
+            ]
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "store",
+              "amount"
+            ],
+            "rows": [
+              [
+                "A",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "store",
+              "amount"
+            ],
+            "rows": [
+              [
+                "A",
+                "30"
+              ],
+              [
+                "A",
+                "30"
+              ],
+              [
+                "A",
+                "30"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-008",
@@ -1999,7 +3197,430 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "one row for each shop and month",
+        "why": "names_to names the column for the old headings, and values_to the one for the numbers.",
+        "first": [
+          "wide |>",
+          "  pivot_longer(",
+          "    jan:mar,"
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "shop",
+            "month",
+            "sold"
+          ],
+          "rows": [
+            [
+              "P",
+              "jan",
+              "5"
+            ],
+            [
+              "P",
+              "feb",
+              "6"
+            ],
+            [
+              "P",
+              "mar",
+              "7"
+            ],
+            [
+              "Q",
+              "jan",
+              "8"
+            ],
+            [
+              "Q",
+              "feb",
+              "9"
+            ],
+            [
+              "Q",
+              "mar",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "names_to = \"month\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "values_to = \"sold\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "names_to = \"sold\""
+            ],
+            "why": "names_to is for the old headings: jan, feb and mar."
+          },
+          {
+            "code": [
+              "values_to = \"month\""
+            ],
+            "why": "values_to is for the numbers that stood under the months."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "month",
+              "value"
+            ],
+            "rows": [
+              [
+                "P",
+                "jan",
+                "5"
+              ],
+              [
+                "P",
+                "feb",
+                "6"
+              ],
+              [
+                "P",
+                "mar",
+                "7"
+              ],
+              [
+                "Q",
+                "jan",
+                "8"
+              ],
+              [
+                "Q",
+                "feb",
+                "9"
+              ],
+              [
+                "Q",
+                "mar",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "month",
+              "sold"
+            ],
+            "rows": [
+              [
+                "P",
+                "jan",
+                "5"
+              ],
+              [
+                "P",
+                "feb",
+                "6"
+              ],
+              [
+                "P",
+                "mar",
+                "7"
+              ],
+              [
+                "Q",
+                "jan",
+                "8"
+              ],
+              [
+                "Q",
+                "feb",
+                "9"
+              ],
+              [
+                "Q",
+                "mar",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "names_to is given twice"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "two columns would be called month"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop",
+              "name",
+              "sold"
+            ],
+            "rows": [
+              [
+                "P",
+                "jan",
+                "5"
+              ],
+              [
+                "P",
+                "feb",
+                "6"
+              ],
+              [
+                "P",
+                "mar",
+                "7"
+              ],
+              [
+                "Q",
+                "jan",
+                "8"
+              ],
+              [
+                "Q",
+                "feb",
+                "9"
+              ],
+              [
+                "Q",
+                "mar",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "month",
+              "sold"
+            ],
+            "rows": [
+              [
+                "P",
+                "jan",
+                "5"
+              ],
+              [
+                "P",
+                "feb",
+                "6"
+              ],
+              [
+                "P",
+                "mar",
+                "7"
+              ],
+              [
+                "Q",
+                "jan",
+                "8"
+              ],
+              [
+                "Q",
+                "feb",
+                "9"
+              ],
+              [
+                "Q",
+                "mar",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "two columns would be called sold"
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "values_to is given twice"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "sold",
+              "value"
+            ],
+            "rows": [
+              [
+                "P",
+                "jan",
+                "5"
+              ],
+              [
+                "P",
+                "feb",
+                "6"
+              ],
+              [
+                "P",
+                "mar",
+                "7"
+              ],
+              [
+                "Q",
+                "jan",
+                "8"
+              ],
+              [
+                "Q",
+                "feb",
+                "9"
+              ],
+              [
+                "Q",
+                "mar",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "name",
+              "month"
+            ],
+            "rows": [
+              [
+                "P",
+                "jan",
+                "5"
+              ],
+              [
+                "P",
+                "feb",
+                "6"
+              ],
+              [
+                "P",
+                "mar",
+                "7"
+              ],
+              [
+                "Q",
+                "jan",
+                "8"
+              ],
+              [
+                "Q",
+                "feb",
+                "9"
+              ],
+              [
+                "Q",
+                "mar",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-009",
@@ -2280,7 +3901,240 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "the change since the day before",
+        "why": "lag() takes the row above, and arrange() makes that row the day before.",
+        "first": [
+          "days |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "day",
+            "sold",
+            "diff"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NA"
+            ],
+            [
+              "2",
+              "25",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "arrange(day)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mutate(diff = sold - lag(sold))"
+            ],
+            "why": "The days are not in order yet, and lag() takes the row above."
+          },
+          {
+            "code": [
+              "mutate(diff = sold - first(sold))"
+            ],
+            "why": "first() is always the first row, not the row above."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "sold"
+            ],
+            "rows": [
+              [
+                "1",
+                "10"
+              ],
+              [
+                "2",
+                "25"
+              ],
+              [
+                "3",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "sold",
+              "diff"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "NA"
+              ],
+              [
+                "2",
+                "25",
+                "15"
+              ],
+              [
+                "3",
+                "30",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "diff"
+            ],
+            "rows": [
+              [
+                "1",
+                "10",
+                "0"
+              ],
+              [
+                "2",
+                "25",
+                "15"
+              ],
+              [
+                "3",
+                "30",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "diff"
+            ],
+            "rows": [
+              [
+                "3",
+                "30",
+                "NA"
+              ],
+              [
+                "1",
+                "10",
+                "-20"
+              ],
+              [
+                "2",
+                "25",
+                "15"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "sold",
+              "diff"
+            ],
+            "rows": [
+              [
+                "3",
+                "30",
+                "0"
+              ],
+              [
+                "1",
+                "10",
+                "-20"
+              ],
+              [
+                "2",
+                "25",
+                "-5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-010",
@@ -2548,7 +4402,445 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "small up to 10, medium up to 100, then big",
+        "why": "case_when() stops at the first line that is TRUE, so the strictest line stands first.",
+        "first": [
+          "orders |>",
+          "  mutate(size = case_when("
+        ],
+        "last": [
+          "  ))"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "id",
+            "amount",
+            "size"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "small"
+            ],
+            [
+              "2",
+              "50",
+              "medium"
+            ],
+            [
+              "3",
+              "120",
+              "big"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "amount > 100 ~ \"big\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "amount > 10 ~ \"medium\""
+            ],
+            "why": "120 > 10 is TRUE too, so 120 would be medium before the \"big\" line has a chance."
+          },
+          {
+            "code": [
+              ".default = \"small\""
+            ],
+            "why": ".default is only for the amounts that no line fits."
+          },
+          {
+            "code": [
+              "TRUE ~ \"small\""
+            ],
+            "why": "TRUE fits every amount that is still left, so no line after it counts."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "size"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "NA"
+              ],
+              [
+                "2",
+                "50",
+                "NA"
+              ],
+              [
+                "3",
+                "120",
+                "big"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "size"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "NA"
+              ],
+              [
+                "2",
+                "50",
+                "medium"
+              ],
+              [
+                "3",
+                "120",
+                "big"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "amount",
+              "size"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "small"
+              ],
+              [
+                "2",
+                "50",
+                "medium"
+              ],
+              [
+                "3",
+                "120",
+                "big"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "amount",
+              "size"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "small"
+              ],
+              [
+                "2",
+                "50",
+                "medium"
+              ],
+              [
+                "3",
+                "120",
+                "big"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "size"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "small"
+              ],
+              [
+                "2",
+                "50",
+                "small"
+              ],
+              [
+                "3",
+                "120",
+                "big"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              2
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "amount",
+              "size"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "small"
+              ],
+              [
+                "2",
+                "50",
+                "medium"
+              ],
+              [
+                "3",
+                "120",
+                "big"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              2
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "size"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "small"
+              ],
+              [
+                "2",
+                "50",
+                "small"
+              ],
+              [
+                "3",
+                "120",
+                "big"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "size"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "small"
+              ],
+              [
+                "2",
+                "50",
+                "small"
+              ],
+              [
+                "3",
+                "120",
+                "big"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "size"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "NA"
+              ],
+              [
+                "2",
+                "50",
+                "medium"
+              ],
+              [
+                "3",
+                "120",
+                "medium"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "at least one condition must be supplied"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "size"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "small"
+              ],
+              [
+                "2",
+                "50",
+                "small"
+              ],
+              [
+                "3",
+                "120",
+                "small"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
     }
   ]
 }

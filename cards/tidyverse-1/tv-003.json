@@ -52,5 +52,33 @@
       ],
       "say": "city == NA would never be TRUE. is.na() is the way to ask."
     }
-  ]
+  ],
+  "write": {
+    "goal": "the shops outside Rome and those with no city",
+    "why": "is.na() is TRUE where the city is unknown, and | means or. So filter() keeps shop Q.",
+    "code": [
+      "shops |>",
+      "  filter(",
+      "    city != \"Rome\" | is.na(city)",
+      "  )"
+    ],
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "city != \"Rome\""
+        ],
+        "why": "NA != \"Rome\" is NA, not TRUE, and filter() keeps only TRUE. So shop Q is lost."
+      },
+      {
+        "code": [
+          "is.na(city)"
+        ],
+        "why": "This keeps only the shop with no city."
+      }
+    ]
+  }
 }

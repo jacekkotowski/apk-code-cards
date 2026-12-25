@@ -40,5 +40,29 @@
       ],
       "say": "The missing amount is NA. A left join keeps all 4 customers."
     }
-  ]
+  ],
+  "write": {
+    "goal": "only the customers who bought, and how much",
+    "why": "inner_join() keeps only the ids that are in both tables, and adds the amount.",
+    "wrong": [
+      {
+        "code": [
+          "left_join(buyers, by = \"id\")"
+        ],
+        "why": "left_join() also keeps customer 4, who bought nothing."
+      },
+      {
+        "code": [
+          "semi_join(buyers, by = \"id\")"
+        ],
+        "why": "semi_join() keeps the right customers but adds no column."
+      },
+      {
+        "code": [
+          "anti_join(buyers, by = \"id\")"
+        ],
+        "why": "anti_join() keeps only the customers who are not in buyers."
+      }
+    ]
+  }
 }

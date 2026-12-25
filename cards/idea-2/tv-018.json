@@ -46,5 +46,24 @@
       ],
       "say": "The repeated matches still make 6 rows. inner_join does not remove these matches."
     }
-  ]
+  ],
+  "write": {
+    "goal": "every visit with every note of its id",
+    "why": "Each visit of a meets both notes of a. relationship says that you expect many matches on both sides, so R does not warn.",
+    "wrong": [
+      {
+        "code": [
+          "left_join(distinct(notes, id),",
+          "  by = \"id\")"
+        ],
+        "why": "distinct() leaves only one note for each id."
+      },
+      {
+        "code": [
+          "semi_join(notes, by = \"id\")"
+        ],
+        "why": "semi_join() only chooses visits. It never repeats one."
+      }
+    ]
+  }
 }

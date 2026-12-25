@@ -264,7 +264,193 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "every order, with all its phones",
+        "why": "left_join() keeps every order. Order 1 comes twice, and order 3 gets NA.",
+        "first": [
+          "orders |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "amount",
+            "phone"
+          ],
+          "rows": [
+            [
+              "1",
+              "50",
+              "home"
+            ],
+            [
+              "1",
+              "50",
+              "work"
+            ],
+            [
+              "2",
+              "20",
+              "home"
+            ],
+            [
+              "3",
+              "70",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "left_join(phones, by = \"id\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "inner_join(phones, by = \"id\")"
+            ],
+            "why": "inner_join() drops order 3, which has no phone."
+          },
+          {
+            "code": [
+              "full_join(phones, by = \"id\")"
+            ],
+            "why": "full_join() also keeps the phone of id 4, which belongs to no order."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "amount",
+              "phone"
+            ],
+            "rows": [
+              [
+                "1",
+                "50",
+                "home"
+              ],
+              [
+                "1",
+                "50",
+                "work"
+              ],
+              [
+                "2",
+                "20",
+                "home"
+              ],
+              [
+                "3",
+                "70",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "phone"
+            ],
+            "rows": [
+              [
+                "1",
+                "50",
+                "home"
+              ],
+              [
+                "1",
+                "50",
+                "work"
+              ],
+              [
+                "2",
+                "20",
+                "home"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "amount",
+              "phone"
+            ],
+            "rows": [
+              [
+                "1",
+                "50",
+                "home"
+              ],
+              [
+                "1",
+                "50",
+                "work"
+              ],
+              [
+                "2",
+                "20",
+                "home"
+              ],
+              [
+                "3",
+                "70",
+                "NA"
+              ],
+              [
+                "4",
+                "NA",
+                "gym"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-017",
@@ -508,7 +694,200 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "only the customers who bought, and how much",
+        "why": "inner_join() keeps only the ids that are in both tables, and adds the amount.",
+        "first": [
+          "customers |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "name",
+            "amount"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "10"
+            ],
+            [
+              "2",
+              "B",
+              "20"
+            ],
+            [
+              "3",
+              "C",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "inner_join(buyers, by = \"id\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "left_join(buyers, by = \"id\")"
+            ],
+            "why": "left_join() also keeps customer 4, who bought nothing."
+          },
+          {
+            "code": [
+              "semi_join(buyers, by = \"id\")"
+            ],
+            "why": "semi_join() keeps the right customers but adds no column."
+          },
+          {
+            "code": [
+              "anti_join(buyers, by = \"id\")"
+            ],
+            "why": "anti_join() keeps only the customers who are not in buyers."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "name",
+              "amount"
+            ],
+            "rows": [
+              [
+                "1",
+                "A",
+                "10"
+              ],
+              [
+                "2",
+                "B",
+                "20"
+              ],
+              [
+                "3",
+                "C",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name",
+              "amount"
+            ],
+            "rows": [
+              [
+                "1",
+                "A",
+                "10"
+              ],
+              [
+                "2",
+                "B",
+                "20"
+              ],
+              [
+                "3",
+                "C",
+                "30"
+              ],
+              [
+                "4",
+                "D",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name"
+            ],
+            "rows": [
+              [
+                "1",
+                "A"
+              ],
+              [
+                "2",
+                "B"
+              ],
+              [
+                "3",
+                "C"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name"
+            ],
+            "rows": [
+              [
+                "4",
+                "D"
+              ]
+            ],
+            "num": [
+              true,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-018",
@@ -724,7 +1103,153 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "every visit with every note of its id",
+        "why": "Each visit of a meets both notes of a. relationship says that you expect many matches on both sides, so R does not warn.",
+        "first": [
+          "visits |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id"
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "left_join(notes, by = \"id\",",
+              "  relationship = \"many-to-many\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "left_join(distinct(notes, id),",
+              "  by = \"id\")"
+            ],
+            "why": "distinct() leaves only one note for each id."
+          },
+          {
+            "code": [
+              "semi_join(notes, by = \"id\")"
+            ],
+            "why": "semi_join() only chooses visits. It never repeats one."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "a"
+              ],
+              [
+                "a"
+              ],
+              [
+                "a"
+              ],
+              [
+                "a"
+              ],
+              [
+                "b"
+              ],
+              [
+                "b"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "a"
+              ],
+              [
+                "a"
+              ],
+              [
+                "b"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id"
+            ],
+            "rows": [
+              [
+                "a"
+              ],
+              [
+                "a"
+              ],
+              [
+                "b"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-019",
@@ -931,7 +1456,193 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "all ids, from left and from right",
+        "why": "full_join() keeps the ids of both tables and puts NA where something is missing.",
+        "first": [
+          "left |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "name",
+            "score"
+          ],
+          "rows": [
+            [
+              "1",
+              "A",
+              "NA"
+            ],
+            [
+              "2",
+              "B",
+              "20"
+            ],
+            [
+              "3",
+              "NA",
+              "30"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "full_join(right, by = \"id\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "left_join(right, by = \"id\")"
+            ],
+            "why": "left_join() drops id 3, which is only in right."
+          },
+          {
+            "code": [
+              "right_join(right, by = \"id\")"
+            ],
+            "why": "right_join() drops id 1, which is only in left."
+          },
+          {
+            "code": [
+              "inner_join(right, by = \"id\")"
+            ],
+            "why": "inner_join() keeps only id 2, which is in both."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "1",
+                "A",
+                "NA"
+              ],
+              [
+                "2",
+                "B",
+                "20"
+              ],
+              [
+                "3",
+                "NA",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "1",
+                "A",
+                "NA"
+              ],
+              [
+                "2",
+                "B",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "2",
+                "B",
+                "20"
+              ],
+              [
+                "3",
+                "NA",
+                "30"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "name",
+              "score"
+            ],
+            "rows": [
+              [
+                "2",
+                "B",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
     },
     {
       "id": "tv-020",
@@ -1150,7 +1861,155 @@
           ],
           "groups": []
         }
-      ]
+      ],
+      "write": {
+        "goal": "the rows whose id is known in both tables",
+        "why": "In dplyr NA matches NA. na_matches = \"never\" stops that, and inner_join() drops the rows without a match.",
+        "first": [
+          "x |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "id",
+            "xvalue",
+            "yvalue"
+          ],
+          "rows": [
+            [
+              "1",
+              "a",
+              "A"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "inner_join(y, by = \"id\",",
+              "  na_matches = \"never\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "inner_join(y, by = \"id\")"
+            ],
+            "why": "The missing ids match each other, although nobody knows whether they are the same."
+          },
+          {
+            "code": [
+              "left_join(y, by = \"id\",",
+              "  na_matches = \"never\")"
+            ],
+            "why": "left_join() also keeps the rows of x that match nothing."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "id",
+              "xvalue",
+              "yvalue"
+            ],
+            "rows": [
+              [
+                "1",
+                "a",
+                "A"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "xvalue",
+              "yvalue"
+            ],
+            "rows": [
+              [
+                "1",
+                "a",
+                "A"
+              ],
+              [
+                "NA",
+                "b",
+                "B"
+              ],
+              [
+                "NA",
+                "c",
+                "B"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "id",
+              "xvalue",
+              "yvalue"
+            ],
+            "rows": [
+              [
+                "1",
+                "a",
+                "A"
+              ],
+              [
+                "NA",
+                "b",
+                "NA"
+              ],
+              [
+                "NA",
+                "c",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
     }
   ]
 }

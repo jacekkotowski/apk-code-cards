@@ -44,5 +44,23 @@
       ],
       "say": "distinct() keeps only the first phone of id 1. The join then gives 3 rows, one per order."
     }
-  ]
+  ],
+  "write": {
+    "goal": "every order, with all its phones",
+    "why": "left_join() keeps every order. Order 1 comes twice, and order 3 gets NA.",
+    "wrong": [
+      {
+        "code": [
+          "inner_join(phones, by = \"id\")"
+        ],
+        "why": "inner_join() drops order 3, which has no phone."
+      },
+      {
+        "code": [
+          "full_join(phones, by = \"id\")"
+        ],
+        "why": "full_join() also keeps the phone of id 4, which belongs to no order."
+      }
+    ]
+  }
 }
