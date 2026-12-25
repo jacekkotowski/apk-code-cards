@@ -1,5 +1,5 @@
 #!/bin/bash
-# In the emulator: answer one card, let Android close the app and find the same answer again, then look at every other screen.
+# In the emulator: answer one card, let Android close the app and find the same answer again, write one card, then look at every other screen.
 cd "$(dirname "$0")/.."; P=pl.codecards; F=0; count() { grep -hc '^      "id"' $1 | paste -sd+ | bc; }
 # The app downloads feed/ from GitHub while the test runs, so both numbers of cards are right: those inside the app and those in feed/.
 IN=$(count 'app/assets/packs/*-*.json'); ALL=$(count 'feed/*-*.json')
@@ -24,14 +24,18 @@ tap() { local b old= k H; H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); f
   if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; screen; F=1; fi; }
 adb install -r CodeCards.apk || exit 1
 adb logcat -c; start() { adb shell am start -W -n $P/.MainActivity | grep -i -E 'error|status'; }; shot() { adb exec-out screencap -p > smoke_$1.png; }; back() { adb shell input keyevent 4; sleep 1; }
-start; see "0 to repeat, ($IN|$ALL) new"; shot home
+start; see "($IN|$ALL) new"; shot home
 tap 'Start: 5 cards'; see 'What is share in the first row\?'; shot card
 tap 'I have a guess'; shot choices; tap '0\.17'; see '✓ 0\.25 .*'; see '✗ 0\.17 .*'; shot answer
 adb shell input keyevent 3; sleep 2; adb shell am kill $P; sleep 1; [ -z "$(adb shell pidof $P)" ] && echo "Android closed the app in the background" || { echo "NOT CLOSED"; F=1; }
 start; see '1 of 5'; see '✗ 0\.17 .*'; shot again
-tap '‹ Home'; see 'Continue: 4 left'; see "0 to repeat, ($((IN-1))|$((ALL-1))) new"
-adb shell am force-stop $P; start; see "0 to repeat, ($((IN-1))|$((ALL-1))) new"
+tap '‹ Home'; see 'Continue: 4 left'; see "($((IN-1))|$((ALL-1))) new"
+adb shell am force-stop $P; start; see "($((IN-1))|$((ALL-1))) new"
 tap 'Look up.*'; tap 'Share within a store.*'; see 'Ask me this card'; shot read; back; back
+# "Write it": a wrong line, what R gives for it, then the right ones up to the goal.
+tap 'Look up.*'; tap 'One row per what\?.*'; tap 'Write it'; see 'Write it: the total of each store'; see '.*tap the next line'; shot write
+tap 'mutate\(total = sum\(amount\)\)'; see 'Not yet\. .*the goal has 2\.'; shot wrong; tap 'Try another line'
+tap 'group_by\(store\)'; see 'grouped by store'; tap 'summarise\(total = sum\(amount\)\)'; see '✓ group_by\(\) makes .*'; shot written; tap 'Back to the list'; back
 tap 'New idea.*'; see 'Open GitHub to send it'; shot idea; back
 tap 'More.*'; shot more; tap 'Check for new cards.*'; see '(No new cards yet|[0-9]+ new cards? arrived)'; tap 'OK'
 tap 'Copilot token.*'; see 'Save token'

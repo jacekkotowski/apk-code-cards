@@ -59,5 +59,27 @@
       ],
       "say": "No ties at all: Ben gets 2 and Cy 3 only because Ben stands first in the table."
     }
-  ]
+  ],
+  "write": {
+    "goal": "places as in sport, with a gap after a tie",
+    "why": "desc() puts the highest score first. min_rank() gives Ben and Cy the same place and skips the next one.",
+    "lines": [
+      3,
+      3
+    ],
+    "wrong": [
+      {
+        "code": [
+          "rank = dense_rank(desc(score))"
+        ],
+        "why": "dense_rank() leaves no gap after a tie."
+      },
+      {
+        "code": [
+          "rank = min_rank(score)"
+        ],
+        "why": "Without desc() the lowest score comes first."
+      }
+    ]
+  }
 }

@@ -59,5 +59,20 @@
       ],
       "say": ".by groups for this one step only, so there is no group to remove afterwards."
     }
-  ]
+  ],
+  "write": {
+    "goal": "the total of each store",
+    "why": "group_by() makes the groups, and summarise() gives one row for each.",
+    "early": {
+      "3": "Without group_by() first, the whole table is one group."
+    },
+    "wrong": [
+      {
+        "code": [
+          "mutate(total = sum(amount))"
+        ],
+        "why": "mutate() keeps every row."
+      }
+    ]
+  }
 }

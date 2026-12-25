@@ -1,4 +1,4 @@
-// The screens: home, a question, its answer, a card to read, look up, new idea, more, the token. Everything shown comes
+// The screens: home, a question, its answer, a code to write, a card to read, look up, new idea, more, the token. Everything shown comes
 // from the packs, whose tables were made by running the code. A screen is drawn from `at` and `set` alone; Java keeps both,
 // so a call, a change of theme or a full memory does not lose the place.
 (function () {
@@ -41,30 +41,38 @@
   function code(lines, other) { const m = other ? L.changed(lines, other) : []; return '<div class="code">' + lines.map((l, i) => '<div' + (m[i] ? ' class="new"' : '') + '>' + paint(l) + '</div>').join('') + '</div>'; }
   /** A table and its number of rows; columns that are not among the old ones are marked. */
   function table(t, head, old, was) {
-    const cls = (i, v) => ' class="' + (t.num[i] ? 'r' : '') + (old && !old.includes(t.cols[i]) ? ' made' : '') + (v === 'NA' ? ' na' : '') + '"', n = t.rows.length;
-    return '<figure><figcaption>' + head + many(n, 'row') + (was !== undefined && was !== n ? ', was ' + was : '') + (t.groups.length ? ', grouped by ' + esc(t.groups.join(', ')) : '') + '</figcaption><div class="box"><table><tr>' +
-      t.cols.map((c, i) => '<th' + cls(i) + '>' + esc(c) + '</th>').join('') + '</tr>' + t.rows.map(r => '<tr>' + r.map((v, i) => '<td' + cls(i, v) + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</table></div></figure>';
+    const n = t.rows.length;
+    return '<figure><figcaption>' + head + many(n, 'row') + (was !== undefined && was !== n ? ', was ' + was : '') + (t.groups.length ? ', grouped by ' + esc(t.groups.join(', ')) : '') + '</figcaption>' + grid(t, look(t, old)) + '</figure>';
   }
+  const look = (t, old) => (i, v) => ' class="' + (t.num[i] ? 'r' : '') + (old && !old.includes(t.cols[i]) ? ' made' : '') + (v === 'NA' ? ' na' : '') + '"';
+  const grid = (t, cls) => '<div class="box"><table><tr>' + t.cols.map((c, i) => '<th' + cls(i) + '>' + esc(c) + '</th>').join('') + '</tr>' + t.rows.map(r => '<tr>' + r.map((v, i) => '<td' + cls(i, v) + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</table></div>';
   const input = d => table(d, '<b>' + esc(d.name) + '</b> ');
+  /** A small table to compare with the one beside it; columns that are not among the old ones are marked. The number of rows is left out when the table is narrower than it. */
+  const small = (t, name, old) => '<figure><figcaption><b>' + esc(name) + '</b> <i>' + many(t.rows.length, 'row') + '</i></figcaption>' + grid(t, look(t, old)) + (t.groups.length ? '<span class="made">grouped by ' + esc(t.groups.join(', ')) + '</span>' : '') + '</figure>';
   /** Code as large as fits: the card's longest line fills the width, up to 18 px. A table becomes smaller only when it is too wide. */
   function fit() {
     const c = at.id && byId(at.id);
     if (c && app.querySelector('.code')) {
       const p = document.createElement('span'); p.className = 'probe'; p.textContent = '0'.repeat(50); app.append(p); const em = p.getBoundingClientRect().width / 500; p.remove(); // one character at 1 px, the phone's text size included
-      const long = Math.max(...[].concat(c.code, ...c.whatif.concat(c.wrong).map(x => x.code)).map(l => l.length));
-      app.style.setProperty('--code', Math.min(18, Math.floor((app.firstChild.clientWidth - 20) / long / em * 10) / 10) + 'px');
+      const w = c.write, long = a => Math.max(...[].concat(...a).map(l => l.length)), size = (wide, chars) => Math.min(18, Math.floor(wide / chars / em * 10) / 10) + 'px';
+      app.style.setProperty('--code', size(app.firstChild.clientWidth - 20, long(at.view === 'write' ? [].concat(...w.tries.map(t => L.written(w, t.built.concat(t.line), t.ok && !t.done))) : [c.code].concat(c.whatif.concat(c.wrong).map(x => x.code)))));
+      const b = dock.querySelector('.line'); if (b) dock.style.setProperty('--line', size(b.clientWidth - 20, long(w.lines.map(l => l.code))));
     }
-    app.querySelectorAll('table').forEach(t => { t.style.fontSize = ''; const k = t.parentNode.clientWidth / t.offsetWidth; if (k < 1) t.style.fontSize = Math.max(12, Math.floor(170 * k) / 10) + 'px'; });
+    // The tables beside each other are 15 px; larger when there is room for it on the screen and beside each other.
+    const pair = app.querySelector('.pair'), rows = () => new Set([...pair.children].map(e => e.offsetTop)).size; let base = 17;
+    if (pair) { pair.style.fontSize = ''; const n = rows(); for (base = 18; base > 15; base--) { pair.style.fontSize = base + 'px'; if (rows() === n && app.scrollHeight <= app.clientHeight) break; pair.style.fontSize = ''; } }
+    app.querySelectorAll('table').forEach(t => { t.style.fontSize = ''; const k = t.parentNode.clientWidth / t.offsetWidth; if (k < 1) t.style.fontSize = Math.max(12, Math.floor(base * 10 * k) / 10) + 'px'; });
   }
   addEventListener('resize', fit);
 
   function home() {
     if (waiting) { const had = new Set(cards.map(c => c.id)); arrived += waiting.filter(c => !had.has(c.id)).length; cards = waiting; waiting = null; if (!whole()) set = null; }
-    const q = L.queue(cards, progress, today()), n = q.due.length + q.fresh.length, nx = L.next(cards, progress), left = set ? set.ids.length - set.done : 0;
+    const q = L.queue(cards, progress, today()), what = [[q.due, ' to repeat'], [q.write, ' to write'], [q.fresh, ' new']].filter(x => x[0].length), nx = L.next(cards, progress), left = set ? set.ids.length - set.done : 0;
+    const n = q.due.length + q.write.length + q.fresh.length;
     const known = cards.filter(c => (progress.cards[c.id] || {}).box >= 3).length;
     screen('<h1>Code Cards</h1>' + (broken ? '<div class="say wrong"><b class="top">Your progress file could not be read.</b>It was kept as progress-unreadable.json. You can restore a backup under More.</div>' : '') +
       (arrived ? '<div class="say right" id="new"><b>' + L.news(arrived) + '</b></div>' : '') +
-      '<p>' + (n ? q.due.length + ' to repeat, ' + q.fresh.length + ' new' : 'Nothing to do now.' + (nx ? ' The next card comes back ' + L.when(nx, today()) + '.' : '')) + '</p>' +
+      '<p>' + (n ? what.map(x => x[0].length + x[1]).join(', ') : 'Nothing to do now.' + (nx ? ' The next card comes back ' + L.when(nx, today()) + '.' : '')) + '</p>' +
       item('id="b-find"', 'Look up', many(cards.length, 'card') + ', ' + known + ' known well') + item('id="b-idea"', 'New idea', 'Ask for cards on what confuses you') + item('id="b-more"', 'More', 'New cards, backup, token'),
       left ? main('b-learn', 'Continue: ' + left + ' left') : n ? main('b-learn', 'Start: ' + many(Math.min(n, SIZE), 'card')) : '');
     on('b-learn', left ? next : start); on('b-find', () => { top = 0; go('find'); }); on('b-idea', () => go('idea')); on('b-more', () => go('more'));
@@ -72,7 +80,7 @@
   /** Are all cards of the set still there? A card can be taken out of the feed. */
   const whole = () => !set || set.ids.every(byId);
   function start() { arrived = 0; set = { ids: L.nextSet(cards, progress, today(), SIZE), done: 0, missed: [] }; next(); }
-  function next() { if (at.from) go('find'); else if (set.done < set.ids.length) go('question', { id: set.ids[set.done] }); else go('end'); }
+  function next() { if (at.from) go('find'); else if (set.done === set.ids.length) go('end'); else { const id = set.ids[set.done]; if (L.writes(byId(id), progress.cards[id])) build(id); else go('question', { id }); } }
 
   function question() {
     const c = byId(at.id);
@@ -98,39 +106,73 @@
   }
   function answer() {
     const c = byId(at.id);
-    explain(c, at.pick < 0 ? null : c.wrong[at.pick], bar(at.from ? 'Look up' : 'Home', at.from ? '' : set.done + ' of ' + set.ids.length, '<button class="link" id="b-undo">Undo</button>'), main('b-next', at.from ? 'Back to the list' : set.done < set.ids.length ? 'Next card' : 'Finish'));
+    explain(c, at.pick < 0 ? null : c.wrong[at.pick], bar(at.from ? 'Look up' : 'Home', at.from ? '' : set.done + ' of ' + set.ids.length, '<button class="link" id="b-undo">Undo</button>'), main('b-next', then()));
     on('b-next', next);
-    on('b-undo', () => {
-      const p = Object.assign({}, progress.cards); if (at.before) p[c.id] = at.before; else delete p[c.id];
-      if (!save({ format: 1, cards: p })) return;
-      if (!at.from) { set.done--; set.missed = set.missed.filter(x => x !== c.id); }
-      go('question', { id: c.id, from: at.from, open: true });
-    });
+    on('b-undo', () => { if (!undo(c.id)) return; if (!at.from) set.done--; go('question', { id: c.id, from: at.from, open: true }); });
   }
+  /** As if the answer had not been given. */
+  function undo(id) {
+    const p = Object.assign({}, progress.cards); if (at.before) p[id] = at.before; else delete p[id];
+    if (!save({ format: 1, cards: p })) return false;
+    if (!at.from) set.missed = set.missed.filter(x => x !== id);
+    return true;
+  }
+
+  /** Write it: from the table to the goal, line by line. R has run every line that can be tapped, so each tap is answered with what it gives.
+   * at: built = the lines that were right, order = all of them as they are offered, out = those that were wrong at this place, miss = the wrong one
+   * now shown, missed = a mistake was counted, first = it is the one now shown, over = the goal is reached. */
+  const build = (id, from) => go('write', { id, from, built: [], out: [], order: L.offer(byId(id), (progress.cards[id] || {}).seen || 0), missed: !from && set.missed.includes(id) });
+  function write() {
+    const c = byId(at.id), w = c.write, k = at.built.length, miss = at.miss !== undefined, bad = miss && L.tap(w, at.built, at.miss), stands = miss || at.over;
+    const start = c.data.find(d => d.name === w.first[0].replace(/\s*\|>\s*$/, '')), had = (start || w.result).cols, rest = c.data.filter(d => d !== start).map(d => small(d, d.name)).join('');
+    const goal = small(w.result, 'goal', had), now = k ? small(L.tap(w, at.built.slice(0, -1), at.built[k - 1]), 'now', had) : start ? small(start, start.name) : '';
+    const why = miss ? '<div class="say wrong" id="miss"><b>Not yet.</b> ' + say(w.lines[at.miss].why) + ' ' + say(L.differs(bad, w.result), bad.stop ? [] : w.result.cols.concat(bad.cols)) + '</div>' : at.over ? '<div class="say right" id="why"><b>✓</b> ' + say(w.why) + '</div>' : '';
+    const lines = L.written(w, miss ? at.built.concat(at.miss) : at.built, !stands).map((part, i) => part.map(x => '<div' + (miss && i === k + 1 ? ' class="off"' : '') + '>' + paint(x) + '</div>').join(''));
+    if (!stands) lines.splice(k + 1, 0, '<div class="on">' + w.indent + '<i>tap the next line</i></div>' + ('<div>' + w.indent + '…</div>').repeat(w.steps - k - 1));
+    screen(bar(at.from ? at.over ? 'Look up' : 'Card' : 'Home', at.from ? '' : set.done + !at.over + ' of ' + set.ids.length, at.first ? '<button class="link" id="b-undo">Undo</button>' : '') + '<h2 class="ask">Write it: ' + esc(w.goal) + '</h2>' + why +
+      '<div class="tabs pair">' + (at.over ? goal : miss ? (bad.stop ? now : small(bad, 'yours', had)) + goal + rest : now + rest + goal) + '</div><div class="code">' + lines.join('') + '</div>' + (stands ? doubt(c) : ''),
+      miss ? main('b-again', 'Try another line') : at.over ? main('b-next', then()) : at.order.filter(i => !at.built.includes(i) && !at.out.includes(i)).map(i => '<button class="line" data-l="' + i + '">' + w.lines[i].code.map(paint).join('\n') + '</button>').join(''));
+    if (!stands) app.querySelector('.on').scrollIntoView({ block: 'nearest' }); // on a small phone the place of the next line matters more than the bar at the top
+    dock.querySelectorAll('[data-l]').forEach(b => b.onclick = () => put(c, +b.dataset.l)); on('b-next', next);
+    on('b-again', () => { at.out.push(at.miss); delete at.miss; at.first = false; draw(); });
+    on('b-undo', () => { if (!undo(c.id)) return; delete at.miss; at.first = at.missed = false; draw(); });
+    doubts(c, () => { if (!at.from && !at.over) set.done++; next(); });
+  }
+  /** A line was tapped. The first wrong one counts as a mistake; without one the card was right. */
+  function put(c, i) {
+    const w = c.write, p = progress.cards[c.id] || null, t = L.tap(w, at.built, i);
+    if (t.ok) { at.built.push(i); at.out = []; at.over = t.done; } else { at.miss = i; at.first = !at.missed; }
+    if (at.first) { at.missed = true; at.before = p; save(L.answer(progress, c.id, false, w.lines[i].code.map(x => x.trim()).join(' '), today(), true)); if (!at.from) set.missed.push(c.id); }
+    if (at.over) { if (!at.from) set.done++; if (!at.missed && !(at.from && p && p.seen && p.due > today() && !L.waits(c, p))) save(L.answer(progress, c.id, true, '', today(), true)); }
+    draw(); el('live').textContent = t.ok ? at.over ? 'Right. ' + w.why : 'Right. Now the next line.' : app.querySelector('#miss').textContent;
+  }
+  /** The main button after a card. */
+  const then = () => at.from ? 'Back to the list' : set.done < set.ids.length ? 'Next card' : 'Finish';
   function read() {
-    explain(byId(at.id), null, bar('Look up'), '<button id="b-ask" style="text-align:center">Ask me this card</button>');
-    on('b-ask', () => go('question', { id: at.id, from: 'find' }));
+    const c = byId(at.id); explain(c, null, bar('Look up'), '<button id="b-ask">Ask me this card</button>' + (c.write ? '<button id="b-write">Write it</button>' : '')); if (c.write) dock.firstChild.className = 'two';
+    on('b-ask', () => go('question', { id: at.id, from: 'find' })); on('b-write', () => build(at.id, 'find'));
   }
   /** What the answer is and why, then the code to explore: its lines, and what other code would give. `w` is the wrong choice that was picked. */
   function explain(c, w, head, foot) {
-    const same = (a, b) => a.code.join('\n') === b.code.join('\n'), hidden = !!(progress.cards[c.id] || {}).hidden;
+    const same = (a, b) => a.code.join('\n') === b.code.join('\n');
     const more = c.whatif.filter(x => !w || !same(x, w)).map(x => [x.label.replace(/\??$/, '?'), x, x.say]).concat(c.wrong.filter(x => x !== w && !c.whatif.some(y => same(x, y))).map(x => ['When is it ' + x.text + '?', x, x.why]));
     if (w) more.unshift(['Your ' + w.text, w, (c.whatif.find(x => same(x, w)) || {}).say]);
     screen(head + '<h2>' + esc(c.title) + '</h2><p>' + asked(c) + '</p>' + (w ? '<div class="say wrong" id="miss"><b>✗ ' + esc(w.text) + '</b> ' + say(w.why) + '</div>' : '') +
-      '<div class="say right" id="why"><b>✓ ' + esc(c.right) + '</b> ' + say(c.why) + '</div><div class="chips">' + [['The code']].concat(more).map((x, i) => '<button data-t="' + i + '">' + esc(x[0]) + '</button>').join('') + '</div><div id="ex"></div>' +
-      '<button class="link" id="b-wrong">' + (hidden ? 'Bring this card back' : 'This card is wrong or unclear') + '</button>', foot);
+      '<div class="say right" id="why"><b>✓ ' + esc(c.right) + '</b> ' + say(c.why) + '</div><div class="chips">' + [['The code']].concat(more).map((x, i) => '<button data-t="' + i + '">' + esc(x[0]) + '</button>').join('') + '</div><div id="ex"></div>' + doubt(c), foot);
     const tab = i => {
       at.tab = i; app.querySelectorAll('[data-t]').forEach((b, j) => b.setAttribute('aria-pressed', i === j));
       if (!i) steps(c, at.step === undefined ? c.steps.length - 1 : at.step);
       else { const [, x, text] = more[i - 1]; el('ex').innerHTML = code(x.code, c.code) + (text ? '<p>' + say(text) + '</p>' : '') + (x.cols ? beside(table(x, '', c.steps[0].cols)) : ''); fit(); }
     };
     app.querySelectorAll('[data-t]').forEach((b, i) => b.onclick = () => { tab(i); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); keep(); });
-    tab(at.tab || 0);
-    on('b-wrong', () => {
-      const done = () => { if (save(L.hide(progress, c.id, !hidden))) at.view === 'read' ? go('find') : next(); };
-      if (hidden) done(); else message('Hide this card?', 'It will not come back. It is named in “Share what I got wrong”, so it can be fixed.', 'Hide it', done);
-    });
+    tab(at.tab || 0); doubts(c, () => at.view === 'read' ? go('find') : next());
   }
+  /** A card that is wrong or unclear can be hidden, and brought back. */
+  const gone = c => !!(progress.cards[c.id] || {}).hidden, doubt = c => '<button class="link" id="b-wrong">' + (gone(c) ? 'Bring this card back' : 'This card is wrong or unclear') + '</button>';
+  const doubts = (c, after) => on('b-wrong', () => {
+    const hidden = gone(c), done = () => { if (save(L.hide(progress, c.id, !hidden))) after(); };
+    if (hidden) done(); else message('Hide this card?', 'It will not come back. It is named in “Share what I got wrong”, so it can be fixed.', 'Hide it', done);
+  });
   /** A result, and beside it the tables that the code only joins; the first table is the one after the first line. */
   const beside = result => { const c = byId(at.id), first = c.code[0].replace(/\s*\|>\s*$/, '').trim(); return '<div class="tabs">' + result + c.data.filter(d => d.name !== first).map(input).join('') + '</div>'; };
   /** The card's code in steps to tap, and the table after the marked one. */
@@ -141,8 +183,8 @@
     app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { tapped = true; at.step = +b.dataset.s; steps(c, at.step); keep(); }); fit();
   }
   function end() {
-    const n = L.nextSet(cards, progress, today(), SIZE).length;
-    screen(bar('Home') + '<h1 id="done">' + (set.ids.length - set.missed.length) + ' of ' + set.ids.length + ' right</h1>' + (set.missed.length ? '<p>You will see ' + (set.missed.length === 1 ? 'this one' : 'these') + ' again tomorrow:</p>' + set.missed.map(id => item('data-id="' + id + '"', byId(id).title, byId(id).ask)).join('') : ''),
+    const n = L.nextSet(cards, progress, today(), SIZE).length, again = set.missed.map(byId).filter(c => !gone(c));
+    screen(bar('Home') + '<h1 id="done">' + (set.ids.length - set.missed.length) + ' of ' + set.ids.length + ' right</h1>' + (again.length ? '<p>You will see ' + (again.length === 1 ? 'this one' : 'these') + ' again tomorrow:</p>' + again.map(c => item('data-id="' + c.id + '"', c.title, progress.cards[c.id].turn === 'write' ? 'Write it: ' + c.write.goal : c.ask)).join('') : ''),
       n ? main('b-learn', many(n, 'more card')) : main('b-learn', 'Done'));
     on('b-learn', n ? start : () => go('home')); app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => go('read', { id: b.dataset.id, from: 'end' }));
   }
@@ -151,7 +193,7 @@
     screen(bar('Home') + '<input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" aria-label="Look up a card" placeholder="join, NA, running total…"><div id="list"></div>');
     const q = el('q'), list = () => {
       el('list').innerHTML = L.find(cards, words).map(c => {
-        const p = progress.cards[c.id] || {}, s = p.hidden ? 'hidden as wrong or unclear' : !p.seen ? 'new' : p.due <= today() ? 'to repeat' : 'back ' + L.when(p.due, today());
+        const p = progress.cards[c.id] || {}, s = p.hidden ? 'hidden as wrong or unclear' : !p.seen ? 'new' : p.due <= today() ? 'to repeat' : L.waits(c, p) ? 'to write' : 'back ' + L.when(p.due, today());
         return item('data-id="' + c.id + '"', c.title, c.topic + ' · ' + s);
       }).join('') || '<p>No card has these words yet.</p>' + item('id="b-new"', 'New idea', 'Ask for cards on this');
       app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { top = app.scrollTop; go('read', { id: b.dataset.id }); });
@@ -192,11 +234,11 @@
     on('b-github', () => { if (!A.copyToken(true)) message('Not copied', 'The token could not be read.'); });
     on('b-remove', () => message('Remove the token?', 'Only from this phone. On GitHub it keeps working until you delete it there.', 'Remove', () => { if (A.removeToken()) draw(); }));
   }
-  const views = { home, question, answer, read, end, find, idea, more, token };
+  const views = { home, question, answer, write, read, end, find, idea, more, token };
   /** One step up, the same for ‹ and for the phone's own back. False on home: the app closes. */
   function back() {
     if (at.view === 'home') return false;
-    if (at.view === 'question' && at.from) go('read', { id: at.id }); else if (at.view === 'read' || at.from) go(at.from === 'end' ? 'end' : 'find'); else go(at.view === 'token' ? 'more' : 'home');
+    if ((at.view === 'question' || at.view === 'write' && !at.over) && at.from) go('read', { id: at.id }); else if (at.view === 'read' || at.from) go(at.from === 'end' ? 'end' : 'find'); else go(at.view === 'token' ? 'more' : 'home');
     return true;
   }
 

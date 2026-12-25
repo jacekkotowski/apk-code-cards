@@ -40,5 +40,29 @@
       ],
       "say": "right_join() keeps ids 2 and 3. It gives 2 rows."
     }
-  ]
+  ],
+  "write": {
+    "goal": "all ids, from left and from right",
+    "why": "full_join() keeps the ids of both tables and puts NA where something is missing.",
+    "wrong": [
+      {
+        "code": [
+          "left_join(right, by = \"id\")"
+        ],
+        "why": "left_join() drops id 3, which is only in right."
+      },
+      {
+        "code": [
+          "right_join(right, by = \"id\")"
+        ],
+        "why": "right_join() drops id 1, which is only in left."
+      },
+      {
+        "code": [
+          "inner_join(right, by = \"id\")"
+        ],
+        "why": "inner_join() keeps only id 2, which is in both."
+      }
+    ]
+  }
 }

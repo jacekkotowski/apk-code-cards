@@ -56,5 +56,26 @@
       ],
       "say": "slice_min() keeps ties as well."
     }
-  ]
+  ],
+  "write": {
+    "goal": "the biggest sale of each store, one row each",
+    "why": "with_ties = FALSE keeps one row of each store, even when several are equally big.",
+    "code": [
+      "sales |>",
+      "  group_by(store) |>",
+      "  slice_max(amount, n = 1,",
+      "            with_ties = FALSE)"
+    ],
+    "early": {
+      "4": "Without group_by() first, you get the biggest sale of the whole table."
+    },
+    "wrong": [
+      {
+        "code": [
+          "slice_max(amount, n = 1)"
+        ],
+        "why": "slice_max() keeps ties, and store A has three rows at 30."
+      }
+    ]
+  }
 }

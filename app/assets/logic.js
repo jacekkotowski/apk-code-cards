@@ -1,32 +1,39 @@
 // What to show and when. No page and no Android in here, so tests/logic_test.js runs it on a PC.
-// Progress: { format: 1, cards: { "tv-001": { box, due, seen, right, last, pick, hidden } } }, keyed by the card's
-// permanent id, so new versions and new packs never touch what was learned.
+// Progress: { format: 1, cards: { "tv-001": { box, due, seen, right, last, pick, hidden, turn, wrote } } }, keyed by the card's
+// permanent id, so new versions and new packs never touch what was learned. turn: how the card comes next, 'read' or 'write',
+// missing until it was written once. pick: the last choice in reading; wrote: the wrong line that was tapped last in writing.
 (function (root) {
   const DAYS = [1, 3, 7, 21, 60];            // box 0..4: days until the card comes back
   const empty = () => ({ format: 1, cards: {} });
   const day = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   function addDays(s, n) { const p = s.split('-').map(Number); return day(new Date(p[0], p[1] - 1, p[2] + n, 12)); }
 
-  /** The state after an answer: right moves one box up, wrong goes back to the first. */
-  function answer(progress, id, right, pick, today) {
-    const old = progress.cards[id] || {};
-    const box = right ? (old.seen ? Math.min((old.box || 0) + 1, DAYS.length - 1) : 1) : 0;
-    const c = Object.assign({}, old, { box, due: addDays(today, DAYS[box]), seen: (old.seen || 0) + 1, right: (old.right || 0) + (right ? 1 : 0), last: today, pick });
+  /** The state after an answer: right moves one box up, wrong goes back to the first. `wrote`: the card was written, not read. */
+  function answer(progress, id, right, pick, today, wrote) {
+    const old = progress.cards[id] || {}, early = wrote && right && old.due > today; // written before its day: the day stays
+    const box = early ? old.box : right ? (old.seen ? Math.min((old.box || 0) + 1, DAYS.length - 1) : 1) : 0;
+    const c = Object.assign({}, old, { box, due: early ? old.due : addDays(today, DAYS[box]), seen: (old.seen || 0) + 1, right: (old.right || 0) + (right ? 1 : 0), last: today });
+    if (!wrote) c.pick = pick; else if (right) delete c.wrote; else c.wrote = pick;
+    if (wrote || old.turn) c.turn = right === !!wrote ? 'read' : 'write'; // right: the other way round next time; wrong: the same again
     return { format: 1, cards: Object.assign({}, progress.cards, { [id]: c }) };
   }
   function hide(progress, id, hidden) {
     return { format: 1, cards: Object.assign({}, progress.cards, { [id]: Object.assign({}, progress.cards[id], { hidden }) }) };
   }
-  /** Ids to show now: cards that are due (longest waiting first), then cards never seen, in pack order. */
+  /** Is the card written this time, not read? First it is read; once that went right it is written, and then the two take turns. */
+  const writes = (card, p) => !!(card.write && p && p.seen) && (p.turn ? p.turn === 'write' : p.box > 0);
+  /** Was it read well and never written? Then it need not wait for its day. */
+  const waits = (card, p) => writes(card, p) && !p.turn;
+  /** Ids to show now: cards that are due (longest waiting first), then those to write for the first time, then cards never seen, in pack order. */
   function queue(cards, progress, today) {
     const st = id => progress.cards[id] || {};
     const open = cards.filter(c => !st(c.id).hidden);
-    const due = open.filter(c => st(c.id).seen && st(c.id).due <= today).sort((a, b) => st(a.id).due < st(b.id).due ? -1 : st(a.id).due > st(b.id).due ? 1 : 0);
-    const fresh = open.filter(c => !st(c.id).seen);
-    return { due: due.map(c => c.id), fresh: fresh.map(c => c.id) };
+    const order = (a, b) => st(a.id).due < st(b.id).due ? -1 : st(a.id).due > st(b.id).due ? 1 : 0, ids = x => x.map(c => c.id);
+    const due = open.filter(c => st(c.id).seen && st(c.id).due <= today).sort(order), write = open.filter(c => waits(c, st(c.id)) && st(c.id).due > today).sort(order);
+    return { due: ids(due), write: ids(write), fresh: ids(open.filter(c => !st(c.id).seen)) };
   }
-  /** The next few cards: what is due first, then new ones. */
-  function nextSet(cards, progress, today, size) { const q = queue(cards, progress, today); return q.due.concat(q.fresh).slice(0, size); }
+  /** The next few cards: what is due first, then what can be written now, then new ones. */
+  function nextSet(cards, progress, today, size) { const q = queue(cards, progress, today); return q.due.concat(q.write, q.fresh).slice(0, size); }
   /** A day in words, seen from today. */
   function when(due, today) {
     const n = Math.round((new Date(due + 'T12:00:00') - new Date(today + 'T12:00:00')) / 864e5);
@@ -36,7 +43,7 @@
   function find(cards, text) {
     const words = String(text).toLowerCase().split(/\s+/).filter(Boolean), has = t => words.every(w => t.includes(w));
     const head = c => [c.title, c.topic].concat(c.code).join(' ').toLowerCase();
-    const all = c => [head(c), c.ask, c.why].concat(...c.wrong.map(w => w.code.concat(w.why)), ...c.whatif.map(w => w.code.concat(w.label, w.say))).join(' ').toLowerCase();
+    const all = c => [head(c), c.ask, c.why].concat(...c.wrong.map(w => w.code.concat(w.why)), ...c.whatif.map(w => w.code.concat(w.label, w.say)), c.write ? [c.write.goal, c.write.why].concat(...c.write.lines.map(l => l.code.concat(l.why))) : []).join(' ').toLowerCase();
     const hit = cards.filter(c => has(all(c)));
     return hit.filter(c => has(head(c))).concat(hit.filter(c => !has(head(c))));
   }
@@ -47,12 +54,29 @@
     const d = cards.map(c => progress.cards[c.id]).filter(c => c && c.seen && !c.hidden).map(c => c.due).sort();
     return d.length ? d[0] : null;
   }
-  /** Choices in an order that changes with each showing, so the place of the answer cannot be learned. */
-  function choices(card, seen) {
-    const all = [{ text: card.right, right: true }].concat(card.wrong.map((w, i) => ({ text: w.text, wrong: i })));
-    let h = 2166136261; for (const ch of card.id + ':' + seen) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  /** The same list in an order that depends only on the key. */
+  function mix(list, key) {
+    const all = list.slice(); let h = 2166136261; for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
     for (let i = all.length - 1; i > 0; i--) { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; const j = Math.floor(h / 4294967296 * (i + 1)); const t = all[i]; all[i] = all[j]; all[j] = t; }
     return all;
+  }
+  /** Choices in an order that changes with each showing, so the place of the answer cannot be learned. */
+  const choices = (card, seen) => mix([{ text: card.right, right: true }].concat(card.wrong.map((w, i) => ({ text: w.text, wrong: i }))), card.id + ':' + seen);
+  /** "Write it": the numbers of the lines to choose from, in an order that changes too. */
+  const offer = (card, seen) => mix(card.write.lines.map((l, i) => i), card.id + ' write ' + seen);
+  /** What R gave when this line was put after the built ones: { ok, done, a table or stop }. */
+  const tap = (write, built, line) => write.tries.find(t => t.line === line && t.built.join() === built.join());
+  /** The code with these lines in it, in parts: what is given before them, each line, what is given after them. A pipe or a comma ends every line that `more` lines follow. */
+  const written = (write, built, more) => [write.first].concat(built.map((n, i) => { const l = write.lines[n].code.map(x => write.indent + x); l[l.length - 1] += more || i < built.length - 1 ? write.sep : write.end; return l; }), [write.last]);
+  /** What keeps a table from being the goal, in one sentence. */
+  function differs(mine, goal) {
+    if (mine.stop) return 'R stops: ' + mine.stop + '.';
+    const rows = mine.rows.length, not = (a, b) => a.filter(c => !b.includes(c)).join(' and no column ');
+    if (rows !== goal.rows.length) return 'This gives ' + rows + (rows === 1 ? ' row' : ' rows') + ', the goal has ' + goal.rows.length + '.';
+    if (not(goal.cols, mine.cols)) return 'There is no column ' + not(goal.cols, mine.cols) + '.';
+    if (not(mine.cols, goal.cols)) return 'The goal has no column ' + not(mine.cols, goal.cols) + '.';
+    const cells = []; for (const [j, c] of goal.cols.entries()) for (let i = 0; i < rows; i++) { const a = mine.rows[i][mine.cols.indexOf(c)], b = goal.rows[i][j]; if (a !== b) cells.push([a, c + ' is ' + a + (rows > 1 ? ' in row ' + (i + 1) : '') + ', the goal has ' + b + '.']); }
+    return (cells.find(x => x[0] !== 'NA') || cells[0] || ['', 'The columns stand in another order.'])[1]; // NA may only mean that a later line fills it
   }
   /** A backup file's text -> progress, or an error in words. Only known fields are kept. */
   function readBackup(text) {
@@ -67,6 +91,8 @@
       for (const f of ['box', 'seen', 'right']) if (Number.isInteger(c[f]) && c[f] >= 0) k[f] = c[f];
       for (const f of ['due', 'last']) if (/^\d{4}-\d\d-\d\d$/.test(c[f])) k[f] = c[f];
       if (typeof c.pick === 'string') k.pick = c.pick.slice(0, 80);
+      if (c.turn === 'read' || c.turn === 'write') k.turn = c.turn;
+      if (typeof c.wrote === 'string') k.wrote = c.wrote.slice(0, 200);
       if (c.hidden === true) k.hidden = true;
       if (k.box > DAYS.length - 1) k.box = DAYS.length - 1;
       if (k.seen && !k.due) k.due = '2000-01-01';
@@ -80,7 +106,7 @@
     const missed = [], marked = [];
     for (const c of cards) {
       const p = progress.cards[c.id]; if (!p) continue;
-      if (p.seen > (p.right || 0)) missed.push('- ' + c.id + ' ' + c.topic + ' ("' + c.title + '"): right ' + (p.right || 0) + ' of ' + p.seen + ', last answer ' + p.pick + ', correct ' + c.right);
+      if (p.seen > (p.right || 0)) missed.push('- ' + c.id + ' ' + c.topic + ' ("' + c.title + '"): right ' + (p.right || 0) + ' of ' + p.seen + (p.pick ? ', last answer ' + p.pick + ', correct ' + c.right : '') + (p.wrote && c.write ? ', wrote ' + p.wrote + ' for "' + c.write.goal + '"' : ''));
       if (p.hidden) marked.push('- ' + c.id + ' ' + c.title);
     }
     return 'Code Cards: what I got wrong\n' + (missed.join('\n') || '- nothing yet') + (marked.length ? '\n\nCards I marked as wrong or unclear\n' + marked.join('\n') : '');
@@ -93,16 +119,19 @@
     if (!o.packs.every(p => p && /^[a-z0-9-]{1,40}\.json$/.test(p.file) && p.file !== 'index.json' && /^[0-9a-f]{64}$/.test(p.sha256))) return { error: 'The list of cards could not be read.' };
     return { packs: o.packs };
   }
-  /** A pack's text -> the cards this version can show. A card with a missing part is left out, so it can never break the page. */
+  /** A pack's text -> the cards this version can show. A card with a missing part is left out, so it can never break the page; without a sound "write" it is only read. */
   function readPack(text) {
     let o; try { o = JSON.parse(text); } catch (e) { return []; }
     if (!o || o.format !== 1 || !Array.isArray(o.cards)) return [];
     const str = x => typeof x === 'string', strs = x => Array.isArray(x) && x.length > 0 && x.every(str);
     const tab = t => t && strs(t.cols) && Array.isArray(t.rows) && t.rows.every(r => strs(r) && r.length === t.cols.length) && Array.isArray(t.num) && Array.isArray(t.groups) && t.groups.every(str);
+    const list = Array.isArray, ends = (w, built) => { // whatever is tapped has a result, and every right line leads to the end
+      const next = w.lines.map((l, i) => i).filter(i => !built.includes(i)).map(i => tap(w, built, i)); return built.length < w.steps && next.every(Boolean) && next.some(t => t.ok) && next.every(t => !t.ok || t.done || ends(w, built.concat(t.line))); };
+    const sound = w => w && ['goal', 'why', 'indent', 'sep', 'end'].every(k => str(w[k])) && strs(w.first) && list(w.last) && w.last.every(str) && Number.isInteger(w.steps) && tab(w.result) && list(w.lines) && w.lines.every(l => l && strs(l.code) && str(l.why)) && list(w.tries) && w.tries.every(t => t && list(t.built) && (str(t.stop) || tab(t))) && ends(w, []);
     return o.cards.filter(c => c && /^[a-z]+-\d{3}$/.test(c.id) && ['topic', 'title', 'ask', 'right', 'why'].every(k => str(c[k])) && strs(c.code) &&
       Array.isArray(c.data) && c.data.every(d => tab(d) && str(d.name)) && Array.isArray(c.wrong) && c.wrong.length > 0 && c.wrong.every(w => w && str(w.text) && strs(w.code) && str(w.why)) &&
       Array.isArray(c.steps) && c.steps.length > 0 && c.steps.every(s => tab(s) && Number.isInteger(s.line)) && Array.isArray(c.whatif) && c.whatif.every(w => tab(w) && str(w.label) && strs(w.code) && str(w.say)))
-      .map(c => Object.assign({}, c, { wrong: c.wrong.map(w => tab(w) ? w : { text: w.text, code: w.code, why: w.why }) })); // packs before 0.3 have no tables here
+      .map(c => Object.assign({}, c, { wrong: c.wrong.map(w => tab(w) ? w : { text: w.text, code: w.code, why: w.why }), write: sound(c.write) ? c.write : undefined })); // packs before 0.3 have no tables here
   }
   /** All packs' cards in order; an id that comes twice counts once. */
   function merge(packs) { const seen = new Set(); return [].concat(...packs).filter(c => !seen.has(c.id) && seen.add(c.id)); }
@@ -122,6 +151,6 @@
     if (at < line.length) out.push({ t: '', s: line.slice(at) });
     return out;
   }
-  const api = { DAYS, empty, day, addDays, answer, hide, queue, nextSet, when, find, changed, next, choices, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens };
+  const api = { DAYS, empty, day, addDays, answer, hide, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens };
   if (typeof module !== 'undefined') module.exports = api; else root.Logic = api;
 })(this);

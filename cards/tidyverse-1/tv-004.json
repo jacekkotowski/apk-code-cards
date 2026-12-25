@@ -58,5 +58,35 @@
       ],
       "say": "The true total is 140. The repeated rows of order 1 made it 240."
     }
-  ]
+  ],
+  "write": {
+    "goal": "every order once, with its first phone",
+    "why": "distinct() with .keep_all = TRUE keeps the first whole row of each id, so no order can match twice.",
+    "code": [
+      "orders |>",
+      "  left_join(",
+      "    distinct(phones, id,",
+      "             .keep_all = TRUE),",
+      "    by = \"id\"",
+      "  )"
+    ],
+    "lines": [
+      3,
+      4
+    ],
+    "wrong": [
+      {
+        "code": [
+          "phones"
+        ],
+        "why": "Order 1 has three phones, so it comes out three times."
+      },
+      {
+        "code": [
+          "distinct(phones, id)"
+        ],
+        "why": "This keeps only the column id of phones, so the phone itself is lost."
+      }
+    ]
+  }
 }

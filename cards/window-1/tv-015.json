@@ -65,5 +65,21 @@
       ],
       "say": ".by groups for one step only, so nothing is left behind. The rows also keep their first order."
     }
-  ]
+  ],
+  "write": {
+    "goal": "each item's share of its store",
+    "why": "summarise() removes only the last group, item. So sum(sold) is the total of the store: 40 for A and 60 for B.",
+    "early": {
+      "3": "Without group_by() first, everything is added up in one row.",
+      "4": "The share comes last, because it needs the sums."
+    },
+    "wrong": [
+      {
+        "code": [
+          "ungroup()"
+        ],
+        "why": "ungroup() removes the groups, but the share needs the stores."
+      }
+    ]
+  }
 }

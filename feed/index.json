@@ -5,19 +5,19 @@
    "file": "tidyverse-1.json",
    "title": "Tidyverse: first ten",
    "cards": 10,
-   "sha256": "5c2b655493482262cf0dd47f692ee71f9b246b15469802c860d4ade3a22659d6"
+   "sha256": "76c5c0d6655a0ee63b62e39742d4cc0dfc715f5f0d19ec4280fdb84799288ea9"
   },
   {
    "file": "window-1.json",
    "title": "Window functions",
    "cards": 5,
-   "sha256": "760b6b6be07934bed6568b46bc09a0abf3fba494d2cdc1c13b8677b2f8de08b6"
+   "sha256": "90a7ecacb7f5e20f96f5bf2c1b07ea8b192a7fdbab7ddf48cd33b33d85e5fd10"
   },
   {
    "file": "idea-2.json",
    "title": "Joins",
    "cards": 5,
-   "sha256": "dd871da3c01f0f83d957b42e3fa9154b4a088ba28be63e3bd2e18ea1537b003f"
+   "sha256": "119ec7e46340fc7e813471b2898813b997e0cbad97eeac1d85e0b3c8a0c005b1"
   }
  ]
 }

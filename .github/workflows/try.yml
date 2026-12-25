@@ -1,4 +1,4 @@
-# Temporary: the emulator test and pictures of version 0.3 before it is released. Not part of the app.
+# Temporary: the emulator test and pictures of version 0.4 before it is released. Not part of the app.
 name: try
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { script: tests/smoke.sh, profile: '' }
+          - { script: try/smoke_try.sh, profile: '' }
           - { script: try/look.sh, profile: pixel_6 }
     steps:
       - uses: actions/checkout@v4

@@ -53,5 +53,20 @@
       ],
       "say": "In mutate() the same mean is repeated on every row of its store. filter() compares with exactly these numbers."
     }
-  ]
+  ],
+  "write": {
+    "goal": "the sales above their own store's average",
+    "why": "After group_by(), mean() is worked out inside each store: 30 for A and 130 for B.",
+    "early": {
+      "3": "Without group_by() first, mean() is the average of all stores, 80."
+    },
+    "wrong": [
+      {
+        "code": [
+          "filter(amount >= median(amount))"
+        ],
+        "why": "median() is the middle value, not the average."
+      }
+    ]
+  }
 }

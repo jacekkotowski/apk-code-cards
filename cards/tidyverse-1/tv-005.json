@@ -51,5 +51,23 @@
       ],
       "say": "name renames the n column, sort puts the biggest first."
     }
-  ]
+  ],
+  "write": {
+    "goal": "the amount sold in each store",
+    "why": "wt = amount makes count() add up amount instead of counting rows.",
+    "wrong": [
+      {
+        "code": [
+          "count(store)"
+        ],
+        "why": "This counts the rows of each store."
+      },
+      {
+        "code": [
+          "count(wt = amount)"
+        ],
+        "why": "No column is named to count by, so everything is added up together."
+      }
+    ]
+  }
 }
