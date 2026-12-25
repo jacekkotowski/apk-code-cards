@@ -1,5 +1,5 @@
 #!/bin/bash
-# In the emulator: open the app, answer one card, look at the answer, close the app and check that the answer was kept.
+# In the emulator: answer one card, let Android close the app and find the same answer again, then look at every other screen.
 cd "$(dirname "$0")/.."; P=pl.codecards; F=0; count() { grep -hc '^      "id"' $1 | paste -sd+ | bc; }
 # The app downloads feed/ from GitHub while the test runs, so both numbers of cards are right: those inside the app and those in feed/.
 IN=$(count 'app/assets/packs/*-*.json'); ALL=$(count 'feed/*-*.json')
@@ -23,15 +23,18 @@ tap() { local b old= k H; H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); f
   for k in 1 2 3 4 5; do b=$(where "$1"); [ -n "$b" ] && { [ "${b#* }" -lt $((H-90)) ] || [ "$b" = "$old" ]; } && break; old=$b; adb shell input swipe 100 $((H*3/4)) 100 $((H/3)) 400; sleep 1; dump; done
   if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; screen; F=1; fi; }
 adb install -r CodeCards.apk || exit 1
-adb logcat -c; adb shell am start -W -n $P/.MainActivity
-see "0 to repeat, ($IN|$ALL) new"; adb exec-out screencap -p > smoke_home.png
-tap 'Start learning'; see 'What is share in the first row\?'; adb exec-out screencap -p > smoke_card.png
-tap 'I have a guess'; tap '0\.17'; see 'The answer is 0\.25'; adb exec-out screencap -p > smoke_answer.png
-adb shell input keyevent 4; see "0 to repeat, ($((IN-1))|$((ALL-1))) new"
-adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; see "0 to repeat, ($((IN-1))|$((ALL-1))) new"
-tap 'Check for new cards'; see '(No new cards yet|[0-9]+ new cards? arrived)'; adb exec-out screencap -p > smoke_check.png; tap 'OK'
-tap 'New idea'; see 'Open GitHub to send it'; adb exec-out screencap -p > smoke_idea.png; adb shell input keyevent 4
-tap 'Settings'; see 'Save token'
+adb logcat -c; start() { adb shell am start -W -n $P/.MainActivity | grep -i -E 'error|status'; }; shot() { adb exec-out screencap -p > smoke_$1.png; }; back() { adb shell input keyevent 4; sleep 1; }
+start; see "0 to repeat, ($IN|$ALL) new"; shot home
+tap 'Start: 5 cards'; see 'What is share in the first row\?'; shot card
+tap 'I have a guess'; shot choices; tap '0\.17'; see '✓ 0\.25 .*'; see '✗ 0\.17 .*'; shot answer
+adb shell input keyevent 3; sleep 2; adb shell am kill $P; sleep 1; [ -z "$(adb shell pidof $P)" ] && echo "Android closed the app in the background" || { echo "NOT CLOSED"; F=1; }
+start; see '1 of 5'; see '✗ 0\.17 .*'; shot again
+tap '‹ Home'; see 'Continue: 4 left'; see "0 to repeat, ($((IN-1))|$((ALL-1))) new"
+adb shell am force-stop $P; start; see "0 to repeat, ($((IN-1))|$((ALL-1))) new"
+tap 'Look up.*'; tap 'Share within a store.*'; see 'Ask me this card'; shot read; back; back
+tap 'New idea.*'; see 'Open GitHub to send it'; shot idea; back
+tap 'More.*'; shot more; tap 'Check for new cards.*'; see '(No new cards yet|[0-9]+ new cards? arrived)'; tap 'OK'
+tap 'Copilot token.*'; see 'Save token'
 B=$(python3 - <<'PY'
 import re,xml.etree.ElementTree as E
 for n in E.parse('smoke_ui.xml').getroot().iter('node'):
@@ -39,9 +42,9 @@ for n in E.parse('smoke_ui.xml').getroot().iter('node'):
 PY
 ); [ -n "$B" ] || { echo "NOT FOUND: the token field"; F=1; }
 adb shell input tap $B; sleep 2; adb shell input text github_pat_SMOKESMOKESMOKESMOKE7890; sleep 1; adb shell input keyevent 66
-see 'It ends in 7890'; adb exec-out screencap -p > smoke_settings.png
-adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; tap 'Settings'; see 'It ends in 7890'; adb shell input keyevent 4
+see 'It ends in 7890'; shot token
+adb shell am force-stop $P; start; tap 'More.*'; see 'Copilot token.*7890'
 tap 'Save a backup'; sleep 4; dump; if grep -q "code-cards-" smoke_ui.xml; then echo "seen: the save screen with the backup's name"; else echo "NOT SEEN: the save screen"; F=1; fi
-adb exec-out screencap -p > smoke_backup.png
+shot backup
 adb logcat -d > logcat.txt; if grep -A4 "FATAL EXCEPTION" logcat.txt | grep -q $P; then echo "The app crashed"; F=1; fi
 [ $F = 0 ] && echo "SMOKE PASSED" || echo "SMOKE FAILED"; exit $F

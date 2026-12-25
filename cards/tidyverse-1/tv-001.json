@@ -28,7 +28,7 @@
         "    share = amount / sum(amount)",
         "  )"
       ],
-      "why": "You divided by the total of all stores, 60. That is the answer without group_by()."
+      "why": "This divides by the total of all stores, 60. It is the answer without group_by()."
     },
     {
       "code": [
@@ -38,7 +38,7 @@
         "    share = amount / max(amount)",
         "  )"
       ],
-      "why": "You divided by the biggest sale in the store, 30, not by the store's sum. That is max(), not sum()."
+      "why": "This divides by the biggest sale in the store, 30, not by the store's sum. That is max(), not sum()."
     }
   ],
   "whatif": [

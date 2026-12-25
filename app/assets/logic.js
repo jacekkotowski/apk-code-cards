@@ -25,6 +25,23 @@
     const fresh = open.filter(c => !st(c.id).seen);
     return { due: due.map(c => c.id), fresh: fresh.map(c => c.id) };
   }
+  /** The next few cards: what is due first, then new ones. */
+  function nextSet(cards, progress, today, size) { const q = queue(cards, progress, today); return q.due.concat(q.fresh).slice(0, size); }
+  /** A day in words, seen from today. */
+  function when(due, today) {
+    const n = Math.round((new Date(due + 'T12:00:00') - new Date(today + 'T12:00:00')) / 864e5);
+    return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days';
+  }
+  /** Cards that hold every word of the question, those with all of them in the title or the code first. */
+  function find(cards, text) {
+    const words = String(text).toLowerCase().split(/\s+/).filter(Boolean), has = t => words.every(w => t.includes(w));
+    const head = c => [c.title, c.topic].concat(c.code).join(' ').toLowerCase();
+    const all = c => [head(c), c.ask, c.why].concat(...c.wrong.map(w => w.code.concat(w.why)), ...c.whatif.map(w => w.code.concat(w.label, w.say))).join(' ').toLowerCase();
+    const hit = cards.filter(c => has(all(c)));
+    return hit.filter(c => has(head(c))).concat(hit.filter(c => !has(head(c))));
+  }
+  /** For each line: is it not in the other code? A pipe or a comma at the end does not count as a change. */
+  function changed(lines, other) { const bare = l => l.replace(/\s*(\|>|,)\s*$/, ''), set = new Set(other.map(bare)); return lines.map(l => !set.has(bare(l))); }
   /** The day the next card comes back, or null. */
   function next(cards, progress) {
     const d = cards.map(c => progress.cards[c.id]).filter(c => c && c.seen && !c.hidden).map(c => c.due).sort();
@@ -84,7 +101,8 @@
     const tab = t => t && strs(t.cols) && Array.isArray(t.rows) && t.rows.every(r => strs(r) && r.length === t.cols.length) && Array.isArray(t.num) && Array.isArray(t.groups) && t.groups.every(str);
     return o.cards.filter(c => c && /^[a-z]+-\d{3}$/.test(c.id) && ['topic', 'title', 'ask', 'right', 'why'].every(k => str(c[k])) && strs(c.code) &&
       Array.isArray(c.data) && c.data.every(d => tab(d) && str(d.name)) && Array.isArray(c.wrong) && c.wrong.length > 0 && c.wrong.every(w => w && str(w.text) && strs(w.code) && str(w.why)) &&
-      Array.isArray(c.steps) && c.steps.length > 0 && c.steps.every(s => tab(s) && Number.isInteger(s.line)) && Array.isArray(c.whatif) && c.whatif.every(w => tab(w) && str(w.label) && strs(w.code) && str(w.say)));
+      Array.isArray(c.steps) && c.steps.length > 0 && c.steps.every(s => tab(s) && Number.isInteger(s.line)) && Array.isArray(c.whatif) && c.whatif.every(w => tab(w) && str(w.label) && strs(w.code) && str(w.say)))
+      .map(c => Object.assign({}, c, { wrong: c.wrong.map(w => tab(w) ? w : { text: w.text, code: w.code, why: w.why }) })); // packs before 0.3 have no tables here
   }
   /** All packs' cards in order; an id that comes twice counts once. */
   function merge(packs) { const seen = new Set(); return [].concat(...packs).filter(c => !seen.has(c.id) && seen.add(c.id)); }
@@ -104,6 +122,6 @@
     if (at < line.length) out.push({ t: '', s: line.slice(at) });
     return out;
   }
-  const api = { DAYS, empty, day, addDays, answer, hide, queue, next, choices, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens };
+  const api = { DAYS, empty, day, addDays, answer, hide, queue, nextSet, when, find, changed, next, choices, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens };
   if (typeof module !== 'undefined') module.exports = api; else root.Logic = api;
 })(this);

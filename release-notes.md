@@ -1,7 +1,11 @@
-## Code Cards 0.2: ideas in, new cards out
+## Code Cards 0.3: easier to read, harder to get lost
 
-- **New idea**: write a topic, and what confuses you if you like. The app opens GitHub with the request filled in; you submit it there. GitHub Copilot writes five cards and R runs them.
-- **New cards arrive by themselves**: once the cards are checked, the app downloads them the next time you open it. **Check for new cards** looks at once. No new version to install.
-- The app now has the internet permission. It only downloads cards from this project on GitHub, and learning still works offline.
+- **The question comes first**, then the table and the code, all on one screen. The code is as large as the screen allows.
+- **One big button, always at the bottom.** The choices appear in its place. A double tap no longer answers by accident, and **Undo** takes back an answer.
+- **Five cards at a time.** At the end you see which ones you missed.
+- **After an answer**: what you picked and why it is wrong, what is right and why. Tap a line of the code to see the table after it. New: the table that your wrong answer's code gives.
+- **Look up**: find any card by a word in its title, code or explanation, and read it without being asked.
+- **Interrupted?** After a call or a change of theme the app shows the same card, and half a written idea is still there.
+- Stronger contrast in light and dark, and it follows the phone's text size.
 
-Installs over earlier versions and keeps your progress. Not tested on a phone.
+Installs over earlier versions and keeps your progress.

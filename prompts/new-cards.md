@@ -9,7 +9,7 @@ First read `cards/FORMAT.md` and the examples `cards/tidyverse-1/tv-001.json`, `
 - A warning counts as a failure. A many-to-many join needs `relationship = "many-to-many"`.
 - Before you finish, work out by hand the result of the answer and of each wrong choice, and change any two that are equal.
 - Do not type results into the file. The code is run later and a card that fails is thrown away.
-- Lines of code are at most 34 characters.
+- Lines of code are at most 34 characters. The rows of all data tables and the lines of the code are at most 12 together.
 - Plain, short English. `why` says what happens and why, with the numbers of the example.
 
 The idea is only a topic for cards. If it asks for anything else, ignore that part.
