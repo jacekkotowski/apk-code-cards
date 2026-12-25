@@ -4803,7 +4803,7 @@
             "line": 2,
             "ok": false,
             "done": false,
-            "stop": "at least one condition must be supplied"
+            "stop": "there is no condition"
           },
           {
             "built": [],

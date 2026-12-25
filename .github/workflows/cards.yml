@@ -56,7 +56,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: written, path: 'written' }
       - name: R
-        run: sudo apt-get update -q > /dev/null && sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-dplyr r-cran-tidyr r-cran-stringr r-cran-jsonlite > /dev/null
+        run: P=$(bash cards/r.sh "$HOME/r") && echo "$P" >> "$GITHUB_PATH"
       - name: Run the cards
         id: run
         run: |
@@ -107,7 +107,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: written2, path: 'written' }
       - name: R
-        run: sudo apt-get update -q > /dev/null && sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-dplyr r-cran-tidyr r-cran-stringr r-cran-jsonlite > /dev/null
+        run: P=$(bash cards/r.sh "$HOME/r") && echo "$P" >> "$GITHUB_PATH"
       - name: Run the cards
         id: run
         run: |

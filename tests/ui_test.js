@@ -2,6 +2,9 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '../app/assets'), feed = path.join(__dirname, '../feed/index.json');
 const files = JSON.parse(fs.readFileSync(root + '/packs/index.json')).packs, cards = [].concat(...files.map(f => JSON.parse(fs.readFileSync(root + '/packs/' + f)).cards)), N = cards.length;
+// Every card that a phone can download, and a phone that has downloaded some of them.
+const every = [].concat(...JSON.parse(fs.readFileSync(feed)).packs.map(p => JSON.parse(fs.readFileSync(path.join(__dirname, '../feed', p.file))).cards)), PAGES = 2, share = i => every.filter((c, j) => j % PAGES === i), sizes = [100, 150].flatMap(zoom => Array.from({ length: PAGES }, (x, i) => [zoom, i]));
+const having = list => ({ disk: { 'index.json': JSON.stringify({ format: 1, packs: [{ file: 'some.json', sha256: 'a'.repeat(64) }] }), 'some.json': JSON.stringify({ format: 1, cards: list }) } });
 let n = 0, br, url; const ok = (name, b) => { assert(b, name); n++; }, same = (a, b) => { try { assert.deepEqual(a, b); return true; } catch (e) { return false; } }, exact = t => new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
 
 /** Runs in the page before it: what Java offers. Progress and place outlive a reload, as they do in the app. */
@@ -31,6 +34,24 @@ async function open(o = {}) {
   p.wide = () => p.evaluate(() => { const a = document.getElementById('app'); return a.scrollWidth > a.clientWidth || [...document.querySelectorAll('.code,.box')].some(e => e.scrollWidth > e.clientWidth); });
   p.seen = s => p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= 0 && r.bottom <= document.getElementById('dock').getBoundingClientRect().top; }, s);
   p.done = name => ok('no script errors ' + name, p.errors.length === 0 || console.log(p.errors)); return p;
+}
+/** Runs in the page: goes through a whole card by tapping and measures every screen. Taps from outside would take a minute more. */
+function walk({ c, zoom }) {
+  const one = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], tap = s => one(s).click(), out = [], say = (what, good) => out.push([what, !!good]), at = e => e.getBoundingClientRect();
+  const fits = () => !all('#app,.code,.box,.line').some(e => e.scrollWidth > e.clientWidth), end = () => at(one('#dock')).top, seen = s => at(one(s)).top >= 0 && at(one(s)).bottom <= end(), card = () => { while (onBack()); tap('#b-find'); tap('[data-id="' + c.id + '"]'); };
+  card(); tap('#b-ask'); say(': the question is on the screen, nothing goes sideways', seen('.ask') && fits()); if (zoom === 100) say(': all of its code is on the screen with it', seen('.code'));
+  tap('#b-guess'); all('.choice').find(b => b.textContent === c.wrong[0].text).click(); if (zoom === 100) say(': the reason is on the screen after the answer', seen('#why'));
+  all('[data-t]').forEach((b, i) => { b.click(); say(': button ' + i + ' shows code and a table that fit', all('#ex .code').length === 1 && all('#ex table').length && fits()); });
+  if (!c.write) return out;
+  const look = what => {
+    const top = at(one('.ask')).bottom, free = e => !e || at(e).top >= top - 1 && at(e).bottom <= end() + 1;
+    say(what + ': nothing goes sideways, the place of the next line and the reason are on the screen', fits() && free(one('.on')) && free(one('.say')) && innerHeight - at(one('#dock')).bottom > -1);
+    say(what + ': no name above a table is cut', !all('.pair figcaption>*').some(e => { const letters = document.createRange(); letters.selectNodeContents(e); return at(letters).top < at(e.parentNode).bottom && at(letters).bottom > at(e.parentNode).bottom; }));
+    if (zoom === 100) say(what + ': the goal is on the screen', free(all('.pair figure').find(f => f.querySelector('b').textContent === 'goal')));
+  };
+  card(); tap('#b-write'); look(', nothing written');
+  for (const t of c.write.tries) { card(); tap('#b-write'); for (const l of t.built.concat(t.line)) tap('[data-l="' + l + '"]'); look(', lines ' + t.built.concat(t.line) + (t.ok ? '' : ', the last one wrong')); }
+  return out;
 }
 const parts = {
   async learning() {
@@ -68,30 +89,13 @@ const parts = {
     const w = await p.kept('tv-002'); ok('writing it right on the same day does not move its day', w.box === 1 && w.seen === 2 && w.turn === 'read');
     ok('after the last card there is nothing more', await p.dock() === 'Done'); await p.click('#b-learn'); ok('home says when the next card comes back', /Nothing to do now\. The next card comes back tomorrow\./.test(await p.text()) && await p.evaluate(() => document.getElementById('dock').hidden)); p.done('while learning');
   },
-  /** Every card on a small phone, at the normal and at a large size of the phone's text. */
+  /** Every card on a small phone, at the normal and at a large size of the phone's text: read, then every state of "Write it" that can be reached. */
   async small() {
-    await Promise.all([[100, 0], [100, 10], [150, 0], [150, 10]].map(async ([zoom, from]) => {
-      const p = await open({ zoom });
-      for (const c of cards.slice(from, from + 10 >= N - 9 ? N : from + 10)) {
-        const at = c.id + ' at ' + zoom + ' %'; await p.quiz(c.id); ok(at + ': the question is on the screen, nothing goes sideways', await p.seen('.ask') && !(await p.wide()));
-        if (zoom === 100) ok(at + ': all of its code is on the screen with it', await p.seen('.code'));
-        await p.pick(c.wrong[0].text); if (zoom === 100) ok(at + ': the reason is on the screen after the answer', await p.seen('#why'));
-        for (let i = 0; i < await p.locator('[data-t]').count(); i++) { await p.click('[data-t="' + i + '"]'); ok(at + ': button ' + i + ' shows code and a table that fit', await p.locator('#ex .code').count() === 1 && await p.locator('#ex table').count() > 0 && !(await p.wide())); }
-      }
+    ok('there are many states to look at', every.reduce((k, c) => k + (c.write ? c.write.tries.length + 1 : 0), 0) > 100);
+    await Promise.all(sizes.map(async ([zoom, i]) => {
+      const p = await open({ zoom, T: having(share(i)) });
+      for (const c of share(i)) for (const [what, good] of await p.evaluate(walk, { c, zoom })) ok(c.id + what + ' at ' + zoom + ' %', good);
       p.done('on a small phone');
-    }));
-    // Every state of "Write it" that can be reached, opened like a page that Android closed.
-    const states = []; for (const c of cards) { const w = c.write, add = (what, o) => states.push({ what: c.id + ' ' + what, at: Object.assign({ view: 'write', id: c.id, from: 'find', built: [], out: [], order: w.lines.map((l, i) => i), missed: false }, o) }); add('start', {});
-      for (const t of w.tries) { const built = t.built.concat(t.line); if (!t.ok) add('wrong line ' + built, { built: t.built, miss: t.line, missed: true, first: true }); else add((t.done ? 'the end ' : 'after ') + built, t.done ? { built, over: true } : { built }); } }
-    ok('there are many of them', states.length > 100);
-    await Promise.all([100, 100, 100, 150, 150, 150].map(async (zoom, part) => {
-      const p = await open({ zoom }); for (const [i, s] of states.entries()) if (i % 3 === part % 3) {
-        await p.evaluate(x => { sessionStorage.place = x; }, JSON.stringify({ at: s.at, set: null, draft: ['', ''], words: '', top: 0 })); await p.reload(); await p.waitForSelector('.pair');
-        const r = await p.evaluate(() => { const top = document.querySelector('.ask').getBoundingClientRect().bottom, end = document.getElementById('dock').getBoundingClientRect().top, free = e => !e || e.getBoundingClientRect().top >= top - 1 && e.getBoundingClientRect().bottom <= end + 1, goal = [...document.querySelectorAll('.pair figure')].find(f => f.querySelector('b').textContent === 'goal');
-          return { next: free(document.querySelector('.on')), goal: free(goal), why: free(document.querySelector('.say')), wide: [...document.querySelectorAll('#app,.code,.box,.line')].some(e => e.scrollWidth > e.clientWidth), low: innerHeight - document.getElementById('dock').getBoundingClientRect().bottom, cut: [...document.querySelectorAll('.pair figcaption>*')].some(e => { const letters = document.createRange(); letters.selectNodeContents(e); const a = letters.getBoundingClientRect(), end = e.parentNode.getBoundingClientRect().bottom; return a.top < end && a.bottom > end; }) }; });
-        const at = s.what + ' at ' + zoom + ' %'; ok(at + ': nothing goes sideways, the place of the next line and the reason are on the screen', !r.wide && r.next && r.why && r.low > -1); ok(at + ': no name above a table is cut', !r.cut); if (zoom === 100) ok(at + ': so is the goal', r.goal);
-      }
-      p.done('while writing on a small phone');
     }));
   },
   /** "Write it" from the list, with every kind of tap; then in a set. */

@@ -16,7 +16,7 @@ jobs:
       - name: Install the Android SDK, R and the browser at the same time
         run: |
           (yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null) & A=$!
-          (sudo apt-get update -q > /dev/null && sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-dplyr r-cran-tidyr r-cran-stringr r-cran-jsonlite > /dev/null) & B=$!
+          (P=$(bash cards/r.sh "$HOME/r") && echo "$P" >> "$GITHUB_PATH") & B=$!
           npm install --no-save --no-fund --no-audit playwright@1 & C=$!
           wait $A; wait $B; wait $C
       - name: Tests

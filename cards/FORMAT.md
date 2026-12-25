@@ -1,12 +1,12 @@
 # The card format
 
-One card is one file, `cards/<pack>/<id>.json`. `Rscript cards/run.R cards/<pack> feed/<pack>.json` runs it and writes what the app shows. **Results are never typed by hand**: the right answer, the wrong choices and every table come from running the code.
+One card is one file, `cards/<pack>/<id>.json`. `Rscript cards/run.R cards/<pack> feed/<pack>.json` runs it and writes what the app shows. **Results are never typed by hand**: the right answer, the wrong choices and every table come from running the code. dplyr, tidyr, stringr, forcats, purrr and slider are loaded, in the versions of `cards/r-lock.txt` (`PATH=$(bash cards/r.sh ~/r):$PATH` installs exactly that R in some seconds).
 
 | Field | What |
 |---|---|
 | `id` | Permanent: progress is kept under it. Never reuse or renumber one. The same as the file's name, like `tv-011`. |
 | `topic`, `title` | The function or idea; a short name for what the card teaches, shown after the answer and in Look up |
-| `setup` | R lines that make the tables, small and invented (never real or work data); one table may cover several lines |
+| `setup` | R lines that make the tables, small and invented (never real or work data); one table may cover several lines. A cell of a list-column is shown as `[10, 20]`, a table in a cell as `<tibble [3 × 2]>` |
 | `code` | The code to read: one pipeline that gives a table, one step a line, `\|>` at the line's end |
 | `ask` | One question with one short answer |
 | `answer` | R code that takes the answer from the result, which is called `out`: `nrow(out)`, `out$total[1]` |

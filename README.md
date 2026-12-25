@@ -2,7 +2,7 @@
 
 An Android app for learning to read code, and then to write it. You see a question, a small table and a short piece of code, guess the result, and then explore what really happens, line by line, and what each wrong answer's code would do. A card that was read right comes back as "Write it": you see the goal's table and build the code by tapping its lines, and every tap is answered with the table it gives. Five cards a set; every card can be looked up later by a word in its code. It works offline; the internet is used only to download new cards.
 
-It has ten tidyverse cards and five on window functions and five on joins (written by Copilot, corrected after reading). Every result shown, including the wrong choices and every wrong line, comes from running the code in R. How other languages could be run the same way: [docs/languages.md](docs/languages.md).
+The app comes with twenty tidyverse cards and downloads the others, 76 now: dplyr, tidyr and stringr, window functions, moving windows (slider), factors (forcats), lists (purrr). They are about what surprises somebody who already uses these functions. Every result shown, including the wrong choices and every wrong line, comes from running the code in R. How other languages could be run the same way: [docs/languages.md](docs/languages.md).
 
 ## How it works
 
@@ -13,7 +13,7 @@ It has ten tidyverse cards and five on window functions and five on joins (writt
 
 ## Build and test
 
-`bash tests/run.sh` needs R (dplyr, tidyr, stringr, jsonlite), node, playwright and Java 21. `bash build.sh` needs `ANDROID_SDK_ROOT` (platform 36, build-tools 36.0.0) and a `signing.env` with `KS_FILE` and `KS_PASS`. No Gradle, no third-party libraries in the app.
+`bash tests/run.sh` needs node, playwright, Java 21 and the R of `cards/r-lock.txt` (`PATH=$(bash cards/r.sh ~/r):$PATH`; other versions give other messages). `bash build.sh` needs `ANDROID_SDK_ROOT` (platform 36, build-tools 36.0.0) and a `signing.env` with `KS_FILE` and `KS_PASS`. No Gradle, no third-party libraries in the app.
 
 ## Copilot
 

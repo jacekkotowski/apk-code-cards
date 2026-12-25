@@ -3,7 +3,8 @@
 # A card is refused (exit 1, every reason printed) if its code fails or warns, two choices are the same,
 # or it does not fit a phone. With "keep" the good cards are still written when others are refused (exit 1 only if none is good). The card format is described in cards/FORMAT.md.
 `%||%` <- function(a, b) if (is.null(a)) b else a
-suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(stringr); library(jsonlite) })
+invisible(Sys.setlocale("LC_ALL", "C.UTF-8"))  # the same order of texts and the same signs on every machine
+suppressPackageStartupMessages(for (p in c("dplyr", "tidyr", "stringr", "forcats", "purrr", "slider", "jsonlite")) library(p, character.only = TRUE))
 MAX_LINE <- 34; MAX_ROWS <- 10; MAX_COLS <- 5; MAX_WIDTH <- 40; MAX_SCREEN <- 12  # the last: rows of data and lines of code on one screen
 MAX_GOAL <- 50; MAX_CHOICE <- 4; MAX_WRITE <- 37; MAX_BUILD <- 16  # "Write it": characters of the goal, lines to choose from, characters of a line; the last: rows of the goal, lines of code and lines to choose from on one screen
 args <- commandArgs(TRUE); dir <- args[1]; out <- args[2]; keep <- identical(args[3], "keep")
@@ -11,15 +12,21 @@ problems <- character()
 bad <- function(id, ...) problems <<- unique(c(problems, paste0(id, ": ", gsub("\\s*\n\\s*", " ", paste0(...)))))  # one line for each reason
 
 fmt <- function(x) {
-  if (is.numeric(x)) ifelse(is.na(x), "NA", format(round(x, 2), trim = TRUE, drop0trailing = TRUE, scientific = FALSE, nsmall = 0))
+  if (is.numeric(x)) ifelse(is.nan(x), "NaN", ifelse(is.na(x), "NA", format(round(x, 2), trim = TRUE, drop0trailing = TRUE, scientific = FALSE, nsmall = 0)))
   else ifelse(is.na(x), "NA", as.character(x))
 }
-fmt1 <- function(x) vapply(x, fmt, "")            # each number on its own, so 10 is not written 10.00
+# One cell. In a list-column the reader has to see the values, so a short one is written out, [10, 20], and a table or a model by its kind, <tibble [3 x 2]>.
+cell <- function(col, i) {
+  x <- col[[i]]; if (!is.list(col)) return(fmt(x))
+  if (is.null(x)) "NULL" else if (is.data.frame(x) || is.object(x) && !is.factor(x) || length(x) > 4) paste0("<", pillar::obj_sum(x), ">") else {
+    v <- vapply(seq_along(x), function(j) if (is.list(x)) cell(x, j) else fmt(x[[j]]), ""); n <- names(x); paste0("[", paste0(if (length(n)) paste0(n, ": "), v, collapse = ", "), "]")
+  }
+}
 table_of <- function(d) {
   g <- if (is_grouped_df(d)) group_vars(d) else character()
   d <- ungroup(d)
   list(cols = as.list(names(d)),
-       rows = lapply(seq_len(nrow(d)), function(i) as.list(unname(vapply(d, function(col) fmt(col[[i]]), "")))),
+       rows = lapply(seq_len(nrow(d)), function(i) as.list(unname(vapply(d, cell, "", i)))),
        num = as.list(unname(vapply(d, is.numeric, NA))), groups = as.list(g))
 }
 too_big <- function(t) {                          # the reasons why a table does not fit a phone
@@ -68,6 +75,8 @@ plain <- function(m) {
   if (!is.na(x <- has("object '([^']+)' not found")) || !is.na(x <- has("[Cc]olumn `([^`]+)` (is not found|doesn't exist)"))) return(paste("there is no column", x))
   if (!is.na(x <- has('formal argument "([^"]+)" matched by multiple'))) return(paste(x, "is given twice"))
   if (!is.na(x <- has('Names must be unique[^"]*"([^"]+)"'))) return(paste("two columns would be called", x))
+  if (grepl("`...` can't be empty", m, fixed = TRUE)) return("there is no condition")
+  if (grepl("Can't convert .* <character> to match type of .* <factor", m)) return("a factor does not take a text that is none of its levels")
   s <- sub("\\.?\\s*$", "", strsplit(m, "\n")[[1]][1]); paste0(tolower(substr(s, 1, 1)), substring(s, 2))
 }
 # "Write it": the app shows the goal's table and offers the lines of its code among wrong ones. Every line that can be tapped is run here,
@@ -115,11 +124,12 @@ write_of <- function(id, w, setup, code) {
   ways <- list()
   walk <- function(k) for (i in setdiff(all, k)) { j <- c(k, i); t <- gives(j); if (same(t)) ways <<- c(ways, list(j)) else if (is.null(t$stop) && length(j) < length(right)) walk(j) }
   walk(integer())
+  if (!any(vapply(ways, identical, NA, seq_along(right)))) return(no("the lines cannot be tapped in their own order, because the code stops before the last of them"))
   begins <- function(k) any(vapply(ways, function(j) length(k) <= length(j) && identical(j[seq_along(k)], as.integer(k)), NA))
   tries <- list()
   offer <- function(k) for (i in setdiff(all, k)) {
     j <- c(k, i); t <- gives(j); ok <- begins(j); done <- ok && same(t); l <- code_with(j)
-    if ((n <- max(nchar(l), if (ok && !done) max(nchar(lines[[i]])) + nchar(indent) + nchar(sep))) > MAX_WRITE) no("the line ", texts[i], " is ", n, " characters in the code, at most ", MAX_WRITE)
+    if ((n <- max(nchar(l), if (ok && !done) nchar(join(c(lines[i], ""), "", sep)) + nchar(indent))) > MAX_WRITE) no("the line ", texts[i], " is ", n, " characters in the code, at most ", MAX_WRITE)
     if (is.null(t$stop)) fits(id, paste0(what, ": the table after ", texts[i]), t) else if (nchar(t$stop) > 80) no("the line ", texts[i], " stops with a message that is too long to show: ", t$stop)
     tries <<- c(tries, list(c(list(built = as.list(k - 1L), line = i - 1L, ok = ok, done = done), t)))
     if (ok && !done) offer(j)
