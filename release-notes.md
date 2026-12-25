@@ -1,9 +1,11 @@
-## Code Cards 0.4: Write it
+## Code Cards 0.5: choose what you study today
 
-- **From reading to writing.** A card that you read right comes back as "Write it": you see the table you want and build the code by tapping its lines.
-- **Every tap is answered at once** with the table that R gives. A wrong line says why it is wrong and what is still missing, then you try another one. A different right order is right too.
-- **Your cards are ready.** All 20 cards have a goal. The ones you already read right can be written now, before their day; after that, reading and writing take turns.
-- **On demand:** Look up, a card, "Write it".
-- Home shows what waits: to repeat, to write, new.
+- **One language at a time.** The first screen asks: Tidyverse, SQL, DAX, ggplot2 or Tidymodels. Sets, repeats and counts are only of that one, and the app remembers your choice.
+- **Topics.** Each language has its topics with a circle for each card; it fills when you know the card. Every topic has a short "In short".
+- **SQL**: window functions in DuckDB (15 cards). The steps are numbered in the order in which the database works them out.
+- **DAX**: `CALCULATE`, and two fact tables of different level, such as sales by day and a budget by month (24 cards). Every result comes from the engine of Power BI.
+- **ggplot2**: what is worked out before anything is drawn, and what is new since 3.5 and 4.0 (18 cards), with real pictures of every right and wrong plot.
+- **Tidymodels**: recipes, metrics and splits (16 cards).
+- "Write it" works for all of them.
 
-Installs over earlier versions and keeps your progress.
+149 cards are inside the app. Installs over earlier versions and keeps your progress.

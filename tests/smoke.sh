@@ -1,6 +1,8 @@
 #!/bin/bash
-# In the emulator: answer one card, let Android close the app and find the same answer again, write one card, then look at every other screen.
-cd "$(dirname "$0")/.."; P=pl.codecards; F=0; IN=$(grep -h '^      "id"' app/assets/packs/*-*.json | wc -l) # the cards inside the app
+# In the emulator: answer one card, let Android close the app and find the same answer again, write one card, study another language, then look at every other screen.
+cd "$(dirname "$0")/.."; P=pl.codecards; F=0
+# How many cards of a subject are inside the app.
+inside() { python3 -c "import json,sys; d='app/assets/packs/'; p=[json.load(open(d+f)) for f in json.load(open(d+'index.json'))['packs']]; print(sum(len(x['cards']) for x in p if x.get('subject','Tidyverse')==sys.argv[1]))" "$1"; }; IN=$(inside Tidyverse)
 # Offline until the check for new cards: the app must do with the cards inside it, and for five minutes GitHub can still serve those from before a push.
 net() { adb shell svc wifi $1; adb shell svc data $1; for i in $(seq 30); do adb shell dumpsys connectivity | grep -q "Active default network: $2" && return; sleep 1; done; echo "THE NETWORK DID NOT CHANGE: $1"; F=1; }
 dump() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml > smoke_ui.xml 2>/dev/null; }
@@ -25,17 +27,22 @@ tap() { local b old= k H; H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); f
 net disable none; adb install -r CodeCards.apk || exit 1
 adb logcat -c; start() { adb shell am start -W -n $P/.MainActivity | grep -i -E 'error|status'; }; shot() { adb exec-out screencap -p > smoke_$1.png; }; back() { adb shell input keyevent 4; sleep 1; }
 start; see "$IN new"; shot home
-tap 'Start: 5 cards'; see 'What is share in the first row\?'; shot card
+tap 'Start Tidyverse: 5 cards'; see 'What is share in the first row\?'; shot card
 tap 'I have a guess'; shot choices; tap '0\.17'; see '✓ 0\.25 .*'; see '✗ 0\.17 .*'; shot answer
 adb shell input keyevent 3; sleep 2; adb shell am kill $P; sleep 1; [ -z "$(adb shell pidof $P)" ] && echo "Android closed the app in the background" || { echo "NOT CLOSED"; F=1; }
-start; see '1 of 5'; see '✗ 0\.17 .*'; shot again
-tap '‹ Home'; see 'Continue: 4 left'; see "$((IN-1)) new"
+start; see 'Tidyverse · 1 of 5'; see '✗ 0\.17 .*'; shot again
+tap '‹ Home'; see 'Continue Tidyverse: 4 left'; see "$((IN-1)) new"
 adb shell am force-stop $P; start; see "$((IN-1)) new"
 tap 'Look up.*'; tap 'Share within a store.*'; see 'Ask me this card'; shot read; back; back
 # "Write it": a wrong line, what R gives for it, then the right ones up to the goal.
 tap 'Look up.*'; tap 'One row per what\?.*'; tap 'Write it'; see 'Write it: the total of each store'; see '.*tap the next line'; shot write
 tap 'mutate\(total = sum\(amount\)\)'; see 'Not yet\. .*the goal has 2\.'; shot wrong; tap 'Try another line'
 tap 'group_by\(store\)'; see 'grouped by store'; tap 'summarise\(total = sum\(amount\)\)'; see '✓ group_by\(\) makes .*'; shot written; tap 'Back to the list'; back
+# Another language: only its own cards, and it is still chosen after a restart. A chart is drawn, a report has its relationship.
+tap 'ggplot2'; see "$(inside ggplot2) new"; see 'What is worked out first.*'; shot study; adb shell am force-stop $P; start; see 'Start ggplot2: 5 cards'
+tap 'Look up.*'; tap 'First the logs, then the mean.*'; see 'The chart'; shot chart; back; back
+tap 'DAX'; tap 'Two fact tables.*'; see '.*two fact tables, no relationship.*'; shot topic; back
+tap 'Look up.*'; tap 'The same number in every row.*'; tap 'Ask me this card'; see 'Product 1 → \* Sales, by Item'; shot dax; back; back; back; tap 'Tidyverse'; see "$((IN-2)) new"
 tap 'New idea.*'; see 'Open GitHub to send it'; shot idea; back
 tap 'More.*'; shot more; net enable '[0-9]'; tap 'Check for new cards.*'; see '(No new cards yet|[0-9]+ new cards? arrived)'; tap 'OK'
 tap 'Copilot token.*'; see 'Save token'

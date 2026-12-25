@@ -1,0 +1,21 @@
+{
+  "id": "tidymodels-1",
+  "lang": "tidymodels",
+  "subject": "Tidymodels",
+  "title": "Recipes",
+  "about": "What is learned from the training rows, when, and what happens to new rows.",
+  "packages": [
+    "recipes",
+    "parsnip",
+    "workflows",
+    "yardstick",
+    "broom"
+  ],
+  "rules": [
+    "prep() learns from the training rows, bake() uses what was learned.",
+    "step_mutate() learns nothing: its formula is worked out again for the new rows.",
+    "Steps run in the order they stand, and each one sees what the steps before it have made.",
+    "skip = TRUE: only for the training rows. step_naomit() has it by itself.",
+    "Predict with the whole workflow. The model alone does not know the recipe."
+  ]
+}

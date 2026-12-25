@@ -3,45 +3,87 @@
  "packs": [
   {
    "file": "tidyverse-1.json",
-   "title": "Tidyverse: first ten",
+   "title": "First ten",
    "cards": 10,
-   "sha256": "f246cdfe1f78abe9d57760ac42eee6145f70f501d95cc8abac63c126057eefd6"
+   "sha256": "2a7574fe0e50bd71edf244cc3bc25a8749dc489e727c3efec2c7c94c4aac422b"
   },
   {
    "file": "window-1.json",
    "title": "Window functions",
    "cards": 5,
-   "sha256": "90a7ecacb7f5e20f96f5bf2c1b07ea8b192a7fdbab7ddf48cd33b33d85e5fd10"
+   "sha256": "83d729b2354657b170229671c8aedf9cc7195e91fe6d81f80900bf0281e37a6b"
   },
   {
    "file": "idea-2.json",
    "title": "Joins",
    "cards": 5,
-   "sha256": "119ec7e46340fc7e813471b2898813b997e0cbad97eeac1d85e0b3c8a0c005b1"
+   "sha256": "c31cbc9e77085ef96c9f144e916dfe4ce06cd36b3a943323441d8b6f85609784"
   },
   {
    "file": "tidyverse-2.json",
-   "title": "Traps in the tidyverse",
+   "title": "Quiet traps",
    "cards": 30,
-   "sha256": "84489d209b772c2818f5edebefe91c9dabf25758b16288ddd973bffd1615abe2"
+   "sha256": "cdbc036d2d2dae0f943a00c11acc597981b71f69820d5b41af1f071e634c40b4"
   },
   {
    "file": "windows-2.json",
    "title": "Moving windows",
    "cards": 9,
-   "sha256": "3151eaa756a2df72f75b773f07d109ee560eb5c92be5725f3f4b97124764a53b"
+   "sha256": "3a710429c4ccb629b7aea83af3e2e92f5a637942a4dbc2735c72f83f2392e458"
   },
   {
    "file": "forcats.json",
    "title": "Factors",
    "cards": 8,
-   "sha256": "0f44788d07e4e6ae9c0c33f31bee496aedb59d0075dc30195eefa0eb2da5f2ce"
+   "sha256": "d5c9fe4d07faa67084c25e8124bea8199a890793656b834b3139cefa1d1e5b23"
   },
   {
    "file": "purrr.json",
    "title": "Lists in a table",
    "cards": 9,
-   "sha256": "32a1f74a295b34e1bff557157fcc8881917da9a02b30eeb051bc4187c9fd92e3"
+   "sha256": "ae15b7c26924029cba644687ac4aabe26c638fc500e43de1cf54d9753c68315f"
+  },
+  {
+   "file": "sql-1.json",
+   "title": "Window functions",
+   "cards": 15,
+   "sha256": "8386878c5430043e15d8f83876ae62cbdbb457280bb9357cf41401c2db3b8dbc"
+  },
+  {
+   "file": "dax-1.json",
+   "title": "CALCULATE",
+   "cards": 13,
+   "sha256": "8fd7d9aa8c003c2117de227dd55c4e4f8d108321d18bd6c5d880f4ae52571fa7"
+  },
+  {
+   "file": "dax-2.json",
+   "title": "Two fact tables",
+   "cards": 11,
+   "sha256": "1b4ec9a2d1c0e4ec38bd3b9136dbf89ce732be433b9aa58c5c38e2c955f531e8"
+  },
+  {
+   "file": "ggplot2-1.json",
+   "title": "What is worked out first",
+   "cards": 10,
+   "sha256": "0191d0bc986ea19c331702fb2d3aff7ba0f9d04a96d6c64b2e60ba51a5ebd307"
+  },
+  {
+   "file": "ggplot2-2.json",
+   "title": "Legends, themes and panels",
+   "cards": 8,
+   "sha256": "82abfa8b47e1826fce7ad063ed12e8e65f5b5c7ac140aeaec365d1329cdcfaf2"
+  },
+  {
+   "file": "tidymodels-1.json",
+   "title": "Recipes",
+   "cards": 8,
+   "sha256": "bc6db7f934980575215e01d8aba40b1c9aa146fb432a11d3f5b77bb4dc459088"
+  },
+  {
+   "file": "tidymodels-2.json",
+   "title": "Metrics and splits",
+   "cards": 8,
+   "sha256": "ff646d88bd1e694787dd06fa5cfab6db89ed39bfbf679c67fc927aa12c4a4063"
   }
  ]
 }

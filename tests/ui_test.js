@@ -1,10 +1,12 @@
 // The real page in headless Chromium at a phone's size, with a stand-in for the Android bridge. The parts run side by side.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '../app/assets'), feed = path.join(__dirname, '../feed/index.json');
-const files = JSON.parse(fs.readFileSync(root + '/packs/index.json')).packs, cards = [].concat(...files.map(f => JSON.parse(fs.readFileSync(root + '/packs/' + f)).cards)), N = cards.length;
-// Every card that a phone can download, and a phone that has downloaded some of them.
-const every = [].concat(...JSON.parse(fs.readFileSync(feed)).packs.map(p => JSON.parse(fs.readFileSync(path.join(__dirname, '../feed', p.file))).cards)), PAGES = 2, share = i => every.filter((c, j) => j % PAGES === i), sizes = [100, 150].flatMap(zoom => Array.from({ length: PAGES }, (x, i) => [zoom, i]));
-const having = list => ({ disk: { 'index.json': JSON.stringify({ format: 1, packs: [{ file: 'some.json', sha256: 'a'.repeat(64) }] }), 'some.json': JSON.stringify({ format: 1, cards: list }) } });
+const { readPack } = require('../app/assets/logic.js'), read = f => fs.readFileSync(path.join(__dirname, '../feed', f), 'utf8');
+// The app of these tests has four packs, so that a new one changes no test: 20 cards of the tidyverse, which is studied first, and one pack of SQL.
+const files = ['tidyverse-1.json', 'window-1.json', 'idea-2.json', 'sql-1.json'], cards = [].concat(...files.slice(0, 3).map(f => readPack(read(f)))), N = cards.length, sql = readPack(read('sql-1.json')), Q = sql.length;
+// Every card that a phone can download, and a phone that has downloaded a part of each pack.
+const packs = JSON.parse(fs.readFileSync(feed)).packs.map(p => JSON.parse(read(p.file))), every = [].concat(...packs.map(p => readPack(JSON.stringify(p)))), PAGES = 3, share = i => every.filter((c, j) => j % PAGES === i), sizes = [100, 150].flatMap(zoom => Array.from({ length: PAGES }, (x, i) => [zoom, i]));
+const having = list => { const disk = { 'index.json': JSON.stringify({ format: 1, packs: packs.map(p => ({ file: p.id + '.json', sha256: 'a'.repeat(64) })) }) }; for (const p of packs) disk[p.id + '.json'] = JSON.stringify(Object.assign({}, p, { cards: p.cards.filter(c => list.some(x => x.id === c.id)) })); return { disk }; };
 let n = 0, br, url; const ok = (name, b) => { assert(b, name); n++; }, same = (a, b) => { try { assert.deepEqual(a, b); return true; } catch (e) { return false; } }, exact = t => new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
 
 /** Runs in the page before it: what Java offers. Progress and place outlive a reload, as they do in the app. */
@@ -30,6 +32,8 @@ async function open(o = {}) {
   p.text = s => p.textContent(s || '#app'); p.dock = () => p.textContent('#dock'); p.back = () => p.evaluate(() => onBack()); p.kept = id => p.evaluate(i => (JSON.parse(sessionStorage.file || '{"cards":{}}').cards)[i], id);
   p.pick = async t => { await p.click('#b-guess'); await p.locator('.choice', { hasText: exact(t) }).click(); };
   p.at = () => p.evaluate(() => JSON.parse(sessionStorage.place).at); p.tap = i => p.click('[data-l="' + i + '"]'); p.lines = () => p.locator('[data-l]').allTextContents();
+  p.right = async () => { const { view, id } = await p.at(), c = every.find(x => x.id === id); if (view === 'question') await p.pick(c.right); else for (let k = 0; k < c.write.steps; k++) await p.tap(k); return id; }; // does what the card that is open asks for
+  p.study = async s => { while (await p.back()); await p.click('[data-study="' + s + '"]'); };
   p.card = async id => { while (await p.back()); await p.click('#b-find'); await p.click('[data-id="' + id + '"]'); }; p.quiz = async id => { await p.card(id); await p.click('#b-ask'); };
   p.wide = () => p.evaluate(() => { const a = document.getElementById('app'); return a.scrollWidth > a.clientWidth || [...document.querySelectorAll('.code,.box')].some(e => e.scrollWidth > e.clientWidth); });
   p.seen = s => p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= 0 && r.bottom <= document.getElementById('dock').getBoundingClientRect().top; }, s);
@@ -38,25 +42,26 @@ async function open(o = {}) {
 /** Runs in the page: goes through a whole card by tapping and measures every screen. Taps from outside would take a minute more. */
 function walk({ c, zoom }) {
   const one = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], tap = s => one(s).click(), out = [], say = (what, good) => out.push([what, !!good]), at = e => e.getBoundingClientRect();
-  const fits = () => !all('#app,.code,.box,.line').some(e => e.scrollWidth > e.clientWidth), end = () => at(one('#dock')).top, seen = s => at(one(s)).top >= 0 && at(one(s)).bottom <= end(), card = () => { while (onBack()); tap('#b-find'); tap('[data-id="' + c.id + '"]'); };
+  const fits = () => !all('#app,.code,.box,.line').some(e => e.scrollWidth > e.clientWidth), end = () => at(one('#dock')).top, seen = s => at(one(s)).top >= 0 && at(one(s)).bottom <= end(), card = () => { while (onBack()); tap('[data-study="' + c.subject + '"]'); tap('#b-find'); tap('[data-id="' + c.id + '"]'); };
   card(); tap('#b-ask'); say(': the question is on the screen, nothing goes sideways', seen('.ask') && fits()); if (zoom === 100) say(': all of its code is on the screen with it', seen('.code'));
   tap('#b-guess'); all('.choice').find(b => b.textContent === c.wrong[0].text).click(); if (zoom === 100) say(': the reason is on the screen after the answer', seen('#why'));
-  all('[data-t]').forEach((b, i) => { b.click(); say(': button ' + i + ' shows code and a table that fit', all('#ex .code').length === 1 && all('#ex table').length && fits()); });
+  all('[data-t]').forEach((b, i) => { b.click(); say(': button ' + i + ' shows code and what it gives, and both fit', all('#ex .code').length === 1 && all('#ex table,#ex img,#ex .words').length && fits()); });
+  tap('[data-t="0"]'); c.steps.forEach((x, i) => { tap('[data-s="' + i + '"]'); say(': line ' + x.line + ' shows what there is after it', one('[data-s="' + i + '"]').getAttribute('aria-pressed') === 'true' && all('#ex table,#ex img,#ex .words').length && fits()); });
   if (!c.write) return out;
   const look = what => {
     const top = at(one('.ask')).bottom, free = e => !e || at(e).top >= top - 1 && at(e).bottom <= end() + 1;
     say(what + ': nothing goes sideways, the place of the next line and the reason are on the screen', fits() && free(one('.on')) && free(one('.say')) && innerHeight - at(one('#dock')).bottom > -1);
     say(what + ': no name above a table is cut', !all('.pair figcaption>*').some(e => { const letters = document.createRange(); letters.selectNodeContents(e); return at(letters).top < at(e.parentNode).bottom && at(letters).bottom > at(e.parentNode).bottom; }));
-    if (zoom === 100) say(what + ': the goal is on the screen', free(all('.pair figure').find(f => f.querySelector('b').textContent === 'goal')));
+    if (zoom === 100) say(what + ': the goal is on the screen', free(one('.pic') || all('.pair figure').find(f => f.querySelector('b').textContent === 'goal')));
   };
   card(); tap('#b-write'); look(', nothing written');
-  for (const t of c.write.tries) { card(); tap('#b-write'); for (const l of t.built.concat(t.line)) tap('[data-l="' + l + '"]'); look(', lines ' + t.built.concat(t.line) + (t.ok ? '' : ', the last one wrong')); }
+  for (const t of c.write.tries) { onBack(); if (one('#q')) tap('[data-id="' + c.id + '"]'); tap('#b-write'); for (const l of t.built.concat(t.line)) tap('[data-l="' + l + '"]'); look(', lines ' + t.built.concat(t.line) + (t.ok ? '' : ', the last one wrong')); }
   return out;
 }
 const parts = {
   async learning() {
     const p = await open();
-    ok('home says how much waits, without zeros, and starts five cards', (await p.text()).includes('Cards' + N + ' newLook up') && await p.dock() === 'Start: 5 cards');
+    ok('home says how much waits, without zeros, and starts five cards', (await p.text()).includes('SQL' + N + ' newLook up') && await p.dock() === 'Start Tidyverse: 5 cards');
     await p.click('#b-learn');
     ok('the choices are hidden until you have a guess', await p.locator('.choice').count() === 0);
     ok('neither the answer nor the title that gives it away is on the page before that', !/0\.25|Share within/.test(await p.text())); ok('a column in the question looks like code', await p.text('.ask code') === 'share');
@@ -72,7 +77,7 @@ const parts = {
     await p.click('[data-t="2"]'); ok('a what-if shows its own code and result, and marks what is different', /summarise/.test(await p.text('.code .new')) && /40/.test(await p.text('#ex table')) && await p.text('th.made') === 'total');
     ok('the same code is not offered twice', await p.locator('[data-t]').count() === 4); await p.click('[data-t="0"]'); ok('the first button brings the code back', await p.locator('[data-s]').count() === 3);
     await p.click('#b-next'); await p.pick(cards[1].right); ok('a right pick needs only the reason', await p.locator('#miss').count() === 0 && /✓ 2/.test(await p.text('#why')));
-    await p.click('#b-back'); ok('a set left in the middle can be continued', await p.dock() === 'Continue: 3 left'); await p.click('#b-learn'); ok('it goes on with the next card', /3 of 5/.test(await p.text()) && await p.text('.ask') === cards[2].ask);
+    await p.click('#b-back'); ok('a set left in the middle can be continued', await p.dock() === 'Continue Tidyverse: 3 left'); await p.click('#b-learn'); ok('it goes on with the next card', /3 of 5/.test(await p.text()) && await p.text('.ask') === cards[2].ask);
     for (let i = 2; i < 5; i++) { await p.pick(cards[i].right); await p.click('#b-next'); }
     ok('the end says how it went and names the missed card', await p.text('#done') === '4 of 5 right' && /Share within a store/.test(await p.text())); ok('five more are one tap away', await p.dock() === '5 more cards');
     await p.click('[data-id="tv-001"]'); ok('a missed card can be read at once', /✓ 0\.25/.test(await p.text('#why'))); await p.back(); ok('and back is the end of the set', await p.locator('#done').count() === 1);
@@ -92,11 +97,13 @@ const parts = {
   /** Every card on a small phone, at the normal and at a large size of the phone's text: read, then every state of "Write it" that can be reached. */
   async small() {
     ok('there are many states to look at', every.reduce((k, c) => k + (c.write ? c.write.tries.length + 1 : 0), 0) > 100);
+    const bad = [];
     await Promise.all(sizes.map(async ([zoom, i]) => {
       const p = await open({ zoom, T: having(share(i)) });
-      for (const c of share(i)) for (const [what, good] of await p.evaluate(walk, { c, zoom })) ok(c.id + what + ' at ' + zoom + ' %', good);
+      for (const c of share(i)) for (const [what, good] of await p.evaluate(walk, { c, zoom })) if (good) n++; else bad.push(c.id + what + ' at ' + zoom + ' %');
       p.done('on a small phone');
     }));
+    ok(bad.join('\n  '), !bad.length);
   },
   /** "Write it" from the list, with every kind of tap; then in a set. */
   async writing() {
@@ -118,14 +125,57 @@ const parts = {
     await p.back(); ok('back from a half written code is the card', await p.locator('#b-write').count() === 1); await p.back(); ok('and then the list', await p.locator('#q').count() === 1); p.done('while writing');
 
     p = await open({ saved: JSON.stringify({ format: 1, cards: { 'tv-002': read, 'tv-003': read } }) }); await p.click('#b-learn'); ok('a set begins with what can be written', /1 of 5/.test(await p.text()) && await p.text('.ask') === 'Write it: the total of each store');
-    await p.tap(2); await p.click('#b-again'); await p.back(); ok('a half written card is still first in its set', await p.dock() === 'Continue: 5 left'); await p.click('#b-learn'); await p.tap(2); ok('and its mistake is not counted twice', (await p.kept('tv-002')).seen === 2); await p.click('#b-again'); await p.tap(0); await p.tap(1); ok('one of five is done', /1 of 5/.test(await p.text()) && await p.dock() === 'Next card'); await p.click('#b-next');
+    await p.tap(2); await p.click('#b-again'); await p.back(); ok('a half written card is still first in its set', await p.dock() === 'Continue Tidyverse: 5 left'); await p.click('#b-learn'); await p.tap(2); ok('and its mistake is not counted twice', (await p.kept('tv-002')).seen === 2); await p.click('#b-again'); await p.tap(0); await p.tap(1); ok('one of five is done', /1 of 5/.test(await p.text()) && await p.dock() === 'Next card'); await p.click('#b-next');
     await p.tap(1); await p.click('#b-wrong'); await p.click('#d-yes'); ok('a card marked as unclear in the middle is passed over', /3 of 5/.test(await p.text()) && (await p.kept('tv-003')).hidden);
     for (const id of ['tv-001', 'tv-004', 'tv-005']) { await p.pick(cards.find(x => x.id === id).right); await p.click('#b-next'); } ok('the end names what was written wrong, not what was marked', await p.text('#done') === '3 of 5 right' && await p.locator('[data-id]').count() === 1 && /Write it: the total of each store/.test(await p.text('[data-id="tv-002"]'))); p.done('while writing in a set');
+  },
+  /** One language at a time: what is chosen on home decides which cards come. */
+  async subjects() {
+    const p = await open({ saved: JSON.stringify({ format: 1, cards: { 'sql-002': { box: 1, due: '2000-01-01', seen: 1, right: 1 } } }) }), chosen = async s => await p.getAttribute('[data-study="' + s + '"]', 'aria-pressed') === 'true', count = s => p.locator(s).count(), waits = Q - 1 + ' new';
+    ok('home offers every subject and has chosen the first; a number says what another one has to repeat', same(await p.locator('[data-study]').allTextContents(), ['Tidyverse', 'SQL1']) && await chosen('Tidyverse') && (await p.text()).includes(N + ' new')); ok('its topics have a circle for each card', await count('[data-pack]') === 3 && await count('.dots i') === N);
+    await p.click('#b-learn'); await p.pick(cards[0].right); ok('the bar names the subject', /Tidyverse · 1 of 5/.test(await p.text('.bar'))); await p.back(); ok('a card that was right has half a circle', await count('.dots .half') === 1);
+    await p.click('[data-study="SQL"]'); ok('another subject has its own cards and topics', await chosen('SQL') && (await p.text()).includes('1 to repeat, ' + waits) && await count('[data-pack]') === 1 && await p.dock() === 'Start SQL: 5 cards');
+    await p.click('[data-study="Tidyverse"]'); ok('a set that was left in the middle waits in its subject', await p.dock() === 'Continue Tidyverse: 4 left'); await p.click('[data-study="SQL"]'); await p.evaluate(() => { delete sessionStorage.place; }); await p.reload(); await p.waitForSelector('h1'); ok('after a restart the same subject is chosen', await chosen('SQL'));
+    await p.click('#b-learn'); const ids = []; for (let i = 0; i < 5; i++) { ids.push(await p.right()); await p.click('#b-next'); } ok('a set has cards of one subject only, first what is to be repeated', ids[0] === 'sql-002' && ids.every(id => /^sql-/.test(id)) && await p.text('#done') === '5 of 5 right'); await p.back();
+    await p.click('#b-find'); ok('look up lists the chosen subject', await count('[data-id]') === Q); await p.fill('#q', 'lag'); const hits = await p.locator('[data-id]').evaluateAll(a => a.map(e => e.dataset.id)); ok('words find it first there, then in the others', /^sql-/.test(hits[0]) && hits.some(id => /^tv-/.test(id)) && hits.map(id => id.slice(0, 3)).join().search(/tv-.*sql/) < 0 && await p.text('#list h3') === 'Not in SQL'); await p.fill('#q', ''); await p.back();
+    // A topic: its cards, with the titles of those that were answered; the others would give the answer away.
+    await p.click('[data-pack="sql-1"]'); const item = id => p.text('[data-id="' + id + '"]'), c = sql[0], late = sql.find(x => !ids.includes(x.id)); ok('a topic lists its cards; a new one shows only what it is about', await count('[data-id]') === Q && (await item(c.id)).includes(c.title) && !(await item(late.id)).includes(late.title) && (await item(late.id)).includes(late.topic)); ok('its rules are folded', !(await p.isVisible('li'))); await p.click('summary'); ok('and one tap away', await p.isVisible('li') && !(await p.wide()));
+    await p.click('[data-id="' + late.id + '"]'); ok('a new card is asked, not explained', await p.text('.ask') === late.ask); await p.back(); ok('back is the topic', await count('[data-id]') === Q); await p.click('[data-id="' + c.id + '"]'); ok('an answered one is explained', await count('#why') === 1); await p.click('#b-ask'); await p.back(); await p.back(); ok('and back again the topic', await count('[data-id]') === Q);
+    await p.study('Tidyverse'); await p.click('[data-pack="idea-2"]'); await p.click('#b-learn'); for (let i = 0; i < 5; i++) { const id = await p.right(); ok(id + ' is of the topic', id >= 'tv-016' && id <= 'tv-020'); await p.click('#b-next'); } ok('a set started in a topic stays in it: next its cards are written', await p.dock() === '5 more cards'); await p.click('#b-learn'); ok('the first of them is', (await p.at()).view === 'write' && (await p.at()).id === 'tv-016'); p.done('with subjects');
+  },
+  /** SQL is not worked out from the top down, so its steps have numbers. */
+  async order() {
+    const p = await open(); await p.study('SQL'); await p.card('sql-001'); const n = await p.locator('#ex .code button>i').allTextContents(), c = sql[0], flat = s => s.replace(/\s+/g, ' ').trim();
+    ok('the lines are in the order they are written, their numbers in the order of work', n.join() === c.steps.map((s, i) => [s.from, i + 1]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join() && n.join() !== n.slice().sort().join() && await p.getAttribute('[data-s="' + (c.steps.length - 1) + '"]', 'aria-pressed') === 'true'); ok('a hint says who works in that order', /DuckDB works in the order of the numbers/.test(await p.text('#ex')));
+    ok('the code is whole', flat((await p.locator('#ex .code').evaluate(e => { e = e.cloneNode(true); e.querySelectorAll('i').forEach(x => x.remove()); return [...e.children].map(x => x.textContent).join('\n'); }))) === flat(c.code.join('\n')));
+    await p.click('[data-s="0"]'); ok('the first step is the table itself, and it stands there once', /FROM/.test(await p.text('#ex .on')) && await p.locator('#ex table').count() === 1); p.done('with SQL');
+  },
+  /** Results that are no plain tables: a report of Power BI, a chart, a recipe, a warning, code that stops. */
+  async kinds() {
+    const ids = ['dax-014', 'dax-023', 'gg-009', 'gg-012', 'tm-001', 'tm-005', 'tm-007'], [report, plan, box, legend, recipe, shop, logs] = ids.map(id => every.find(c => c.id === id)), T = having([report, plan, box, legend, recipe, shop, logs]);
+    const p = await open({ T }), flat = s => s.replace(/\s+/g, ' ').trim(), text = async s => flat(await p.text(s)), count = s => p.locator(s).count(), src = () => p.getAttribute('.pic img', 'src'), show = i => p.click('[data-t="' + i + '"]');
+    ok('home has the subjects inside the app and those that were downloaded, in the order of the feed', same(await p.locator('[data-study]').allTextContents(), ['Tidyverse', 'SQL', 'DAX', 'ggplot2', 'Tidymodels']));
+    // DAX: the tables beside each other, the relationships, the measures that are given.
+    await p.study('DAX'); await p.quiz(report.id); ok('a question on a report shows every table, how they are joined and the measures that are given', await count('.pair figure') === report.data.length && await text('.model') === report.model[0] && await text('.given') === report.given[0] && !(await p.wide())); await p.pick(report.right);
+    ok('the total is no row and stands out', flat(await p.text('#ex figcaption')) === '2 rows, was 3' && await p.evaluate(() => getComputedStyle(document.querySelector('#ex .total td')).fontWeight) === '700'); ok('its steps have the order in which DAX works them out', /DAX works in the order of the numbers/.test(await p.text('#ex')));
+    await p.card(plan.id); await p.click('#b-write'); ok('the goal stands alone above the code, the tables below it', await text('.tabs') === flat(await p.text('.tabs')) && /^goal 3 rows/.test(await text('.tabs')) && await count('.code + .pair figure') === plan.data.length); const wrong = plan.write.tries.find(t => !t.ok && t.cols && !t.built.length);
+    await p.tap(wrong.line); ok('the first difference is said', /Diff is 20 in row 3, the goal has blank\./.test(await p.text('#miss'))); ok('yours and the goal are beside each other', /^yours 3 rows.*goal 3 rows/.test(await text('.tabs')));
+    // ggplot2: one chart at a time, as wide as the screen.
+    await p.study('ggplot2'); await p.quiz(box.id); ok('a question on a chart does not show the chart', await count('.pic') === 0); await p.pick(box.right); ok('the answer does', await count('.pic img') === 1 && (await p.locator('.pic img').evaluate(e => e.naturalWidth)) > 0); const last = await src(); await p.click('[data-s="0"]'); ok('and an earlier line has another one', await src() !== last);
+    await show(2); ok('what R warned of stands under the chart', /^R warns: Removed 1 row/.test(await p.text('.says')));
+    await p.card(box.id); await p.click('#b-write'); const goal = await src(), lost = box.write.tries.find(t => t.says); await p.tap(lost.line); ok('a wrong line shows its own chart, and the warning with the reason', await src() !== goal && await p.getAttribute('[data-side="1"]', 'aria-pressed') === 'true' && /R warns: Removed 1 row/.test(await p.text('#miss')));
+    await p.click('[data-side="0"]'); ok('one tap shows the goal in its place', await src() === goal); await p.click('[data-side="1"]'); ok('and one more yours', await src() !== goal); await p.click('#b-again'); await p.tap(0); ok('at the goal there is only the goal', await src() === goal && await count('.pic') === 1 && await count('#why') === 1);
+    await p.card(legend.id); await p.click('#b-write'); ok('the chart so far stands below the code', flat(await p.text('.code + .pic figcaption')) === 'now');
+    // tidymodels: a value that is no table is named, code that has to stop says why.
+    await p.study('Tidymodels'); await p.card(recipe.id); await p.click('[data-s="0"]'); ok('a recipe is named, not drawn', await p.text('#ex .words') === 'a recipe without steps'); await p.card(recipe.id); await p.click('#b-write'); ok('its tables stay on the screen while it is written', same(await p.locator('.pair figcaption b').allTextContents(), ['now', 'train', 'new', 'goal']) && await p.text('.pair .words') === 'a recipe without steps');
+    await p.card(shop.id); ok('a warning stands under a table too', /^R warns: /.test(await p.text('.says')) && await count('#ex table') > 0); await p.card(logs.id); const stop = logs.whatif.findIndex(w => w.stop); await show(stop + 1); ok('code that has to stop says why', await p.text('#ex .words') === 'R stops: ' + logs.whatif[stop].stop + '.'); p.done('with every kind of result');
+    // A chart is drawn for the light theme; in the dark one its greys change, its colours do not.
+    const night = await open({ T, dark: true }); await night.study('ggplot2'); await night.card(legend.id); const svg = decodeURIComponent(await night.getAttribute('.pic img', 'src')); ok('in the dark theme the white of a chart is gone and its colours stay', !/#FFFFFF|#000000/i.test(svg) && /#F8766D/i.test(svg)); night.done('with a chart in the dark');
   },
   /** Contrast, size and touch targets of everything on every screen. */
   async legible() {
     await Promise.all([false, true].map(async dark => {
-      const p = await open({ dark, T: { token: 'github_pat_TESTTESTwxyz' } }), theme = dark ? 'dark' : 'light';
+      let p = await open({ dark, T: { token: 'github_pat_TESTTESTwxyz' } }); const theme = dark ? 'dark' : 'light';
       const look = async where => {
         const bad = await p.evaluate(() => {
           const rgb = s => (s.match(/[\d.]+/g) || []).map(Number), out = [];
@@ -144,8 +194,10 @@ const parts = {
       };
       await look('home'); await p.click('#b-learn'); await look('question'); await p.click('#b-guess'); await look('choices'); await p.locator('.choice', { hasText: '0.17' }).click(); await look('answer');
       await p.click('[data-t="2"]'); await look('what if'); await p.click('#b-wrong'); await look('dialog'); await p.click('#d-no'); await p.click('#b-next'); await p.pick(cards[1].right); await look('right answer');
-      await p.back(); await p.click('#b-find'); await look('look up'); await p.click('[data-id="tv-020"]'); await look('card to read'); await p.card('tv-010'); await p.click('#b-write'); await look('lines to tap'); await p.tap(3); await look('a wrong line'); await p.click('#b-again'); await p.tap(0); await look('a right line'); await p.tap(1); await p.tap(2); await look('the goal reached'); await p.card('tv-015'); await p.click('#b-write'); await p.tap(0); await look('a grouped table'); while (await p.back()); await p.click('#b-idea'); await look('new idea'); await p.back(); await p.click('#b-more'); await look('more'); await p.click('#b-token'); await look('token');
-      p.done('in ' + theme);
+      await p.back(); await p.click('#b-find'); await look('look up'); await p.click('[data-id="tv-020"]'); await look('card to read'); await p.card('tv-010'); await p.click('#b-write'); await look('lines to tap'); await p.tap(3); await look('a wrong line'); await p.click('#b-again'); await p.tap(0); await look('a right line'); await p.tap(1); await p.tap(2); await look('the goal reached'); await p.card('tv-015'); await p.click('#b-write'); await p.tap(0); await look('a grouped table'); while (await p.back()); await p.click('[data-pack="tidyverse-1"]'); await p.click('summary'); await look('a topic'); await p.study('SQL'); await look('home with SQL'); await p.card('sql-001'); await look('steps with numbers'); while (await p.back()); await p.click('#b-idea'); await look('new idea'); await p.back(); await p.click('#b-more'); await look('more'); await p.click('#b-token'); await look('token'); p.done('in ' + theme);
+      p = await open({ dark, T: having(['dax-014', 'dax-023', 'gg-009', 'tm-001', 'tm-007'].map(id => every.find(c => c.id === id))) }); const written = async (id, line) => { await p.card(id); await p.click('#b-write'); await look(id + ' to write'); await p.tap(line); await look(id + ' with a wrong line'); };
+      await p.study('DAX'); await p.quiz('dax-014'); await look('a report'); await p.card('dax-014'); await look('a report explained'); await written('dax-023', 1); await p.study('ggplot2'); await p.card('gg-009'); await p.click('[data-t="2"]'); await look('a chart with a warning'); await written('gg-009', 2);
+      await p.study('Tidymodels'); await p.card('tm-001'); await p.click('[data-s="0"]'); await look('a recipe'); await written('tm-001', 2); await p.card('tm-007'); await p.click('[data-t="2"]'); await look('code that stops'); p.done('with other results in ' + theme);
     }));
   },
   async lookup() {
@@ -182,7 +234,7 @@ const parts = {
     await p.card('tv-010'); await p.click('#b-write'); await p.tap(0); const lines = await p.lines(), code = await p.text('.code'); await again(); ok('a half written code is the same after it, with the lines in the same order', (await p.lines()).join() === lines.join() && await p.text('.code') === code);
     await p.tap(3); const miss = await p.text('#miss'), file = await p.evaluate(() => sessionStorage.file); await again(); ok('so is a wrong line, and it is not counted twice', await p.text('#miss') === miss && await p.evaluate(x => sessionStorage.file === x, file)); await p.click('#b-undo'); ok('its undo still works', await p.kept('tv-010') === undefined && (await p.lines()).join() === lines.join()); p.done('after a reload');
     p = await open({ place: JSON.stringify({ at: { view: 'answer', id: 'gone-001', pick: 7 }, set: null, draft: ['', ''], words: '', top: 0 }) }); ok('a place that no longer exists is home', await p.text('h1') === 'Code Cards'); p.done('with an old place');
-    p = await open({ place: JSON.stringify({ at: { view: 'question', id: 'tv-001' }, set: { ids: ['tv-001', 'gone-001'], done: 0, missed: [] }, draft: ['', ''], words: '', top: 0 }) }); ok('a set with a card that was taken out starts anew', await p.text('h1') === 'Code Cards' && await p.dock() === 'Start: 5 cards'); p.done('with an old set');
+    p = await open({ place: JSON.stringify({ at: { view: 'question', id: 'tv-001' }, set: { ids: ['tv-001', 'gone-001'], done: 0, missed: [], study: 'Tidyverse' }, draft: ['', ''], words: '', top: 0 }) }); ok('a set with a card that was taken out starts anew', await p.text('h1') === 'Code Cards' && await p.dock() === 'Start Tidyverse: 5 cards'); p.done('with an old set');
   },
   async doubletap() {
     const p = await open({ clock: true }); await p.waitForTimeout(450); await p.dblclick('#b-learn'); ok('a double tap on Start does not guess', await p.locator('.choice').count() === 0); await p.waitForTimeout(450);
@@ -210,7 +262,7 @@ const parts = {
   }
 };
 (async () => {
-  const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'application/json' }); r.end(fs.readFileSync(f)); }).listen(0);
+  const srv = http.createServer((q, r) => { const f = path.join(q.url.startsWith('/packs/') ? path.join(__dirname, '../feed') : root, q.url === '/' ? 'index.html' : q.url.replace('/packs/', '')); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'application/json' }); r.end(q.url === '/packs/index.json' ? JSON.stringify({ packs: files }) : fs.readFileSync(f)); }).listen(0);
   url = 'http://localhost:' + srv.address().port + '/'; br = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const only = process.argv.slice(2), run = Object.keys(parts).filter(k => !only.length || only.includes(k));
   const got = await Promise.all(run.map(k => parts[k]().then(() => null, e => k + ': ' + (e.message || e)))); await br.close(); srv.close();
