@@ -125,7 +125,7 @@ engines$SQL <- local({
 })
 
 # DAX. Only the engine inside Power BI runs it, and that needs Windows. So every model and every query stands in results.json beside the cards, with what
-# it gave; run.ps1 fills the file on GitHub's Windows machine and checks it there again. A query without a result is added to the file and the pack refused.
+# it gave; dax.ps1 fills the file on GitHub's Windows machine and checks it there again. A query without a result is added to the file and the pack refused.
 # A card has `relations` (from: the table whose filter goes to the other one), `measures` that are given, and the `visual` that shows the measure:
 # by = columns, show = other measures beside it, slicer = filter tables. Its code is one measure, "Name = …"; code that begins with EVALUATE is a query.
 engines$DAX <- local({
@@ -164,8 +164,9 @@ engines$DAX <- local({
       model = lapply(card$relations, function(r) { a <- half(r$from); b <- half(r$to); paste0(a[1], if (isTRUE(r$many)) " * " else " 1 ", if (isTRUE(r$both)) "\u2194" else "\u2192", " * ", b[1], ", by ", if (a[2] == b[2]) a[2] else paste0(a[2], " = ", b[2]), if (identical(r$active, FALSE)) ", not active") }),
       given = as.list(unlist(card$measures)))),
     start = function(dir) {
-      file <<- file.path(dir, "results.json"); if (file.exists(file)) box <<- jsonlite::fromJSON(file, simplifyVector = FALSE)
-      for (q in box$queries) at[[key(q$model, q$dax)]] <<- q
+      file <<- file.path(dir, "results.json"); if (!file.exists(file)) return()
+      box <<- jsonlite::fromJSON(file, simplifyVector = FALSE); text <- sub(",$", "", grep('^\\{"model":', readLines(file, encoding = "UTF-8"), value = TRUE))
+      for (i in seq_along(box$queries)) { q <- box$queries[[i]]; if (length(text) == length(box$queries)) q$text <- text[i]; box$queries[[i]] <<- q; at[[key(q$model, q$dax)]] <<- q }
     },
     run = function(card, lines) {
       m <- model(card); id <- paste0("m", substr(tools::md5sum(bytes = charToRaw(m)), 1, 8)); q <- query(card, lines); r <- at[[key(id, q)]]; used <<- c(used, key(id, q))
@@ -195,9 +196,9 @@ engines$DAX <- local({
       in_words(m)
     })
 })
-# One line for each model and each query, so that a change is easy to read.
+# One line for each model and each query, so that a change is easy to read. What Power BI wrote stays as it is (text), to the last digit.
 save_results <- function(box, file) {
   one <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null", digits = 15))
   writeLines(c('{"models":{', paste0(vapply(names(box$models), function(n) paste0(one(n), ":", one(box$models[[n]])), ""), c(rep(",", max(0, length(box$models) - 1)), "")), '},"queries":[',
-    paste0(vapply(box$queries, one, ""), c(rep(",", max(0, length(box$queries) - 1)), "")), "]}"), file, useBytes = TRUE)
+    paste0(vapply(box$queries, function(q) if (is.null(q$text)) one(q) else q$text, ""), c(rep(",", max(0, length(box$queries) - 1)), "")), "]}"), file, useBytes = TRUE)
 }
