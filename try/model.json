@@ -1,6 +1,0 @@
-{"createOrReplace": {"object": {"database": "Cards"}, "database": {"name": "Cards", "compatibilityLevel": 1600, "model": {"culture": "en-US", "defaultPowerBIDataSourceVersion": "powerBI_V3", "tables": [
-  {"name": "sales", "columns": [
-    {"type": "calculatedTableColumn", "name": "store", "dataType": "string", "isNameInferred": true, "isDataTypeInferred": true, "sourceColumn": "[store]"},
-    {"type": "calculatedTableColumn", "name": "amount", "dataType": "int64", "isNameInferred": true, "isDataTypeInferred": true, "sourceColumn": "[amount]", "summarizeBy": "sum"}],
-   "partitions": [{"name": "sales", "mode": "import", "source": {"type": "calculated", "expression": "DATATABLE(\"store\", STRING, \"amount\", INTEGER, {{\"A\", 10}, {\"A\", 30}, {\"B\", 20}, {\"B\", BLANK()}})"}}],
-   "measures": [{"name": "Total", "expression": "SUM(sales[amount])"}, {"name": "Share", "expression": "DIVIDE([Total], CALCULATE([Total], ALL(sales)))"}]}]}}}}

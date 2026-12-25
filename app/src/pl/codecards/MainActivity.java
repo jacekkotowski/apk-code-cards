@@ -35,13 +35,14 @@ public class MainActivity extends Activity {
     private Token token;
     private Feed feed;
     private volatile String pending; // the backup's text while the "save file" screen is open
+    private volatile String place = ""; // the screen and card the user is on; Android gives it back after a change of theme or when it had closed the app
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         store = new Store(getFilesDir());
         token = new Token(getNoBackupFilesDir());
         feed = new Feed(new java.io.File(getNoBackupFilesDir(), "packs"), Feed.BASE);
-        if (b != null) pending = b.getString("pending");
+        if (b != null) { pending = b.getString("pending"); place = b.getString("place", ""); }
         web = new WebView(this);
         web.setBackgroundColor(0);
         WebSettings s = web.getSettings();
@@ -64,7 +65,7 @@ public class MainActivity extends Activity {
         web.loadUrl("https://" + Serve.HOST + "/index.html");
     }
 
-    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putString("pending", pending); }
+    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putString("pending", pending); b.putString("place", place); }
 
     @Override public void onBackPressed() {
         web.evaluateJavascript("!!(window.onBack&&window.onBack())", r -> { if (!"true".equals(r)) finish(); });
@@ -113,6 +114,8 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface public void keepPlace(String s) { place = s; }
+        @JavascriptInterface public String place() { return place; }
         @JavascriptInterface public String loadProgress() {
             try { return store.load(); } catch (IOException e) { Log.w(TAG, "load failed", e); return "unreadable"; }
         }

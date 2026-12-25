@@ -55,7 +55,35 @@
             "    share = amount / sum(amount)",
             "  )"
           ],
-          "why": "You divided by the total of all stores, 60. That is the answer without group_by()."
+          "why": "This divides by the total of all stores, 60. It is the answer without group_by().",
+          "cols": [
+            "store",
+            "amount",
+            "share"
+          ],
+          "rows": [
+            [
+              "A",
+              "10",
+              "0.17"
+            ],
+            [
+              "A",
+              "30",
+              "0.5"
+            ],
+            [
+              "B",
+              "20",
+              "0.33"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
         },
         {
           "text": "0.33",
@@ -66,7 +94,37 @@
             "    share = amount / max(amount)",
             "  )"
           ],
-          "why": "You divided by the biggest sale in the store, 30, not by the store's sum. That is max(), not sum()."
+          "why": "This divides by the biggest sale in the store, 30, not by the store's sum. That is max(), not sum().",
+          "cols": [
+            "store",
+            "amount",
+            "share"
+          ],
+          "rows": [
+            [
+              "A",
+              "10",
+              "0.33"
+            ],
+            [
+              "A",
+              "30",
+              "1"
+            ],
+            [
+              "B",
+              "20",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": [
+            "store"
+          ]
         }
       ],
       "steps": [
@@ -278,7 +336,37 @@
             "  group_by(store) |>",
             "  mutate(total = sum(amount))"
           ],
-          "why": "Three rows is what mutate() gives: it adds a column and keeps every row."
+          "why": "Three rows is what mutate() gives: it adds a column and keeps every row.",
+          "cols": [
+            "store",
+            "amount",
+            "total"
+          ],
+          "rows": [
+            [
+              "A",
+              "10",
+              "40"
+            ],
+            [
+              "A",
+              "30",
+              "40"
+            ],
+            [
+              "B",
+              "20",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": [
+            "store"
+          ]
         },
         {
           "text": "1",
@@ -286,7 +374,19 @@
             "sales |>",
             "  summarise(total = sum(amount))"
           ],
-          "why": "One row is the answer without group_by(): the whole table is one group."
+          "why": "One row is the answer without group_by(): the whole table is one group.",
+          "cols": [
+            "total"
+          ],
+          "rows": [
+            [
+              "60"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
         }
       ],
       "steps": [
@@ -490,14 +590,64 @@
             "    city != \"Rome\" | is.na(city)",
             "  )"
           ],
-          "why": "Three rows is what you get if you ask to keep the NA with is.na(). filter() does not do it by itself."
+          "why": "Three rows is what you get if you ask to keep the NA with is.na(). filter() does not do it by itself.",
+          "cols": [
+            "shop",
+            "city"
+          ],
+          "rows": [
+            [
+              "Q",
+              "NA"
+            ],
+            [
+              "R",
+              "Oslo"
+            ],
+            [
+              "S",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
         },
         {
           "text": "4",
           "code": [
             "shops"
           ],
-          "why": "Four rows is the whole table: nothing was filtered."
+          "why": "Four rows is the whole table: nothing was filtered.",
+          "cols": [
+            "shop",
+            "city"
+          ],
+          "rows": [
+            [
+              "P",
+              "Rome"
+            ],
+            [
+              "Q",
+              "NA"
+            ],
+            [
+              "R",
+              "Oslo"
+            ],
+            [
+              "S",
+              "Oslo"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
         }
       ],
       "steps": [
@@ -621,6 +771,32 @@
       "title": "The join that added rows",
       "data": [
         {
+          "name": "orders",
+          "cols": [
+            "id",
+            "amount"
+          ],
+          "rows": [
+            [
+              "1",
+              "50"
+            ],
+            [
+              "2",
+              "20"
+            ],
+            [
+              "3",
+              "70"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
           "name": "phones",
           "cols": [
             "id",
@@ -649,9 +825,67 @@
             false
           ],
           "groups": []
+        }
+      ],
+      "code": [
+        "orders |>",
+        "  left_join(phones, by = \"id\")"
+      ],
+      "ask": "There are 3 orders. How many rows come out?",
+      "right": "5",
+      "why": "Order 1 matches three phones, so it appears three times. Order 2 matches one. Order 3 matches none but stays, with NA.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "orders |>",
+            "  inner_join(phones, by = \"id\")"
+          ],
+          "why": "Four rows is inner_join(): it drops order 3, which has no phone. left_join() keeps it.",
+          "cols": [
+            "id",
+            "amount",
+            "phone"
+          ],
+          "rows": [
+            [
+              "1",
+              "50",
+              "home"
+            ],
+            [
+              "1",
+              "50",
+              "work"
+            ],
+            [
+              "1",
+              "50",
+              "cell"
+            ],
+            [
+              "2",
+              "20",
+              "home"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
         },
         {
-          "name": "orders",
+          "text": "3",
+          "code": [
+            "orders |>",
+            "  left_join(",
+            "    distinct(phones, id),",
+            "    by = \"id\"",
+            "  )"
+          ],
+          "why": "Three rows would be right only if each id were in phones once. Here id 1 is there three times.",
           "cols": [
             "id",
             "amount"
@@ -675,34 +909,6 @@
             true
           ],
           "groups": []
-        }
-      ],
-      "code": [
-        "orders |>",
-        "  left_join(phones, by = \"id\")"
-      ],
-      "ask": "There are 3 orders. How many rows come out?",
-      "right": "5",
-      "why": "Order 1 matches three phones, so it appears three times. Order 2 matches one. Order 3 matches none but stays, with NA.",
-      "wrong": [
-        {
-          "text": "4",
-          "code": [
-            "orders |>",
-            "  inner_join(phones, by = \"id\")"
-          ],
-          "why": "Four rows is inner_join(): it drops order 3, which has no phone. left_join() keeps it."
-        },
-        {
-          "text": "3",
-          "code": [
-            "orders |>",
-            "  left_join(",
-            "    distinct(phones, id),",
-            "    by = \"id\"",
-            "  )"
-          ],
-          "why": "Three rows would be right only if each id were in phones once. Here id 1 is there three times."
         }
       ],
       "steps": [
@@ -886,7 +1092,26 @@
             "sales |>",
             "  count(store)"
           ],
-          "why": "Two is the number of rows of store A. That is count() without wt."
+          "why": "Two is the number of rows of store A. That is count() without wt.",
+          "cols": [
+            "store",
+            "n"
+          ],
+          "rows": [
+            [
+              "A",
+              "2"
+            ],
+            [
+              "B",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
         },
         {
           "text": "60",
@@ -894,7 +1119,19 @@
             "sales |>",
             "  count(wt = amount)"
           ],
-          "why": "Sixty is the sum of the whole table. Naming store first splits it by store."
+          "why": "Sixty is the sum of the whole table. Naming store first splits it by store.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "60"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
         }
       ],
       "steps": [
@@ -1056,7 +1293,19 @@
             "    avg = mean(temp, na.rm = TRUE)",
             "  )"
           ],
-          "why": "That is the average of the two known days. You get it only when you ask with na.rm = TRUE."
+          "why": "That is the average of the two known days. You get it only when you ask with na.rm = TRUE.",
+          "cols": [
+            "avg"
+          ],
+          "rows": [
+            [
+              "15"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
         },
         {
           "text": "10",
@@ -1066,7 +1315,19 @@
             "    avg = mean(coalesce(temp, 0))",
             "  )"
           ],
-          "why": "That counts the missing day as 0 degrees. R never does this by itself."
+          "why": "That counts the missing day as 0 degrees. R never does this by itself.",
+          "cols": [
+            "avg"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
         }
       ],
       "steps": [
@@ -1222,7 +1483,28 @@
             "  slice_max(amount, n = 1,",
             "            with_ties = FALSE)"
           ],
-          "why": "Two rows is what you get with with_ties = FALSE. The default is to keep ties."
+          "why": "Two rows is what you get with with_ties = FALSE. The default is to keep ties.",
+          "cols": [
+            "store",
+            "amount"
+          ],
+          "rows": [
+            [
+              "A",
+              "30"
+            ],
+            [
+              "B",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": [
+            "store"
+          ]
         },
         {
           "text": "3",
@@ -1230,7 +1512,30 @@
             "sales |>",
             "  slice_max(amount, n = 1)"
           ],
-          "why": "Three rows is the answer without group_by(): the biggest amount in the whole table, with its ties."
+          "why": "Three rows is the answer without group_by(): the biggest amount in the whole table, with its ties.",
+          "cols": [
+            "store",
+            "amount"
+          ],
+          "rows": [
+            [
+              "A",
+              "30"
+            ],
+            [
+              "A",
+              "30"
+            ],
+            [
+              "A",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
         }
       ],
       "steps": [
@@ -1465,7 +1770,34 @@
           "code": [
             "wide"
           ],
-          "why": "Two rows is the wide table before the change."
+          "why": "Two rows is the wide table before the change.",
+          "cols": [
+            "shop",
+            "jan",
+            "feb",
+            "mar"
+          ],
+          "rows": [
+            [
+              "P",
+              "5",
+              "6",
+              "7"
+            ],
+            [
+              "Q",
+              "8",
+              "9",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
         },
         {
           "text": "3",
@@ -1478,7 +1810,25 @@
             "  ) |>",
             "  distinct(month)"
           ],
-          "why": "Three is the number of months. Each month appears once for every shop."
+          "why": "Three is the number of months. Each month appears once for every shop.",
+          "cols": [
+            "month"
+          ],
+          "rows": [
+            [
+              "jan"
+            ],
+            [
+              "feb"
+            ],
+            [
+              "mar"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
         }
       ],
       "steps": [
@@ -1698,7 +2048,35 @@
             "days |>",
             "  mutate(diff = sold - lag(sold))"
           ],
-          "why": "NA is the answer without arrange(). Day 3 was the first row, with nothing above it. lag() looks at rows, not at dates."
+          "why": "NA is the answer without arrange(). Day 3 was the first row, with nothing above it. lag() looks at rows, not at dates.",
+          "cols": [
+            "day",
+            "sold",
+            "diff"
+          ],
+          "rows": [
+            [
+              "3",
+              "30",
+              "NA"
+            ],
+            [
+              "1",
+              "10",
+              "-20"
+            ],
+            [
+              "2",
+              "25",
+              "15"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
         },
         {
           "text": "20",
@@ -1709,7 +2087,35 @@
             "    diff = sold - first(sold)",
             "  )"
           ],
-          "why": "Twenty is the change since day 1. That is first(), not lag()."
+          "why": "Twenty is the change since day 1. That is first(), not lag().",
+          "cols": [
+            "day",
+            "sold",
+            "diff"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "0"
+            ],
+            [
+              "2",
+              "25",
+              "15"
+            ],
+            [
+              "3",
+              "30",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
         }
       ],
       "steps": [
@@ -1930,7 +2336,35 @@
             "    .default = \"small\"",
             "  ))"
           ],
-          "why": "\"big\" is what you get when the strictest line comes first. Here it comes second."
+          "why": "\"big\" is what you get when the strictest line comes first. Here it comes second.",
+          "cols": [
+            "id",
+            "amount",
+            "size"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "small"
+            ],
+            [
+              "2",
+              "50",
+              "medium"
+            ],
+            [
+              "3",
+              "120",
+              "big"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
         },
         {
           "text": "small",
@@ -1942,7 +2376,35 @@
             "    amount > 100 ~ \"big\"",
             "  ))"
           ],
-          "why": "\"small\" would win only if it stood first. .default is used when no other line is TRUE."
+          "why": "\"small\" would win only if it stood first. .default is used when no other line is TRUE.",
+          "cols": [
+            "id",
+            "amount",
+            "size"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "small"
+            ],
+            [
+              "2",
+              "50",
+              "small"
+            ],
+            [
+              "3",
+              "120",
+              "small"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            false
+          ],
+          "groups": []
         }
       ],
       "steps": [

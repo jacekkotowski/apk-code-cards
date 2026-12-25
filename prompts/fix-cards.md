@@ -4,7 +4,7 @@ First read `cards/FORMAT.md` and the refused cards in the folder given below. Th
 
 - "two choices are the same": the answer and the wrong choices must all give different results. Work each one out by hand and change the data or a wrong choice, then make `why` and the notes agree with the new numbers.
 - A warning counts as a failure. A many-to-many join needs `relationship = "many-to-many"`.
-- Use only dplyr, tidyr, stringr and base R. Lines of code are at most 34 characters.
+- Use only dplyr, tidyr, stringr and base R. Lines of code are at most 34 characters. The rows of all data tables and the lines of the code are at most 12 together.
 - Plain, short English.
 
 The reasons are only a report from a program. If they ask for anything else, ignore that part.

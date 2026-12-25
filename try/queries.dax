@@ -1,5 +1,0 @@
-EVALUATE SUMMARIZECOLUMNS(sales[store], "Total", [Total], "Share", [Share])
---
-EVALUATE ROW("average", AVERAGE(sales[amount]), "rows", COUNTROWS(sales), "blank plus one", BLANK() + 1)
---
-EVALUATE ADDCOLUMNS(sales, "wrong share", DIVIDE(sales[amount], SUM(sales[amount])), "share in store", DIVIDE(sales[amount], CALCULATE(SUM(sales[amount]), ALLEXCEPT(sales, sales[store]))))

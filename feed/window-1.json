@@ -58,7 +58,40 @@
             "    rank = dense_rank(desc(score))",
             "  )"
           ],
-          "why": "Three is dense_rank(), which leaves no gap after a tie."
+          "why": "Three is dense_rank(), which leaves no gap after a tie.",
+          "cols": [
+            "name",
+            "score",
+            "rank"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "90",
+              "1"
+            ],
+            [
+              "Ben",
+              "80",
+              "2"
+            ],
+            [
+              "Cy",
+              "80",
+              "2"
+            ],
+            [
+              "Dee",
+              "70",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
         },
         {
           "text": "1",
@@ -68,7 +101,40 @@
             "    rank = min_rank(score)",
             "  )"
           ],
-          "why": "One is the answer without desc(). Ranking starts from the smallest value, so the lowest score would come first."
+          "why": "One is the answer without desc(). Ranking starts from the smallest value, so the lowest score would come first.",
+          "cols": [
+            "name",
+            "score",
+            "rank"
+          ],
+          "rows": [
+            [
+              "Ada",
+              "90",
+              "4"
+            ],
+            [
+              "Ben",
+              "80",
+              "2"
+            ],
+            [
+              "Cy",
+              "80",
+              "2"
+            ],
+            [
+              "Dee",
+              "70",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
         }
       ],
       "steps": [
@@ -289,7 +355,30 @@
             "sales |>",
             "  filter(amount > mean(amount))"
           ],
-          "why": "Three rows is the answer without group_by(). The mean of the whole table is 80, and only rows of store B pass it."
+          "why": "Three rows is the answer without group_by(). The mean of the whole table is 80, and only rows of store B pass it.",
+          "cols": [
+            "store",
+            "amount"
+          ],
+          "rows": [
+            [
+              "B",
+              "90"
+            ],
+            [
+              "B",
+              "100"
+            ],
+            [
+              "B",
+              "200"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
         },
         {
           "text": "4",
@@ -298,7 +387,36 @@
             "  group_by(store) |>",
             "  filter(amount >= median(amount))"
           ],
-          "why": "Four rows is what \"at least the median\" keeps. One big sale pulls the mean above the middle value."
+          "why": "Four rows is what \"at least the median\" keeps. One big sale pulls the mean above the middle value.",
+          "cols": [
+            "store",
+            "amount"
+          ],
+          "rows": [
+            [
+              "A",
+              "20"
+            ],
+            [
+              "A",
+              "60"
+            ],
+            [
+              "B",
+              "100"
+            ],
+            [
+              "B",
+              "200"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": [
+            "store"
+          ]
         }
       ],
       "steps": [
@@ -553,7 +671,46 @@
             "sales |>",
             "  mutate(run = cumsum(amount))"
           ],
-          "why": "35 is the answer without group_by(): 10 + 20 + 5, carried over from store A."
+          "why": "35 is the answer without group_by(): 10 + 20 + 5, carried over from store A.",
+          "cols": [
+            "store",
+            "day",
+            "amount",
+            "run"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "10",
+              "10"
+            ],
+            [
+              "A",
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "B",
+              "1",
+              "5",
+              "35"
+            ],
+            [
+              "B",
+              "2",
+              "15",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
         },
         {
           "text": "20",
@@ -562,7 +719,48 @@
             "  group_by(store) |>",
             "  mutate(run = sum(amount))"
           ],
-          "why": "20 is sum(), the whole total of store B on every row. cumsum() adds up only as far as this row."
+          "why": "20 is sum(), the whole total of store B on every row. cumsum() adds up only as far as this row.",
+          "cols": [
+            "store",
+            "day",
+            "amount",
+            "run"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "10",
+              "30"
+            ],
+            [
+              "A",
+              "2",
+              "20",
+              "30"
+            ],
+            [
+              "B",
+              "1",
+              "5",
+              "20"
+            ],
+            [
+              "B",
+              "2",
+              "15",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": [
+            "store"
+          ]
         }
       ],
       "steps": [
@@ -848,7 +1046,46 @@
             "temps |>",
             "  mutate(diff = temp - lag(temp))"
           ],
-          "why": "8 is the answer without group_by(): Rome on day 1 minus Oslo on day 2. It looks like a real number, but it compares two cities."
+          "why": "8 is the answer without group_by(): Rome on day 1 minus Oslo on day 2. It looks like a real number, but it compares two cities.",
+          "cols": [
+            "city",
+            "day",
+            "temp",
+            "diff"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "10",
+              "NA"
+            ],
+            [
+              "Oslo",
+              "2",
+              "12",
+              "2"
+            ],
+            [
+              "Rome",
+              "1",
+              "20",
+              "8"
+            ],
+            [
+              "Rome",
+              "2",
+              "21",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
         },
         {
           "text": "0",
@@ -861,7 +1098,48 @@
             "          default = first(temp))",
             "  )"
           ],
-          "why": "0 needs a default: here the first row is compared with itself. Without default, lag() gives NA."
+          "why": "0 needs a default: here the first row is compared with itself. Without default, lag() gives NA.",
+          "cols": [
+            "city",
+            "day",
+            "temp",
+            "diff"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "1",
+              "10",
+              "0"
+            ],
+            [
+              "Oslo",
+              "2",
+              "12",
+              "2"
+            ],
+            [
+              "Rome",
+              "1",
+              "20",
+              "0"
+            ],
+            [
+              "Rome",
+              "2",
+              "21",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": [
+            "city"
+          ]
         }
       ],
       "steps": [
@@ -1143,7 +1421,40 @@
             "  ungroup() |>",
             "  mutate(share = sold / sum(sold))"
           ],
-          "why": "0.3 is the share of everything sold, 30 / 100. For that you must ungroup() first."
+          "why": "0.3 is the share of everything sold, 30 / 100. For that you must ungroup() first.",
+          "cols": [
+            "store",
+            "item",
+            "sold",
+            "share"
+          ],
+          "rows": [
+            [
+              "A",
+              "milk",
+              "30",
+              "0.3"
+            ],
+            [
+              "A",
+              "tea",
+              "10",
+              "0.1"
+            ],
+            [
+              "B",
+              "tea",
+              "60",
+              "0.6"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
         },
         {
           "text": "1",
@@ -1153,7 +1464,48 @@
             "  mutate(sold = sum(amount)) |>",
             "  mutate(share = sold / sum(sold))"
           ],
-          "why": "1 is what you get while item is still a group: every row is then divided by itself. summarise() removed that group."
+          "why": "1 is what you get while item is still a group: every row is then divided by itself. summarise() removed that group.",
+          "cols": [
+            "store",
+            "item",
+            "amount",
+            "sold",
+            "share"
+          ],
+          "rows": [
+            [
+              "A",
+              "tea",
+              "10",
+              "10",
+              "1"
+            ],
+            [
+              "A",
+              "milk",
+              "30",
+              "30",
+              "1"
+            ],
+            [
+              "B",
+              "tea",
+              "60",
+              "60",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": [
+            "store",
+            "item"
+          ]
         }
       ],
       "steps": [

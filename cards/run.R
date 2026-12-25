@@ -4,7 +4,7 @@
 # or it does not fit a phone. With "keep" the good cards are still written when others are refused (exit 1 only if none is good). The card format is described in cards/FORMAT.md.
 `%||%` <- function(a, b) if (is.null(a)) b else a
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(stringr); library(jsonlite) })
-MAX_LINE <- 34; MAX_ROWS <- 10; MAX_COLS <- 5; MAX_WIDTH <- 40
+MAX_LINE <- 34; MAX_ROWS <- 10; MAX_COLS <- 5; MAX_WIDTH <- 40; MAX_SCREEN <- 12  # the last: rows of data and lines of code on one screen
 args <- commandArgs(TRUE); dir <- args[1]; out <- args[2]; keep <- identical(args[3], "keep")
 problems <- character()
 bad <- function(id, ...) problems <<- c(problems, paste0(id, ": ", ...))
@@ -21,12 +21,13 @@ table_of <- function(d) {
        rows = lapply(seq_len(nrow(d)), function(i) as.list(unname(vapply(d, function(col) fmt(col[[i]]), "")))),
        num = as.list(unname(vapply(d, is.numeric, NA))), groups = as.list(g))
 }
-fits <- function(id, what, t) {
-  if (length(t$rows) > MAX_ROWS) bad(id, what, " has ", length(t$rows), " rows, at most ", MAX_ROWS)
-  if (length(t$cols) > MAX_COLS) bad(id, what, " has ", length(t$cols), " columns, at most ", MAX_COLS)
-  w <- vapply(seq_along(t$cols), function(j) max(nchar(c(t$cols[[j]], vapply(t$rows, function(r) r[[j]], "")))), 0)
-  if (sum(w) > MAX_WIDTH) bad(id, what, " is too wide for a phone (", sum(w), " characters, at most ", MAX_WIDTH, ")")
+too_big <- function(t) {                          # the reasons why a table does not fit a phone
+  w <- sum(vapply(seq_along(t$cols), function(j) max(nchar(c(t$cols[[j]], vapply(t$rows, function(r) r[[j]], "")))), 0))
+  c(if (length(t$rows) > MAX_ROWS) paste0(" has ", length(t$rows), " rows, at most ", MAX_ROWS),
+    if (length(t$cols) > MAX_COLS) paste0(" has ", length(t$cols), " columns, at most ", MAX_COLS),
+    if (w > MAX_WIDTH) paste0(" is too wide for a phone (", w, " characters, at most ", MAX_WIDTH, ")"))
 }
+fits <- function(id, what, t) for (r in too_big(t)) bad(id, what, r)
 # Runs code lines in a fresh copy of the card's data. A warning counts as a failure: the reader would see it too.
 run <- function(setup, lines) {
   env <- new.env(parent = globalenv())
@@ -57,8 +58,12 @@ build <- function(file) {
   setup <- unlist(c0$setup); code <- unlist(c0$code)
   wide(id, "code", code)
   env <- try_run(id, "setup", setup, NULL); if (is.null(env)) return(NULL)
-  data <- lapply(ls(env, sorted = FALSE), function(n) c(list(name = n), table_of(get(n, env))))
+  place <- function(n) { p <- regexpr(paste0("\\b", n, "\\b"), paste(code, collapse = "\n")); if (p < 0) Inf else p }
+  tables <- ls(env); tables <- tables[order(vapply(tables, place, 0))]   # in the order the code names them: the left table of a join on the left
+  data <- lapply(tables, function(n) c(list(name = n), table_of(get(n, env))))
   for (d in data) fits(id, paste0("table ", d$name), d)
+  tall <- sum(vapply(data, function(d) length(d$rows), 0)) + length(code)
+  if (tall > MAX_SCREEN) bad(id, "the rows of data and the lines of code are ", tall, " together, at most ", MAX_SCREEN, ", so that both fit one screen")
   value <- try_run(id, "code", setup, code); if (is.null(value)) return(NULL)
   if (!is.data.frame(value)) { bad(id, "the code must give a table"); return(NULL) }
   # The table after every line that ends a step of the pipeline.
@@ -76,7 +81,8 @@ build <- function(file) {
     wide(id, what, wl)
     v <- try_run(id, what, setup, wl); if (is.null(v)) return(NULL)
     if (!nzchar(w$why %||% "")) bad(id, what, " has no why")
-    list(text = answer(id, what, v, w$answer %||% c0$answer), code = as.list(wl), why = w$why)
+    t <- if (is.data.frame(v)) table_of(v)          # shown beside the reason when it fits a phone
+    c(list(text = answer(id, what, v, w$answer %||% c0$answer), code = as.list(wl), why = w$why), if (!is.null(t) && !length(too_big(t))) t)
   })
   texts <- c(right, unlist(lapply(wrong, `[[`, "text")))
   if (length(wrong) < 2) bad(id, "needs at least two wrong choices")
