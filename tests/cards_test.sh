@@ -8,7 +8,10 @@ for d in tests/bad/*/; do n=$(basename "$d"); r "bad-$n" "$d" "$T/bad-$n.json" &
 node tests/bad_write.js "$T/goals"; r goals "$T/goals" "$T/goals.json" &
 # "keep": a good card beside a refused one is still written, and only it.
 mkdir "$T/mix"; cp cards/tidyverse-1/pack.json cards/tidyverse-1/tv-001.json "$T/mix/"; sed 's/"tv-004"/"tv-002"/; s/"answer": "[^"]*"/"answer": "nothing_here"/' cards/tidyverse-1/tv-004.json > "$T/mix/tv-002.json"
-r mix "$T/mix" "$T/mix.json" & r keep "$T/mix" "$T/keep.json" keep & wait
+r mix "$T/mix" "$T/mix.json" & r keep "$T/mix" "$T/keep.json" keep &
+# DAX: a measure that was changed has no result yet, and a result that no card asks for any more has to go.
+mkdir "$T/new" "$T/old"; cp cards/dax-1/*.json "$T/new/"; sed -i 's/Sold = SUM/Sold = MAX/' "$T/new/dax-001.json"; cp cards/dax-1/{pack,results,dax-001}.json "$T/old/"
+r new "$T/new" "$T/new.json" & r old "$T/old" "$T/old.json" & wait
 for d in cards/*/; do n=$(basename "$d"); cat "$T/pack-$n.log"; ran "pack-$n" || F=1
   cmp "$T/$n.json" "feed/$n.json" || { echo "$n: the pack in feed/ is not what the code gives; run: bash cards/feed.sh"; F=1; }
 done
@@ -21,4 +24,6 @@ ran goals && { echo "bad goals were accepted"; F=1; }
 while IFS= read -r l; do if grep -qF -- "$l" "$T/goals.log"; then G=$((G+1)); else echo "not refused: $l"; F=1; fi; done < "$T/goals/reasons"
 if ran mix || [ -e "$T/mix.json" ]; then echo "without keep a mixed folder was accepted"; F=1; fi
 ran keep && grep -q '  tv-002: ' "$T/keep.log" && [ "$(grep -o '"id": "tv-[0-9]*"' "$T/keep.json")" = '"id": "tv-001"' ] && echo "keep: the good card stayed, the bad one went" || { echo "keep failed"; cat "$T/keep.log"; F=1; }
+ran new || ! grep -q 'queries have no result yet' "$T/new.log" && { echo "a measure without its result was accepted"; cat "$T/new.log"; F=1; }
+ran old || ! grep -q 'results are used by no card any more' "$T/old.log" && { echo "results without a card were accepted"; cat "$T/old.log"; F=1; }
 echo "bad cards refused: $K, bad goals refused: $G"; rm -rf "$T"; exit $F

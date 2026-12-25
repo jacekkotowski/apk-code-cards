@@ -1,0 +1,20 @@
+{
+  "id": "tidymodels-2",
+  "lang": "tidymodels",
+  "subject": "Tidymodels",
+  "title": "Metrics and splits",
+  "about": "Which class is the event, what an error over folds means, and who is in the test set.",
+  "packages": [
+    "rsample",
+    "parsnip",
+    "yardstick",
+    "broom"
+  ],
+  "rules": [
+    "yardstick: the event is the first level. A logistic model describes the second one.",
+    "An AUC clearly under 0.5 nearly always means a turned class, not a bad model.",
+    "rsq() is a correlation. Look at an error in the unit of the outcome too.",
+    "A mean over folds is not the error of all rows.",
+    "Splits look at rows, not at dates. A class under 10 % is not kept apart unless pool is smaller."
+  ]
+}

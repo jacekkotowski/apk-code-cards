@@ -1,7 +1,7 @@
 // What to show and when. No page and no Android in here, so tests/logic_test.js runs it on a PC.
-// Progress: { format: 1, cards: { "tv-001": { box, due, seen, right, last, pick, hidden, turn, wrote } } }, keyed by the card's
-// permanent id, so new versions and new packs never touch what was learned. turn: how the card comes next, 'read' or 'write',
-// missing until it was written once. pick: the last choice in reading; wrote: the wrong line that was tapped last in writing.
+// Progress: { format: 1, study: "SQL", cards: { "tv-001": { box, due, seen, right, last, pick, hidden, turn, wrote } } }, keyed by the card's
+// permanent id, so new versions and new packs never touch what was learned. study: the subject that was chosen last. turn: how the card comes
+// next, 'read' or 'write', missing until it was written once. pick: the last choice in reading; wrote: the wrong line that was tapped last in writing.
 (function (root) {
   const DAYS = [1, 3, 7, 21, 60];            // box 0..4: days until the card comes back
   const empty = () => ({ format: 1, cards: {} });
@@ -15,11 +15,16 @@
     const c = Object.assign({}, old, { box, due: early ? old.due : addDays(today, DAYS[box]), seen: (old.seen || 0) + 1, right: (old.right || 0) + (right ? 1 : 0), last: today });
     if (!wrote) c.pick = pick; else if (right) delete c.wrote; else c.wrote = pick;
     if (wrote || old.turn) c.turn = right === !!wrote ? 'read' : 'write'; // right: the other way round next time; wrong: the same again
-    return { format: 1, cards: Object.assign({}, progress.cards, { [id]: c }) };
+    return put(progress, id, c);
   }
-  function hide(progress, id, hidden) {
-    return { format: 1, cards: Object.assign({}, progress.cards, { [id]: Object.assign({}, progress.cards[id], { hidden }) }) };
-  }
+  /** The progress with one card changed. */
+  const put = (progress, id, c) => Object.assign({}, progress, { cards: Object.assign({}, progress.cards, { [id]: c }) });
+  const hide = (progress, id, hidden) => put(progress, id, Object.assign({}, progress.cards[id], { hidden }));
+  /** What can be studied, in the order of the packs, and the packs of one subject with their cards. */
+  const subjects = cards => [...new Set(cards.map(c => c.subject))];
+  const chapters = (cards, subject) => [...new Set(cards.filter(c => c.subject === subject).map(c => c.pack))].map(p => Object.assign({}, p, { cards: cards.filter(c => c.pack === p) }));
+  /** How well a card is known: '' new, 'half' on its way, 'full' right three times in a row or more. */
+  const level = p => !p || !p.seen ? '' : p.box > 2 ? 'full' : 'half';
   /** Is the card written this time, not read? First it is read; once that went right it is written, and then the two take turns. */
   const writes = (card, p) => !!(card.write && p && p.seen) && (p.turn ? p.turn === 'write' : p.box > 0);
   /** Was it read well and never written? Then it need not wait for its day. */
@@ -42,13 +47,13 @@
   /** Cards that hold every word of the question, those with all of them in the title or the code first. */
   function find(cards, text) {
     const words = String(text).toLowerCase().split(/\s+/).filter(Boolean), has = t => words.every(w => t.includes(w));
-    const head = c => [c.title, c.topic].concat(c.code).join(' ').toLowerCase();
+    const head = c => [c.title, c.topic, c.subject].concat(c.code).join(' ').toLowerCase();
     const all = c => [head(c), c.ask, c.why].concat(...c.wrong.map(w => w.code.concat(w.why)), ...c.whatif.map(w => w.code.concat(w.label, w.say)), c.write ? [c.write.goal, c.write.why].concat(...c.write.lines.map(l => l.code.concat(l.why))) : []).join(' ').toLowerCase();
     const hit = cards.filter(c => has(all(c)));
     return hit.filter(c => has(head(c))).concat(hit.filter(c => !has(head(c))));
   }
-  /** For each line: is it not in the other code? A pipe or a comma at the end does not count as a change. */
-  function changed(lines, other) { const bare = l => l.replace(/\s*(\|>|,)\s*$/, ''), set = new Set(other.map(bare)); return lines.map(l => !set.has(bare(l))); }
+  /** For each line: is it not in the other code? A pipe, a plus or a comma at the end does not count as a change. */
+  function changed(lines, other) { const bare = l => l.replace(/\s*(\|>|,|\+)\s*$/, ''), set = new Set(other.map(bare)); return lines.map(l => !set.has(bare(l))); }
   /** The day the next card comes back, or null. */
   function next(cards, progress) {
     const d = cards.map(c => progress.cards[c.id]).filter(c => c && c.seen && !c.hidden).map(c => c.due).sort();
@@ -68,16 +73,21 @@
   const tap = (write, built, line) => write.tries.find(t => t.line === line && t.built.join() === built.join());
   /** The code with these lines in it, in parts: what is given before them, each line, what is given after them. A pipe or a comma ends every line that `more` lines follow. */
   const written = (write, built, more) => [write.first].concat(built.map((n, i) => { const l = write.lines[n].code.map(x => write.indent + x); l[l.length - 1] += more || i < built.length - 1 ? write.sep : write.end; return l; }), [write.last]);
-  /** What keeps a table from being the goal, in one sentence. */
-  function differs(mine, goal) {
-    if (mine.stop) return 'R stops: ' + mine.stop + '.';
-    const rows = mine.rows.length, not = (a, b) => a.filter(c => !b.includes(c)).join(' and no column ');
-    if (rows !== goal.rows.length) return 'This gives ' + rows + (rows === 1 ? ' row' : ' rows') + ', the goal has ' + goal.rows.length + '.';
+  /** How many rows a table has; the total of a report is none of them. */
+  const rows = t => t.rows.length - (t.rows.length > 1 && t.rows[t.rows.length - 1][0] === 'Total' ? 1 : 0);
+  /** What keeps a result from being the goal, in one sentence; for a picture only what R warned of, the eye sees the rest. `who` ran the code. */
+  function differs(mine, goal, who) {
+    if (mine.stop) return (who || 'R') + ' stops: ' + mine.stop + '.';
+    if (mine.part) return ''; if (mine.words) return 'This is ' + mine.words + '.';
+    if (!mine.cols || !goal.cols) return mine.says ? (who || 'R') + ' warns: ' + mine.says : '';
+    const n = rows(mine), all = mine.rows.length, not = (a, b) => a.filter(c => !b.includes(c)).join(' and no column ');
+    if (all !== goal.rows.length) return 'This gives ' + n + (n === 1 ? ' row' : ' rows') + ', the goal has ' + rows(goal) + '.';
     if (not(goal.cols, mine.cols)) return 'There is no column ' + not(goal.cols, mine.cols) + '.';
     if (not(mine.cols, goal.cols)) return 'The goal has no column ' + not(mine.cols, goal.cols) + '.';
-    const cells = []; for (const [j, c] of goal.cols.entries()) for (let i = 0; i < rows; i++) { const a = mine.rows[i][mine.cols.indexOf(c)], b = goal.rows[i][j]; if (a !== b) cells.push([a, c + ' is ' + a + (rows > 1 ? ' in row ' + (i + 1) : '') + ', the goal has ' + b + '.']); }
-    return (cells.find(x => x[0] !== 'NA') || cells[0] || ['', 'The columns stand in another order.'])[1]; // NA may only mean that a later line fills it
+    const cells = []; for (const [j, c] of goal.cols.entries()) for (let i = 0; i < all; i++) { const a = mine.rows[i][mine.cols.indexOf(c)], b = goal.rows[i][j]; if (a !== b) cells.push([MISSING.test(a), c + ' is ' + a + (i >= n ? ' in the total' : n > 1 ? ' in row ' + (i + 1) : '') + ', the goal has ' + b + '.']); }
+    return (cells.find(x => !x[0]) || cells[0] || [0, 'The columns stand in another order.'])[1]; // a missing value may only mean that a later line fills it
   }
+  const MISSING = /^(NA|NULL|blank)$/; // in R, SQL and DAX
   /** A backup file's text -> progress, or an error in words. Only known fields are kept. */
   function readBackup(text) {
     let o; try { o = JSON.parse(text); } catch (e) { return { error: 'This file is not a Code Cards backup.' }; }
@@ -98,7 +108,7 @@
       if (k.seen && !k.due) k.due = '2000-01-01';
       cards[id] = k;
     }
-    return { progress: { format: 1, cards }, saved: String(o.saved || '') };
+    return { progress: Object.assign({ format: 1 }, typeof o.progress.study === 'string' ? { study: o.progress.study.slice(0, 40) } : {}, { cards }), saved: String(o.saved || '') };
   }
   const writeBackup = (progress, today) => JSON.stringify({ app: 'code-cards', saved: today, progress }, null, 1);
   /** What went wrong, in words, to share when asking for new cards. */
@@ -119,23 +129,27 @@
     if (!o.packs.every(p => p && /^[a-z0-9-]{1,40}\.json$/.test(p.file) && p.file !== 'index.json' && /^[0-9a-f]{64}$/.test(p.sha256))) return { error: 'The list of cards could not be read.' };
     return { packs: o.packs };
   }
-  /** A pack's text -> the cards this version can show. A card with a missing part is left out, so it can never break the page; without a sound "write" it is only read. */
+  /** A pack's text -> the cards this version can show, each with its subject, language and pack. A card with a missing part is left out, so it can
+   * never break the page; without a sound "write" it is only read. A result is a table, `svg` (a picture, first the number of one in the pack; `says`: a warning) or `words`. */
   function readPack(text) {
     let o; try { o = JSON.parse(text); } catch (e) { return []; }
-    if (!o || o.format !== 1 || !Array.isArray(o.cards)) return [];
-    const str = x => typeof x === 'string', strs = x => Array.isArray(x) && x.length > 0 && x.every(str);
-    const tab = t => t && strs(t.cols) && Array.isArray(t.rows) && t.rows.every(r => strs(r) && r.length === t.cols.length) && Array.isArray(t.num) && Array.isArray(t.groups) && t.groups.every(str);
+    if (!o || !(o.format === 1 || o.format === 2) || !Array.isArray(o.cards)) return [];
+    const str = x => typeof x === 'string', strs = x => Array.isArray(x) && x.length > 0 && x.every(str), pics = Array.isArray(o.pictures) ? o.pictures : [];
+    const pack = { id: String(o.id || ''), title: String(o.title || ''), about: str(o.about) ? o.about : '', rules: strs(o.rules) ? o.rules : [] }, subject = str(o.subject) ? o.subject : 'Tidyverse', lang = str(o.lang) ? o.lang : 'R';
+    const tab = t => { // is it a result that can be drawn?
+      if (!t) return false; if (Number.isInteger(t.svg)) t.svg = pics[t.svg - 1]; if (!str(t.says)) delete t.says;
+      return t.svg !== undefined ? str(t.svg) && /^<svg /.test(t.svg) : t.cols === undefined ? str(t.words) && t.words !== '' : strs(t.cols) && Array.isArray(t.rows) && t.rows.every(r => strs(r) && r.length === t.cols.length) && Array.isArray(t.num) && Array.isArray(t.groups) && t.groups.every(str); };
     const list = Array.isArray, ends = (w, built) => { // whatever is tapped has a result, and every right line leads to the end
       const next = w.lines.map((l, i) => i).filter(i => !built.includes(i)).map(i => tap(w, built, i)); return built.length < w.steps && next.every(Boolean) && next.some(t => t.ok) && next.every(t => !t.ok || t.done || ends(w, built.concat(t.line))); };
-    const sound = w => w && ['goal', 'why', 'indent', 'sep', 'end'].every(k => str(w[k])) && strs(w.first) && list(w.last) && w.last.every(str) && Number.isInteger(w.steps) && tab(w.result) && list(w.lines) && w.lines.every(l => l && strs(l.code) && str(l.why)) && list(w.tries) && w.tries.every(t => t && list(t.built) && (str(t.stop) || tab(t))) && ends(w, []);
-    return o.cards.filter(c => c && /^[a-z]+-\d{3}$/.test(c.id) && ['topic', 'title', 'ask', 'right', 'why'].every(k => str(c[k])) && strs(c.code) &&
-      Array.isArray(c.data) && c.data.every(d => tab(d) && str(d.name)) && Array.isArray(c.wrong) && c.wrong.length > 0 && c.wrong.every(w => w && str(w.text) && strs(w.code) && str(w.why)) &&
-      Array.isArray(c.steps) && c.steps.length > 0 && c.steps.every(s => tab(s) && Number.isInteger(s.line)) && Array.isArray(c.whatif) && c.whatif.every(w => tab(w) && str(w.label) && strs(w.code) && str(w.say)))
-      .map(c => Object.assign({}, c, { wrong: c.wrong.map(w => tab(w) ? w : { text: w.text, code: w.code, why: w.why }), write: sound(c.write) ? c.write : undefined })); // packs before 0.3 have no tables here
+    const sound = w => w && ['goal', 'why', 'indent', 'sep', 'end'].every(k => str(w[k])) && strs(w.first) && list(w.last) && w.last.every(str) && Number.isInteger(w.steps) && tab(w.result) && (!w.now || str(w.now.stop) || tab(w.now)) && list(w.lines) && w.lines.every(l => l && strs(l.code) && str(l.why)) && list(w.tries) && w.tries.every(t => t && list(t.built) && (str(t.stop) || tab(t))) && ends(w, []);
+    return o.cards.filter(c => c && /^[a-z]+-\d{3}$/.test(c.id) && ['topic', 'title', 'ask', 'right', 'why'].every(k => str(c[k])) && strs(c.code) && [c.given, c.model].every(x => x === undefined || strs(x)) &&
+      Array.isArray(c.data) && c.data.every(d => tab(d) && strs(d.cols) && str(d.name)) && Array.isArray(c.wrong) && c.wrong.length > 0 && c.wrong.every(w => w && str(w.text) && strs(w.code) && str(w.why)) &&
+      Array.isArray(c.steps) && c.steps.length > 0 && c.steps.every(s => tab(s) && Number.isInteger(s.line) && (s.from === undefined || Number.isInteger(s.from) && s.from > 0 && s.from <= s.line && s.line <= c.code.length)) && Array.isArray(c.whatif) && c.whatif.every(w => w && (str(w.stop) || tab(w)) && str(w.label) && strs(w.code) && str(w.say)))
+      .map(c => Object.assign({}, c, { subject, lang, pack, wrong: c.wrong.map(w => tab(w) ? w : { text: w.text, code: w.code, why: w.why }), write: sound(c.write) ? c.write : undefined })); // packs before 0.3 have no tables here
   }
   /** All packs' cards in order; an id that comes twice counts once. */
   function merge(packs) { const seen = new Set(); return [].concat(...packs).filter(c => !seen.has(c.id) && seen.add(c.id)); }
-  const news = n => n + (n === 1 ? ' new card' : ' new cards') + ' arrived';
+  const news = (n, what) => n + (n === 1 ? ' new card' : ' new cards') + ' arrived' + (what && what.length ? ': ' + what.join(', ') : '');
   /** What GitHub's page is filled with, or an error in words. */
   function idea(topic, more) {
     const t = String(topic).replace(/\s+/g, ' ').trim(), b = String(more).trim();
@@ -143,14 +157,23 @@
     if (t.length > 120 || b.length > 1500) return { error: 'This is too long. Up to 120 characters for the topic and 1500 for the rest.' };
     return { title: t, body: b };
   }
-  /** R code -> pieces [{t: kind, s: text}] for colouring. The pieces joined are the line, unchanged. */
-  function tokens(line) {
-    const re = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\|>|<-|~)|(\b(?:TRUE|FALSE|NA|NULL|if|else|function|for|in)\b)|([A-Za-z.][\w.]*(?=\())|([A-Za-z.][\w.]*)|(\d+(?:\.\d+)?)/g;
-    const kind = ['com', 'str', 'pipe', 'kw', 'fn', '', 'num']; const out = []; let at = 0, m;
-    while ((m = re.exec(line))) { if (m.index > at) out.push({ t: '', s: line.slice(at, m.index) }); out.push({ t: kind[m.slice(1).findIndex(x => x !== undefined)], s: m[0] }); at = m.index + m[0].length; }
+  /** Code -> pieces [{t: kind, s: text}] for colouring. The pieces joined are the line, unchanged. */
+  const WORDS = { // words with a meaning of their own; a word right before a ( is a function
+    R: /^(TRUE|FALSE|NA|NULL|if|else|function|for|in)$/,
+    SQL: /^(SELECT|DISTINCT|FROM|WHERE|GROUP|BY|HAVING|WINDOW|QUALIFY|ORDER|OVER|PARTITION|ROWS|RANGE|GROUPS|BETWEEN|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT|ROW|EXCLUDE|TIES|IGNORE|NULLS|FIRST|LAST|FILTER|INTERVAL|DAY|DESC|ASC|AS|AND|OR|NOT|IN|IS|NULL|CASE|WHEN|THEN|ELSE|END|JOIN|LEFT|ON|USING|LIMIT)$/,
+    DAX: /^(VAR|RETURN|IN|ASC|DESC|BOTH|NONE|ONEWAY)$/ };
+  const PARTS = {}; // a comment, a text, a sign, a name in brackets (only DAX: Sales[Amount]), a word, a number
+  for (const [lang, note, name] of [['R', '#', '(?!)'], ['SQL', '--', '(?!)'], ['DAX', '(?://|--)', '\\[[^\\]]*\\]']]) PARTS[lang] = new RegExp('(' + note + '.*$)|("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')|(\\|>|<-|~)|(' + name + ')|([A-Za-z.][\\w.]*)|(\\d+(?:\\.\\d+)?)', 'g');
+  function tokens(line, lang) {
+    lang = PARTS[lang] ? lang : 'R'; const out = []; let at = 0;
+    for (const m of line.matchAll(PARTS[lang])) {
+      const [s, note, text, sign, name, word] = m, call = line[m.index + s.length] === '(';
+      if (m.index > at) out.push({ t: '', s: line.slice(at, m.index) }); at = m.index + s.length;
+      out.push({ t: note ? 'com' : text ? 'str' : sign ? 'pipe' : name ? '' : !word ? 'num' : WORDS[lang].test(s) && (lang === 'R' || !call) ? 'kw' : call ? 'fn' : '', s });
+    }
     if (at < line.length) out.push({ t: '', s: line.slice(at) });
     return out;
   }
-  const api = { DAYS, empty, day, addDays, answer, hide, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens };
+  const api = { DAYS, empty, day, addDays, answer, put, hide, subjects, chapters, level, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, rows, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens };
   if (typeof module !== 'undefined') module.exports = api; else root.Logic = api;
 })(this);
