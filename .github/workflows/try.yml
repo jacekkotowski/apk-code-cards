@@ -13,4 +13,4 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - shell: powershell
-        run: ./try/dax.ps1 try/results.json
+        run: ./try/dax.ps1 try/dax-1.json try/dax-2.json
