@@ -1,0 +1,4307 @@
+{
+  "format": 2,
+  "id": "tidymodels-2",
+  "lang": "tidymodels",
+  "title": "Metrics and splits",
+  "subject": "Tidymodels",
+  "about": "Which class is the event, what an error over folds means, and who is in the test set.",
+  "rules": [
+    "yardstick: the event is the first level. A logistic model describes the second one.",
+    "An AUC clearly under 0.5 nearly always means a turned class, not a bad model.",
+    "rsq() is a correlation. Look at an error in the unit of the outcome too.",
+    "A mean over folds is not the error of all rows.",
+    "Splits look at rows, not at dates. A class under 10 % is not kept apart unless pool is smaller."
+  ],
+  "cards": [
+    {
+      "id": "tm-011",
+      "topic": "event_level",
+      "title": "It found all the healthy ones",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            "guess"
+          ],
+          "rows": [
+            [
+              "yes",
+              "yes"
+            ],
+            [
+              "yes",
+              "no"
+            ],
+            [
+              "no",
+              "no"
+            ],
+            [
+              "no",
+              "no"
+            ],
+            [
+              "no",
+              "no"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  sens(ill, guess)"
+      ],
+      "ask": "sens() is the share of real cases that were found. What is .estimate?",
+      "right": "1",
+      "why": "The event is the first level, and levels stand in the order of the alphabet: no before yes. So this is the share of the healthy who were called healthy, 3 of 3.",
+      "wrong": [
+        {
+          "text": "0.5",
+          "code": [
+            "tests |>",
+            "  sens(ill, guess,",
+            "    event_level = \"second\")"
+          ],
+          "why": "0.5 is 1 of the 2 ill. For that yes has to be the event: event_level = \"second\".",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "sens",
+              "binary",
+              "0.5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.8",
+          "code": [
+            "tests |>",
+            "  accuracy(ill, guess)"
+          ],
+          "why": "0.8 is the share of right guesses, 4 of 5. That is accuracy(), which needs no event.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "accuracy",
+              "binary",
+              "0.8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Five people. ill is the truth, guess what the test says.",
+          "cols": [
+            "ill",
+            "guess"
+          ],
+          "rows": [
+            [
+              "yes",
+              "yes"
+            ],
+            [
+              "yes",
+              "no"
+            ],
+            [
+              "no",
+              "no"
+            ],
+            [
+              "no",
+              "no"
+            ],
+            [
+              "no",
+              "no"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "One of the two ill was missed, and still the result is 1.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "sens",
+              "binary",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "spec()",
+          "code": [
+            "tests |>",
+            "  spec(ill, guess)"
+          ],
+          "say": "The share of the other level that was found: 1 of the 2 ill. With the wrong event sens() and spec() change places.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "spec",
+              "binary",
+              "0.5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "yes as the first level",
+          "code": [
+            "tests |>",
+            "  mutate(",
+            "    ill = fct_rev(ill),",
+            "    guess = fct_rev(guess)) |>",
+            "  sens(ill, guess)"
+          ],
+          "say": "This works for every metric at once. Both columns need the same levels in the same order.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "sens",
+              "binary",
+              "0.5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the share of the ill who were found",
+        "why": "First the truth, then the guess, and yes is the second level.",
+        "first": [
+          "tests |>",
+          "  sens("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "sens",
+              "binary",
+              "0.5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "ill",
+            "guess"
+          ],
+          "rows": [
+            [
+              "yes",
+              "yes"
+            ],
+            [
+              "yes",
+              "no"
+            ],
+            [
+              "no",
+              "no"
+            ],
+            [
+              "no",
+              "no"
+            ],
+            [
+              "no",
+              "no"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "truth = ill"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "estimate = guess"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "event_level = \"second\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "event_level = \"yes\""
+            ],
+            "why": "It wants \"first\" or \"second\", not the name of a level."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "sens",
+                "binary",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "sens",
+                "binary",
+                "0.5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "`event_level` must be \"first\" or \"second\""
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              0,
+              2
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "sens",
+                "binary",
+                "0.5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              2
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "event_level is given twice"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "sens",
+                "binary",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              0
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "sens",
+                "binary",
+                "0.5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "`event_level` must be \"first\" or \"second\""
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              1,
+              2
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "sens",
+                "binary",
+                "0.5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1,
+              2
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "event_level is given twice"
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              2
+            ],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              2,
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "sens",
+                "binary",
+                "0.5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2,
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "event_level is given twice"
+          },
+          {
+            "built": [
+              2
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              2,
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "sens",
+                "binary",
+                "0.5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              2,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "event_level is given twice"
+          },
+          {
+            "built": [
+              2
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "event_level is given twice"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-012",
+      "topic": "roc_auc()",
+      "title": "An AUC of 0.25",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.9"
+            ],
+            [
+              "no",
+              "0.6"
+            ],
+            [
+              "no",
+              "0.2"
+            ],
+            [
+              "yes",
+              "0.4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  roc_auc(ill, .pred_yes)"
+      ],
+      "ask": "In 3 of the 4 pairs the ill person has the higher number. What does roc_auc() say?",
+      "right": "0.25",
+      "why": "The event is the first level, no. .pred_yes is low for the healthy, so for roc_auc() the model is turned round: 1 - 0.75.",
+      "wrong": [
+        {
+          "text": "0.75",
+          "code": [
+            "tests |>",
+            "  roc_auc(ill, .pred_yes,",
+            "    event_level = \"second\")"
+          ],
+          "why": "0.75 is right for yes. It needs event_level = \"second\".",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "roc_auc",
+              "binary",
+              "0.75"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.5",
+          "code": [
+            "tests |>",
+            "  summarise(.estimate = mean(",
+            "    (.pred_yes > 0.5) ==",
+            "      (ill == \"yes\")))"
+          ],
+          "why": "0.5 is the share of right guesses when everything above 0.5 counts as yes.",
+          "cols": [
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "0.5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Pair each ill person with each healthy one. In 3 of 4 pairs the ill one has the higher number.",
+          "cols": [
+            "ill",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.9"
+            ],
+            [
+              "no",
+              "0.6"
+            ],
+            [
+              "no",
+              "0.2"
+            ],
+            [
+              "yes",
+              "0.4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "This should be 0.75.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "roc_auc",
+              "binary",
+              "0.25"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": ".pred_no",
+          "code": [
+            "tests |>",
+            "  mutate(",
+            "    .pred_no = 1 - .pred_yes) |>",
+            "  roc_auc(ill, .pred_no)"
+          ],
+          "say": "The other way to put it right: the column belongs to the event. An AUC clearly under 0.5 nearly always means that the two do not match.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "roc_auc",
+              "binary",
+              "0.75"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "yes as the first level",
+          "code": [
+            "tests |>",
+            "  mutate(ill = fct_rev(ill)) |>",
+            "  roc_auc(ill, .pred_yes)"
+          ],
+          "say": "Then event and column match without a further argument.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "roc_auc",
+              "binary",
+              "0.75"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the AUC for finding the ill",
+        "why": "fct_rev() makes yes the first level, and .pred_yes belongs to it.",
+        "first": [
+          "tests |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "roc_auc",
+              "binary",
+              "0.75"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "ill",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.9"
+            ],
+            [
+              "no",
+              "0.6"
+            ],
+            [
+              "no",
+              "0.2"
+            ],
+            [
+              "yes",
+              "0.4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mutate(ill = fct_rev(ill))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "roc_auc(ill, .pred_yes)"
+            ],
+            "why": "With no as the first level this is the AUC for finding the healthy."
+          },
+          {
+            "code": [
+              "mutate(ill = rev(ill))"
+            ],
+            "why": "rev() turns the rows round, not the levels."
+          },
+          {
+            "code": [
+              "roc_auc(.pred_yes, ill)"
+            ],
+            "why": "The truth comes first, then the numbers."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "ill",
+              ".pred_yes"
+            ],
+            "rows": [
+              [
+                "yes",
+                "0.9"
+              ],
+              [
+                "no",
+                "0.6"
+              ],
+              [
+                "no",
+                "0.2"
+              ],
+              [
+                "yes",
+                "0.4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "roc_auc",
+                "binary",
+                "0.75"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              ".pred_yes"
+            ],
+            "rows": [
+              [
+                "yes",
+                "0.9"
+              ],
+              [
+                "no",
+                "0.6"
+              ],
+              [
+                "no",
+                "0.2"
+              ],
+              [
+                "yes",
+                "0.4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "`truth` should be a factor, not a double vector"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "roc_auc",
+                "binary",
+                "0.25"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              ".pred_yes"
+            ],
+            "rows": [
+              [
+                "yes",
+                "0.9"
+              ],
+              [
+                "no",
+                "0.6"
+              ],
+              [
+                "no",
+                "0.2"
+              ],
+              [
+                "yes",
+                "0.4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "`truth` should be a factor, not a double vector"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-013",
+      "topic": "rsq()",
+      "title": "Twice too big and still 1",
+      "data": [
+        {
+          "name": "forecast",
+          "cols": [
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "forecast |>",
+        "  rsq(eur, .pred)"
+      ],
+      "ask": "Every forecast is twice too big. What does rsq() say?",
+      "right": "1",
+      "why": "rsq() is the squared correlation. It asks if the points lie on a line, not if they lie on the right line.",
+      "wrong": [
+        {
+          "text": "-6",
+          "code": [
+            "forecast |>",
+            "  rsq_trad(eur, .pred)"
+          ],
+          "why": "-6 is rsq_trad(): 1 minus 14 / 2, the squared errors over the squares around the mean. Below 0 the mean of eur would be the better forecast.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rsq_trad",
+              "standard",
+              "-6"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.44",
+          "code": [
+            "forecast |>",
+            "  ccc(eur, .pred)"
+          ],
+          "why": "0.44 is ccc(). It counts both: how straight the line is, and how far it is from the right one.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "ccc",
+              "standard",
+              "0.44"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "eur is the truth, .pred the forecast.",
+          "cols": [
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "A perfect score for a forecast that is never right.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rsq",
+              "standard",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "100 euros too much",
+          "code": [
+            "forecast |>",
+            "  mutate(.pred = eur + 100) |>",
+            "  rsq(eur, .pred)"
+          ],
+          "say": "Still 1. So look at an error in euros too.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rsq",
+              "standard",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "rmse()",
+          "code": [
+            "forecast |>",
+            "  rmse(eur, .pred)"
+          ],
+          "say": "The error in euros. Here it is as large as the sales themselves.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "2.16"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "is it better than the mean? (below 0: no)",
+        "why": "rsq_trad() compares the squared errors with those of the mean.",
+        "first": [
+          "forecast |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rsq_trad",
+              "standard",
+              "-6"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "rsq_trad(eur, .pred)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "rsq(eur, .pred)"
+            ],
+            "why": "This is the correlation, which does not see that all numbers are too big."
+          },
+          {
+            "code": [
+              "rsq_trad(.pred, eur)"
+            ],
+            "why": "The truth comes first. Here the order matters."
+          },
+          {
+            "code": [
+              "ccc(eur, .pred)"
+            ],
+            "why": "This is between -1 and 1 and does not compare with the mean."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "rsq_trad",
+                "standard",
+                "-6"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "rsq",
+                "standard",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "rsq_trad",
+                "standard",
+                "-0.75"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "ccc",
+                "standard",
+                "0.44"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-014",
+      "topic": "metrics over folds",
+      "title": "A mean of errors is not the error",
+      "data": [
+        {
+          "name": "folds",
+          "cols": [
+            "fold",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5"
+            ],
+            [
+              "1",
+              "7",
+              "7"
+            ],
+            [
+              "2",
+              "3",
+              "7"
+            ],
+            [
+              "2",
+              "9",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "folds |>",
+        "  group_by(fold) |>",
+        "  rmse(eur, .pred) |>",
+        "  summarise(",
+        "    rmse = mean(.estimate))"
+      ],
+      "ask": "What is rmse?",
+      "right": "2",
+      "why": "It is worked out for each fold, 0 and 4, and then the mean is taken: 2. collect_metrics() of the package tune does the same.",
+      "wrong": [
+        {
+          "text": "2.83",
+          "code": [
+            "folds |>",
+            "  rmse(eur, .pred) |>",
+            "  summarise(",
+            "    rmse = mean(.estimate))"
+          ],
+          "why": "2.83 is the rmse of all four rows together. With folds of the same size it is never smaller than the mean over the folds.",
+          "cols": [
+            "rmse"
+          ],
+          "rows": [
+            [
+              "2.83"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "folds |>",
+            "  group_by(fold) |>",
+            "  rmse(eur, .pred) |>",
+            "  summarise(",
+            "    rmse = max(.estimate))"
+          ],
+          "why": "4 is the worst fold. The mean hides it.",
+          "cols": [
+            "rmse"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The predictions of a cross-validation with two folds.",
+          "cols": [
+            "fold",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5"
+            ],
+            [
+              "1",
+              "7",
+              "7"
+            ],
+            [
+              "2",
+              "3",
+              "7"
+            ],
+            [
+              "2",
+              "9",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "A metric works inside each group.",
+          "cols": [
+            "fold",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5"
+            ],
+            [
+              "1",
+              "7",
+              "7"
+            ],
+            [
+              "2",
+              "3",
+              "7"
+            ],
+            [
+              "2",
+              "9",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": [
+            "fold"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Fold 1 has no error, fold 2 is wrong by 4 in both rows.",
+          "cols": [
+            "fold",
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "1",
+              "rmse",
+              "standard",
+              "0"
+            ],
+            [
+              "2",
+              "rmse",
+              "standard",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "collect_metrics() does the same: it gives the mean over the folds.",
+          "cols": [
+            "rmse"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "all rows together",
+          "code": [
+            "folds |>",
+            "  rmse(eur, .pred)"
+          ],
+          "say": "The squares are added up over all rows, so the large errors count more. In tune: collect_predictions(), then rmse().",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "2.83"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "mae()",
+          "code": [
+            "folds |>",
+            "  mae(eur, .pred)"
+          ],
+          "say": "There are no squares in mae(). With folds of the same size it is the same both ways, here 2.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mae",
+              "standard",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "only the worst fold and its rmse",
+        "why": "The metric gives one row for each fold, and slice_max() keeps the largest.",
+        "first": [
+          "folds |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "fold",
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "2",
+              "rmse",
+              "standard",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "fold",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5"
+            ],
+            [
+              "1",
+              "7",
+              "7"
+            ],
+            [
+              "2",
+              "3",
+              "7"
+            ],
+            [
+              "2",
+              "9",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "group_by(fold)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "rmse(eur, .pred)"
+            ],
+            "why": "Without groups this is one number for all rows."
+          },
+          {
+            "code": [
+              "slice_max(.estimate)"
+            ],
+            "why": "There is no .estimate yet."
+          },
+          {
+            "code": [
+              "slice_max(.estimate, by = fold)"
+            ],
+            "why": "This keeps the largest of each fold, and each fold has only one."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "fold",
+              "eur",
+              ".pred"
+            ],
+            "rows": [
+              [
+                "1",
+                "5",
+                "5"
+              ],
+              [
+                "1",
+                "7",
+                "7"
+              ],
+              [
+                "2",
+                "3",
+                "7"
+              ],
+              [
+                "2",
+                "9",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": [
+              "fold"
+            ]
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "fold",
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "1",
+                "rmse",
+                "standard",
+                "0"
+              ],
+              [
+                "2",
+                "rmse",
+                "standard",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "fold",
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "2",
+                "rmse",
+                "standard",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "fold",
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "1",
+                "rmse",
+                "standard",
+                "0"
+              ],
+              [
+                "2",
+                "rmse",
+                "standard",
+                "4"
+              ]
+            ],
+            "num": [
+              true,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column .estimate"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "can't supply `by` when `.data` is a grouped data frame"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "rmse",
+                "standard",
+                "2.83"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column .estimate"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column .estimate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-015",
+      "topic": "initial_time_split()",
+      "title": "The last row, not the last day",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ],
+            [
+              "2025-01-01",
+              "1"
+            ],
+            [
+              "2025-01-03",
+              "3"
+            ],
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  initial_time_split() |>",
+        "  testing()"
+      ],
+      "ask": "Which day is kept for the test?",
+      "right": "2025-01-02",
+      "why": "initial_time_split() takes the last rows as they stand. It does not look at the dates, and these rows are not sorted.",
+      "wrong": [
+        {
+          "text": "2025-01-04",
+          "code": [
+            "sales |>",
+            "  arrange(day) |>",
+            "  initial_time_split() |>",
+            "  testing()"
+          ],
+          "why": "4 January is the last day. For that the rows have to be sorted first.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2025-01-01",
+          "code": [
+            "sales |>",
+            "  initial_split() |>",
+            "  testing()"
+          ],
+          "why": "1 January was drawn by chance. That is what initial_split() does, and then the model learns from later days.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-01",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Four days, not in order.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ],
+            [
+              "2025-01-01",
+              "1"
+            ],
+            [
+              "2025-01-03",
+              "3"
+            ],
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "By default three quarters are for the training: the first three rows. The last day of all, 4 January, is among them.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ],
+            [
+              "2025-01-01",
+              "1"
+            ],
+            [
+              "2025-01-03",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The model is tested on a day before the last one that it has seen.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "arrange(day) first",
+          "code": [
+            "sales |>",
+            "  arrange(day) |>",
+            "  initial_time_split() |>",
+            "  testing()"
+          ],
+          "say": "Now the test is the future: the model learns from 1 to 3 January.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "prop = 1/2",
+          "code": [
+            "sales |>",
+            "  initial_time_split(",
+            "    prop = 1/2) |>",
+            "  testing()"
+          ],
+          "say": "Half and half. The training has 4 January and the test 2 and 3 January, so the model knows the future.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-03",
+              "3"
+            ],
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the last day as the test",
+        "why": "The rows are sorted, so the last quarter of them is the latest day.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 3,
+        "result": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ],
+            [
+              "2025-01-01",
+              "1"
+            ],
+            [
+              "2025-01-03",
+              "3"
+            ],
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "arrange(day)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "initial_time_split()"
+            ],
+            "why": "It takes the last row as it stands, so the rows have to be sorted before."
+          },
+          {
+            "code": [
+              "testing()"
+            ],
+            "why": "There is no split yet."
+          },
+          {
+            "code": [
+              "arrange(desc(day))"
+            ],
+            "why": "This puts the last day first, but the test is taken from the end."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-01",
+                "1"
+              ],
+              [
+                "2025-01-02",
+                "2"
+              ],
+              [
+                "2025-01-03",
+                "3"
+              ],
+              [
+                "2025-01-04",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "words": "a split: 3 rows to train, 1 row to test"
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 2,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-04",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0,
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "arrange() does not take a split"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "this function does not take a table"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-04",
+                "4"
+              ],
+              [
+                "2025-01-03",
+                "3"
+              ],
+              [
+                "2025-01-02",
+                "2"
+              ],
+              [
+                "2025-01-01",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "words": "a split: 3 rows to train, 1 row to test"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "this function does not take a table"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-04",
+                "4"
+              ],
+              [
+                "2025-01-03",
+                "3"
+              ],
+              [
+                "2025-01-02",
+                "2"
+              ],
+              [
+                "2025-01-01",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-016",
+      "topic": "sliding_window()",
+      "title": "lookback = 2 makes three rows",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "5",
+              "8"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  sliding_window(lookback = 2)"
+      ],
+      "ask": "How many rows does the first slice learn from?",
+      "right": "3",
+      "why": "lookback counts the rows before the current one. With the row itself that makes 3, as with .before in slide_dbl().",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 1)"
+          ],
+          "why": "2 is lookback = 1: one row before and the row itself.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [2/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice3"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice4"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 2,",
+            "    complete = FALSE)"
+          ],
+          "why": "1 needs complete = FALSE. Then the first window is already there when only one row is.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [1/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice4"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice5"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Six days in order.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "5",
+              "8"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "[3/1] means: 3 rows to learn from, 1 row to test on. The next row is the test.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "complete = FALSE",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 2,",
+            "    complete = FALSE)"
+          ],
+          "say": "Two more slices at the start, which learn from 1 and from 2 rows.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [1/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice4"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice5"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "a gap of one day",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 2,",
+            "    assess_start = 2,",
+            "    assess_stop = 2)"
+          ],
+          "say": "The test is two rows after the last one learned from, as when you forecast tomorrow and know only yesterday.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice2"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "learn from all days so far, 3 or more",
+        "why": "lookback = Inf lets the window grow, and skip leaves out the first two slices.",
+        "first": [
+          "sales |>",
+          "  sliding_window("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "5",
+              "8"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "lookback = Inf"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "skip = 2"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "lookback = 2"
+            ],
+            "why": "This window has always 3 rows. It moves on, but it does not grow."
+          },
+          {
+            "code": [
+              "complete = FALSE"
+            ],
+            "why": "This adds windows that are not full, and those are at the start."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [2/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice3"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice4"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice5"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [3/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice3"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "lookback is given twice"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [2/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice3"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice4"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice5"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice3"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [3/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice3"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [3/1]>",
+                "Slice1"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice3"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [3/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice3"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice3"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice4"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice5"
+              ]
+            ],
+            "num": [
+              false,
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-017",
+      "topic": "strata",
+      "title": "A rare class is not kept apart",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "4"
+            ],
+            [
+              "no",
+              "76"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  count(strata = make_strata(ill))"
+      ],
+      "ask": "initial_split(strata = ill) groups the rows like this. How many groups are there?",
+      "right": "1",
+      "why": "A class with less than 10 % of the rows gets no group of its own (pool = 0.1), its rows are mixed into the others. ill has 5 %, so one group is left, the split is pure chance, and R does not warn.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  count(strata = make_strata(ill,",
+            "    pool = 0.05))"
+          ],
+          "why": "2 needs a smaller pool. Then R warns that it may be risky, but only then the rare class is kept apart.",
+          "cols": [
+            "strata",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "76"
+            ],
+            [
+              "yes",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": [],
+          "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+        },
+        {
+          "text": "4",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  mutate(age = row_number()) |>",
+            "  count(strata = make_strata(age))"
+          ],
+          "why": "4 is what a number gets: it is cut into 4 parts of the same size.",
+          "cols": [
+            "strata",
+            "n"
+          ],
+          "rows": [
+            [
+              "[1,20.8]",
+              "20"
+            ],
+            [
+              "(20.8,40.5]",
+              "20"
+            ],
+            [
+              "(40.5,60.2]",
+              "20"
+            ],
+            [
+              "(60.2,80]",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "80 people in two rows.",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "4"
+            ],
+            [
+              "no",
+              "76"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "One row for each person: 80 rows, 5 % of them ill.",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "76"
+            ],
+            [
+              "yes",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "make_strata() is what strata = ill uses inside initial_split() and vfold_cv().",
+          "cols": [
+            "strata",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the test set",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  initial_split(strata = ill) |>",
+            "  testing() |>",
+            "  count(ill)"
+          ],
+          "say": "With this seed none of the 4 ill is in the test set, although strata = ill is there.",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "pool = 0.05",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  initial_split(strata = ill,",
+            "    pool = 0.05) |>",
+            "  testing() |>",
+            "  count(ill)"
+          ],
+          "say": "Now it is 1 of 4 with every seed. The warning is about how small the group is, not about the split.",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "19"
+            ],
+            [
+              "yes",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": [],
+          "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+        }
+      ],
+      "write": {
+        "goal": "a quarter of each class, the rare one too",
+        "why": "pool has to be as small as the share of the rare class, 5 %.",
+        "first": [
+          "tests |>",
+          "  uncount(n) |>",
+          "  initial_split("
+        ],
+        "last": [
+          "  ) |>",
+          "  testing() |>",
+          "  count(ill)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "19"
+            ],
+            [
+              "yes",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": [],
+          "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+        },
+        "now": {
+          "words": "a table with 80 rows"
+        },
+        "lines": [
+          {
+            "code": [
+              "strata = ill"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "pool = 0.05"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "pool = 0.1"
+            ],
+            "why": "This is the default. 5 % is less, so the ill are mixed into the others."
+          },
+          {
+            "code": [
+              "breaks = 2"
+            ],
+            "why": "breaks is for numbers, which are cut into parts."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "19"
+              ],
+              [
+                "yes",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [],
+            "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "19"
+              ],
+              [
+                "yes",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [],
+            "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "pool is given twice"
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-018",
+      "topic": "logistic_reg()",
+      "title": "More dose, and a minus sign",
+      "data": [
+        {
+          "name": "patients",
+          "cols": [
+            "dose",
+            "ill"
+          ],
+          "rows": [
+            [
+              "1",
+              "no"
+            ],
+            [
+              "2",
+              "no"
+            ],
+            [
+              "3",
+              "yes"
+            ],
+            [
+              "4",
+              "no"
+            ],
+            [
+              "5",
+              "yes"
+            ],
+            [
+              "6",
+              "yes"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "patients |>",
+        "  mutate(ill = fct_rev(ill)) |>",
+        "  fit(logistic_reg(), ill ~ dose,",
+        "    data = _) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "With more dose more people are ill. What is the estimate of dose?",
+      "right": "-1.21",
+      "why": "A logistic model describes the second level. After fct_rev() that is no, and no becomes rarer with the dose. sens() and roc_auc() look at the first level.",
+      "wrong": [
+        {
+          "text": "1.21",
+          "code": [
+            "patients |>",
+            "  fit(logistic_reg(), ill ~ dose,",
+            "    data = _) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "1.21 comes without fct_rev(). Then yes is the second level.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-4.25"
+            ],
+            [
+              "dose",
+              "1.21"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.3",
+          "code": [
+            "patients |>",
+            "  mutate(ill = fct_rev(ill)) |>",
+            "  fit(logistic_reg(), ill ~ dose,",
+            "    data = _) |>",
+            "  tidy(exponentiate = TRUE) |>",
+            "  select(term, estimate)"
+          ],
+          "why": "0.3 is exp(-1.21), an odds ratio. That is tidy(exponentiate = TRUE).",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "70.04"
+            ],
+            [
+              "dose",
+              "0.3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "With more dose more people are ill.",
+          "cols": [
+            "dose",
+            "ill"
+          ],
+          "rows": [
+            [
+              "1",
+              "no"
+            ],
+            [
+              "2",
+              "no"
+            ],
+            [
+              "3",
+              "yes"
+            ],
+            [
+              "4",
+              "no"
+            ],
+            [
+              "5",
+              "yes"
+            ],
+            [
+              "6",
+              "yes"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "yes becomes the first level, as sens() and roc_auc() like it. The rows look the same.",
+          "cols": [
+            "dose",
+            "ill"
+          ],
+          "rows": [
+            [
+              "1",
+              "no"
+            ],
+            [
+              "2",
+              "no"
+            ],
+            [
+              "3",
+              "yes"
+            ],
+            [
+              "4",
+              "no"
+            ],
+            [
+              "5",
+              "yes"
+            ],
+            [
+              "6",
+              "yes"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "_ is the place of the table in R’s own pipe.",
+          "words": "a fitted model"
+        },
+        {
+          "line": 5,
+          "note": "tidy() makes a table of the model. The estimates are logs of odds.",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "4.25",
+              "0.21"
+            ],
+            [
+              "dose",
+              "-1.21",
+              "0.18"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "The estimate of dose is negative.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "4.25"
+            ],
+            [
+              "dose",
+              "-1.21"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the probabilities",
+          "code": [
+            "patients |>",
+            "  mutate(ill = fct_rev(ill)) |>",
+            "  fit(logistic_reg(), ill ~ dose,",
+            "    data = _) |>",
+            "  predict(tibble(dose = 6),",
+            "    type = \"prob\")"
+          ],
+          "say": "These are right in both orders, because each column has the name of its level.",
+          "cols": [
+            ".pred_yes",
+            ".pred_no"
+          ],
+          "rows": [
+            [
+              "0.95",
+              "0.05"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "without fct_rev()",
+          "code": [
+            "patients |>",
+            "  fit(logistic_reg(), ill ~ dose,",
+            "    data = _) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "say": "The same model with all signs turned. So say which level a coefficient is about.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-4.25"
+            ],
+            [
+              "dose",
+              "1.21"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the odds ratio of yes for one more dose",
+        "why": "yes is the second level, so the model describes it, and exponentiate = TRUE turns a log of odds into a ratio.",
+        "first": [
+          "patients |>"
+        ],
+        "last": [
+          "  select(term, estimate)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0.01"
+            ],
+            [
+              "dose",
+              "3.37"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "dose",
+            "ill"
+          ],
+          "rows": [
+            [
+              "1",
+              "no"
+            ],
+            [
+              "2",
+              "no"
+            ],
+            [
+              "3",
+              "yes"
+            ],
+            [
+              "4",
+              "no"
+            ],
+            [
+              "5",
+              "yes"
+            ],
+            [
+              "6",
+              "yes"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "fit(logistic_reg(), ill ~ dose,",
+              "  data = _)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "tidy(exponentiate = TRUE)"
+            ],
+            "why": "Nothing is fitted yet."
+          },
+          {
+            "code": [
+              "mutate(ill = fct_rev(ill))"
+            ],
+            "why": "Then the model describes no, and the ratio is turned round."
+          },
+          {
+            "code": [
+              "tidy()"
+            ],
+            "why": "This gives the log of the ratio, 1.21."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "not whole yet",
+            "part": true
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "0.01"
+              ],
+              [
+                "dose",
+                "3.37"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "mutate() does not take a fitted model"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "-4.25"
+              ],
+              [
+                "dose",
+                "1.21"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "calling var(x) on a factor x is defunct"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "there is no column term"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "calling var(x) on a factor x is defunct"
+          }
+        ]
+      }
+    }
+  ]
+}

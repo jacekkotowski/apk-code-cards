@@ -2,7 +2,16 @@
   "format": 1,
   "id": "tidyverse-1",
   "lang": "R",
-  "title": "Tidyverse: first ten",
+  "title": "First ten",
+  "subject": "Tidyverse",
+  "about": "What the everyday verbs do without saying so.",
+  "rules": [
+    "mutate() keeps every row. summarise() makes one row for each group.",
+    "filter() drops a row when its condition is NA.",
+    "A join repeats a row when the other table has its key more than once.",
+    "mean() and sum() give NA when one value is missing, unless na.rm = TRUE.",
+    "slice_max() keeps ties. case_when() takes the first line that is true."
+  ],
   "cards": [
     {
       "id": "tv-001",
@@ -4803,7 +4812,7 @@
             "line": 2,
             "ok": false,
             "done": false,
-            "stop": "at least one condition must be supplied"
+            "stop": "there is no condition"
           },
           {
             "built": [],

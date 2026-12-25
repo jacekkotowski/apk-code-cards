@@ -2,11 +2,21 @@
 
 An Android app for learning to read code, and then to write it. You see a question, a small table and a short piece of code, guess the result, and then explore what really happens, line by line, and what each wrong answer's code would do. A card that was read right comes back as "Write it": you see the goal's table and build the code by tapping its lines, and every tap is answered with the table it gives. Five cards a set; every card can be looked up later by a word in its code. It works offline; the internet is used only to download new cards.
 
-The app comes with twenty tidyverse cards and downloads the others, 76 now: dplyr, tidyr and stringr, window functions, moving windows (slider), factors (forcats), lists (purrr). They are about what surprises somebody who already uses these functions. Every result shown, including the wrong choices and every wrong line, comes from running the code in R. How other languages could be run the same way: [docs/languages.md](docs/languages.md).
+You choose what you study today, and the cards of the others stay away:
+
+| Subject | Cards | About |
+|---|---|---|
+| Tidyverse | 76 | dplyr, tidyr, stringr, joins, window functions, moving windows (slider), factors (forcats), lists (purrr) |
+| SQL | 15 | window functions in DuckDB |
+| DAX | 24 | `CALCULATE`; two fact tables of different level, such as sales by day and a budget by month |
+| ggplot2 | 18 | what is worked out before anything is drawn; what is new since 3.5 and 4.0 |
+| Tidymodels | 16 | recipes, metrics, splits |
+
+They are about what surprises somebody who already uses these languages. Every result shown, including the wrong choices and every wrong line, comes from running the code: in R, in DuckDB, and in the engine of Power BI. How: [docs/languages.md](docs/languages.md).
 
 ## How it works
 
-- `cards/<pack>/`: the cards, one JSON file each ([format](cards/FORMAT.md)). `cards/run.R` runs them; `bash cards/feed.sh` puts the packs in `feed/`.
+- `cards/<pack>/`: the cards, one JSON file each ([format](cards/FORMAT.md)). `cards/run.R` runs them, with an engine for each language (`cards/engines.R`); `bash cards/feed.sh` puts the packs in `feed/`. DAX runs only on Windows: `.github/workflows/dax.yml` does it, `bash cards/dax.sh` fetches the results.
 - `feed/`: the packs an installed app downloads from the main branch, checked by SHA-256 (`feed/index.json`). The packs in `app/assets/packs/` are the ones inside the app.
 - `app/`: the app. A WebView page (`index.html`, `app.js`, `logic.js`) and a small Java bridge for the progress file, backup and sharing.
 - Progress is kept under each card's permanent id, so new cards and versions never erase it.
@@ -17,6 +27,6 @@ The app comes with twenty tidyverse cards and downloads the others, 76 now: dply
 
 ## Copilot
 
-`.github/workflows/cards.yml` lets GitHub Copilot write cards. The owner opens an issue titled `Cards: <idea>`, by hand or from the app's New idea screen; Copilot writes five cards, R runs them, and cards that pass go to a branch for reading and merging. Refused cards go back to Copilot once with the reasons; a card refused twice is left out, and the issue gets the reasons. Closing and reopening the issue starts a new try.
+`.github/workflows/cards.yml` lets GitHub Copilot write tidyverse cards. The owner opens an issue titled `Cards: <idea>`, by hand or from the app's New idea screen; Copilot writes five cards, R runs them, and cards that pass go to a branch for reading and merging. Refused cards go back to Copilot once with the reasons; a card refused twice is left out, and the issue gets the reasons. Closing and reopening the issue starts a new try.
 
 It needs one secret, `COPILOT_TOKEN`: a fine-grained personal access token with the permission "Copilot Requests". Without it the workflow stops and says so. First real run: 2026-12-23, five cards written, two refused by R.
