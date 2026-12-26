@@ -142,13 +142,13 @@ kaleido <- function(js_lines) {
     writeLines(paste0("<?xml version='1.0'?><!DOCTYPE fontconfig SYSTEM 'fonts.dtd'><fontconfig><dir>", f, "</dir><cachedir>", d, "</cachedir></fontconfig>"), conf)
     run <- paste0("echo $$ > ", pid, "; (while kill -0 ", Sys.getpid(), "; do sleep 1; done; kill -9 -$$) & FONTCONFIG_FILE=", conf, " exec ", file.path(e, "bin", "kaleido"), " plotly --plotlyjs=", js, " --disable-gpu --no-sandbox --allow-file-access-from-files --disable-breakpad --disable-dev-shm-usage")
     b <- fifo(io[2], "r", blocking = FALSE); system(paste0("setsid sh -c ", shQuote(run), " < ", io[1], " > ", io[2], " 2> /dev/null"), wait = FALSE); w <- list(a = fifo(io[1], "w", blocking = TRUE), b = b, pid = pid)
-    if (is.null(answer(w, 10))) stop_it(w) else w                             # the first line says that it is ready
+    if (is.null(answer(w, 20))) stop_it(w) else w                             # the first line says that it is ready
   }
   function(json) {
     pid <- as.character(Sys.getpid()); r <- NULL
     for (i in 1:5) {
       if (is.null(worker[[pid]])) worker[[pid]] <<- start(); w <- worker[[pid]]; if (is.null(w)) next
-      writeLines(json, w$a); flush(w$a); if (!is.null(r <- answer(w, 15))) break; worker[[pid]] <<- stop_it(w)
+      writeLines(json, w$a); flush(w$a); if (!is.null(r <- answer(w, 30))) break; worker[[pid]] <<- stop_it(w)
     }
     if (is.null(r)) stop("Kaleido does not answer"); r <- fromJSON(r, simplifyVector = FALSE); if (r$code != 0) stop("the picture: ", r$message)
     fromJSON(utils::URLdecode(sub("^[^,]*,", "", r$result)), simplifyVector = FALSE)
