@@ -2,8 +2,8 @@
   "id": "tidymodels-10",
   "lang": "tidymodels",
   "subject": "Tidymodels",
-  "title": "10 · Rare classes",
-  "about": "One in a hundred is ill: the event, the cutoff, and sampling with themis.",
+  "title": "10 · Many models at once",
+  "about": "Workflow sets: every recipe with every model, one ranking. Racing: the poor ones stop early.",
   "packages": [
     "recipes",
     "parsnip",
@@ -18,24 +18,17 @@
     "tibble"
   ],
   "order": [
-    "tm-011",
-    "tm-018",
-    "tm-081",
-    "tm-082",
-    "tm-083",
-    "tm-085",
-    "tm-087",
-    "tm-149",
-    "tm-146",
-    "tm-147",
-    "tm-148"
+    "tm-141",
+    "tm-142",
+    "tm-143",
+    "tm-144",
+    "tm-145"
   ],
   "rules": [
-    "yardstick: the event is the first level. A logistic model describes the second one.",
-    "A class is only a probability above 0.5. Choose the cutoff yourself.",
-    "Beside accuracy and roc_auc() look at sens(), ppv() and average_precision().",
-    "step_upsample(), step_downsample() and step_smote() belong into the recipe of the workflow, never before the folds.",
-    "They work in training only. The test stays as rare as the world is.",
-    "After balancing, the probabilities belong to the balanced sample."
+    "workflow_set() crosses every recipe with every model. cross = FALSE takes them in pairs.",
+    "rank_results(select_best = TRUE): one line for each workflow, not for each candidate.",
+    "The first metric in metric_set() decides the ranking. Name it: rank_metric = \"rmse\".",
+    "tune_race_anova() stops poor candidates after three folds. It needs more than three.",
+    "The means of stopped candidates come from few folds. Do not compare them."
   ]
 }

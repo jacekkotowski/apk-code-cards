@@ -2,54 +2,53 @@
   "format": 2,
   "id": "tidymodels-11",
   "lang": "tidymodels",
-  "title": "11 · Evaluation: numbers",
+  "title": "11 · A good model in fewer fits",
   "subject": "Tidymodels",
-  "about": "What an error hides: a trend, a direction, a group, one big miss.",
+  "about": "Racing with a burn-in, annealing, and how tune_bayes() thinks: what each of them saves, and where it is blind.",
   "rules": [
-    "The error on training rows says how flexible a model is, not how good.",
-    "rsq() is a correlation. Look at an error in the unit of the outcome too.",
-    "group_by() before a metric: a good score for all can be nothing within each city.",
-    "msd() shows the direction: truth minus prediction, so “too high” is negative.",
-    "A pattern in the residuals along a predictor means that a bend is missing.",
-    "conf_int is about the mean, pred_int about one new case."
+    "Racing: all candidates run burn_in = 3 folds, then the poor ones stop. It pays with many folds: repeats = 2 or more.",
+    "A race cannot part twins. Give ranges in which something changes.",
+    "Annealing: one candidate, small steps, sometimes to a worse place. For numbers with decimals.",
+    "Start annealing from a small grid (initial = 5), never from one point on a plain.",
+    "tune_bayes() goes where it expects the largest gain, often where it knows least.",
+    "A gain smaller than std_err is no gain. Stop there."
   ],
   "cards": [
     {
-      "id": "tm-160",
-      "topic": "the error on known rows",
-      "title": "Perfect at home",
+      "id": "tm-214",
+      "topic": "burn_in and the number of folds",
+      "title": "Racing needs a long track",
       "data": [],
       "code": [
         "decision_tree(\"regression\",",
-        "    min_n = 2,",
-        "    cost_complexity = 0) |>",
-        "  fit(mpg ~ wt + hp, mtcars) |>",
-        "  augment(mtcars) |>",
-        "  rmse(mpg, .pred)"
+        "    min_n = tune()) |>",
+        "  tune_race_anova(mpg ~ .,",
+        "    vfold_cv(mtcars, 10,",
+        "      repeats = 2),",
+        "    grid = tibble(",
+        "      min_n = c(2, 5, 10, 20)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics(",
+        "    all_configs = TRUE) |>",
+        "  summarise(grid = 4 * 20,",
+        "    race = sum(n))"
       ],
-      "ask": "On folds this tree is wrong by 3.6 miles. By how much on its own training rows?",
-      "right": "0.2",
-      "why": "A flexible model can learn its rows by heart. The error on training rows says how flexible it is, not how good. If both numbers are far apart, make the model simpler. If both are high, it is too simple.",
+      "ask": "A full grid would fit 80 trees. How many does the race fit?",
+      "right": "46",
+      "why": "Nothing is dropped during the burn-in, three folds by default. Out of 5 folds you save two at most, out of 20 folds 17. So a race likes repeats: more folds make the result safer and cost little, because only the good ones run them.",
       "wrong": [
         {
-          "text": "3.6",
+          "text": "12",
           "code": [
-            "decision_tree(\"regression\",",
-            "    min_n = 2,",
-            "    cost_complexity = 0) |>",
-            "  fit_resamples(mpg ~ wt + hp,",
-            "    vfold_cv(mtcars, 5)) |>",
-            "  collect_metrics() |>",
-            "  filter(.metric == \"rmse\") |>",
-            "  transmute(.estimate = mean)"
+            "tibble(race = 4 * 3)"
           ],
-          "why": "3.6 is the error on folds.",
+          "why": "12 would be the burn-in alone. Somebody has to reach the end.",
           "cols": [
-            ".estimate"
+            "race"
           ],
           "rows": [
             [
-              "3.63"
+              "12"
             ]
           ],
           "num": [
@@ -58,29 +57,20 @@
           "groups": []
         },
         {
-          "text": "2.5",
+          "text": "80",
           "code": [
-            "linear_reg() |>",
-            "  fit(mpg ~ wt + hp, mtcars) |>",
-            "  augment(mtcars) |>",
-            "  rmse(mpg, .pred)"
+            "tibble(race = 4 * 20)"
           ],
-          "why": "2.5 is a line on its own rows. On folds it has nearly the same error.",
+          "why": "80 is the full grid.",
           "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
+            "race"
           ],
           "rows": [
             [
-              "rmse",
-              "standard",
-              "2.47"
+              "80"
             ]
           ],
           "num": [
-            false,
-            false,
             true
           ],
           "groups": []
@@ -88,30 +78,33 @@
       ],
       "steps": [
         {
-          "line": 3,
+          "line": 2,
           "note": "",
           "cols": [
-            "model"
+            "engine",
+            "mode"
           ],
           "rows": [
             [
-              "decision_tree"
+              "rpart",
+              "regression"
             ]
           ],
           "num": [
+            false,
             false
           ],
           "groups": []
         },
         {
-          "line": 4,
-          "note": "The tree grows until nearly every car has its own leaf.",
+          "line": 8,
+          "note": "Ten folds, twice: 20 fits for each candidate that reaches the end.",
           "cols": [
-            "leaves"
+            "folds"
           ],
           "rows": [
             [
-              "27"
+              "20"
             ]
           ],
           "num": [
@@ -120,42 +113,36 @@
           "groups": []
         },
         {
-          "line": 5,
-          "note": "The predictions are the cars themselves.",
+          "line": 10,
+          "note": "Each candidate gets its three folds of burn-in, whatever happens.",
           "cols": [
-            "mpg",
-            ".pred",
-            "wt",
-            "hp"
+            "min_n",
+            "mean",
+            "n"
           ],
           "rows": [
             [
-              "21",
-              "21",
-              "2.62",
-              "110"
+              "2",
+              "2.82",
+              "20"
             ],
             [
-              "21",
-              "21",
-              "2.88",
-              "110"
+              "5",
+              "2.91",
+              "16"
             ],
             [
-              "22.8",
-              "22.8",
-              "2.32",
-              "93"
+              "10",
+              "3.61",
+              "7"
             ],
             [
-              "21.4",
-              "21.4",
-              "3.21",
-              "110"
+              "20",
+              "5.21",
+              "3"
             ]
           ],
           "num": [
-            true,
             true,
             true,
             true
@@ -163,23 +150,20 @@
           "groups": []
         },
         {
-          "line": 6,
+          "line": 12,
           "note": "",
           "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
+            "grid",
+            "race"
           ],
           "rows": [
             [
-              "rmse",
-              "standard",
-              "0.17"
+              "80",
+              "46"
             ]
           ],
           "num": [
-            false,
-            false,
+            true,
             true
           ],
           "groups": []
@@ -187,70 +171,32 @@
       ],
       "whatif": [
         {
-          "label": "on folds",
+          "label": "only 5 folds",
           "code": [
             "decision_tree(\"regression\",",
-            "    min_n = 2,",
-            "    cost_complexity = 0) |>",
-            "  fit_resamples(mpg ~ wt + hp,",
-            "    vfold_cv(mtcars, 5)) |>",
-            "  collect_metrics() |>",
-            "  select(.metric, mean, std_err)"
+            "    min_n = tune()) |>",
+            "  tune_race_anova(mpg ~ .,",
+            "    vfold_cv(mtcars, 5),",
+            "    grid = tibble(",
+            "      min_n = c(2, 5, 10, 20)),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics(",
+            "    all_configs = TRUE) |>",
+            "  summarise(grid = 4 * 5,",
+            "    race = sum(n))"
           ],
-          "say": "Cars that the tree has not seen.",
+          "say": "Hardly worth a race.",
           "cols": [
-            ".metric",
-            "mean",
-            "std_err"
+            "grid",
+            "race"
           ],
           "rows": [
             [
-              "rmse",
-              "3.63",
-              "0.62"
-            ],
-            [
-              "rsq",
-              "0.71",
-              "0.11"
+              "20",
+              "16"
             ]
           ],
           "num": [
-            false,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "label": "a line on folds",
-          "code": [
-            "linear_reg() |>",
-            "  fit_resamples(mpg ~ wt + hp,",
-            "    vfold_cv(mtcars, 5)) |>",
-            "  collect_metrics() |>",
-            "  select(.metric, mean, std_err)"
-          ],
-          "say": "The simple model is worse at home and better outside.",
-          "cols": [
-            ".metric",
-            "mean",
-            "std_err"
-          ],
-          "rows": [
-            [
-              "rmse",
-              "2.68",
-              "0.25"
-            ],
-            [
-              "rsq",
-              "0.82",
-              "0.05"
-            ]
-          ],
-          "num": [
-            false,
             true,
             true
           ],
@@ -259,73 +205,40 @@
       ]
     },
     {
-      "id": "tm-014",
-      "topic": "metrics over folds",
-      "title": "A mean of errors is not the error",
-      "data": [
-        {
-          "name": "folds",
-          "cols": [
-            "fold",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "1",
-              "5",
-              "5"
-            ],
-            [
-              "1",
-              "7",
-              "7"
-            ],
-            [
-              "2",
-              "3",
-              "7"
-            ],
-            [
-              "2",
-              "9",
-              "5"
-            ]
-          ],
-          "num": [
-            true,
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
+      "id": "tm-213",
+      "topic": "twins in a race",
+      "title": "Three of them are the same tree",
+      "data": [],
       "code": [
-        "folds |>",
-        "  group_by(fold) |>",
-        "  rmse(eur, .pred) |>",
-        "  summarise(",
-        "    rmse = mean(.estimate))"
+        "decision_tree(\"regression\",",
+        "    cost_complexity = tune()) |>",
+        "  tune_race_anova(mpg ~ .,",
+        "    vfold_cv(mtcars, 10),",
+        "    grid = tibble(",
+        "      cost_complexity =",
+        "        10^-c(10, 7, 4, 0)),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics(",
+        "    all_configs = TRUE) |>",
+        "  transmute(mean, n, power =",
+        "    log10(cost_complexity))"
       ],
-      "ask": "What is rmse?",
-      "right": "2",
-      "why": "It is worked out for each fold, 0 and 4, and then the mean is taken: 2. collect_metrics() of the package tune does the same.",
+      "ask": "Four candidates start. How many of them run on all ten folds?",
+      "right": "3",
+      "why": "The three small values give one and the same tree, so no test can ever part them, and they all run to the end. The default range of cost_complexity() goes down to 10^-10: most of them are twins. Look at a small grid first, then give a tighter range.",
       "wrong": [
         {
-          "text": "2.83",
+          "text": "1",
           "code": [
-            "folds |>",
-            "  rmse(eur, .pred) |>",
-            "  summarise(",
-            "    rmse = mean(.estimate))"
+            "tibble(n = 1)"
           ],
-          "why": "2.83 is the rmse of all four rows together. With folds of the same size it is never smaller than the mean over the folds.",
+          "why": "1 would be a race with a winner. Twins cannot beat each other.",
           "cols": [
-            "rmse"
+            "n"
           ],
           "rows": [
             [
-              "2.83"
+              "1"
             ]
           ],
           "num": [
@@ -336,15 +249,11 @@
         {
           "text": "4",
           "code": [
-            "folds |>",
-            "  group_by(fold) |>",
-            "  rmse(eur, .pred) |>",
-            "  summarise(",
-            "    rmse = max(.estimate))"
+            "tibble(n = 4)"
           ],
-          "why": "4 is the worst fold. The mean hides it.",
+          "why": "4 is a grid. The largest value is clearly worse and goes home.",
           "cols": [
-            "rmse"
+            "n"
           ],
           "rows": [
             [
@@ -359,3561 +268,813 @@
       ],
       "steps": [
         {
-          "line": 1,
-          "note": "The predictions of a cross-validation with two folds.",
-          "cols": [
-            "fold",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "1",
-              "5",
-              "5"
-            ],
-            [
-              "1",
-              "7",
-              "7"
-            ],
-            [
-              "2",
-              "3",
-              "7"
-            ],
-            [
-              "2",
-              "9",
-              "5"
-            ]
-          ],
-          "num": [
-            true,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
           "line": 2,
-          "note": "A metric works inside each group.",
+          "note": "cost_complexity: how much better a tree has to get to be allowed one more split.",
           "cols": [
-            "fold",
-            "eur",
-            ".pred"
+            "engine",
+            "mode"
           ],
           "rows": [
             [
-              "1",
-              "5",
-              "5"
-            ],
-            [
-              "1",
-              "7",
-              "7"
-            ],
-            [
-              "2",
-              "3",
-              "7"
-            ],
-            [
-              "2",
-              "9",
-              "5"
-            ]
-          ],
-          "num": [
-            true,
-            true,
-            true
-          ],
-          "groups": [
-            "fold"
-          ]
-        },
-        {
-          "line": 3,
-          "note": "Fold 1 has no error, fold 2 is wrong by 4 in both rows.",
-          "cols": [
-            "fold",
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "1",
-              "rmse",
-              "standard",
-              "0"
-            ],
-            [
-              "2",
-              "rmse",
-              "standard",
-              "4"
-            ]
-          ],
-          "num": [
-            true,
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 5,
-          "note": "collect_metrics() does the same: it gives the mean over the folds.",
-          "cols": [
-            "rmse"
-          ],
-          "rows": [
-            [
-              "2"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "all rows together",
-          "code": [
-            "folds |>",
-            "  rmse(eur, .pred)"
-          ],
-          "say": "The squares are added up over all rows, so the large errors count more. In tune: collect_predictions(), then rmse().",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rmse",
-              "standard",
-              "2.83"
+              "rpart",
+              "regression"
             ]
           ],
           "num": [
             false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "label": "mae()",
-          "code": [
-            "folds |>",
-            "  mae(eur, .pred)"
-          ],
-          "say": "There are no squares in mae(). With folds of the same size it is the same both ways, here 2.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "2"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "write": {
-        "goal": "only the worst fold and its rmse",
-        "why": "The metric gives one row for each fold, and slice_max() keeps the largest.",
-        "first": [
-          "folds |>"
-        ],
-        "last": [],
-        "indent": "  ",
-        "sep": " |>",
-        "end": "",
-        "steps": 3,
-        "result": {
-          "cols": [
-            "fold",
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "2",
-              "rmse",
-              "standard",
-              "4"
-            ]
-          ],
-          "num": [
-            true,
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        "now": {
-          "cols": [
-            "fold",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "1",
-              "5",
-              "5"
-            ],
-            [
-              "1",
-              "7",
-              "7"
-            ],
-            [
-              "2",
-              "3",
-              "7"
-            ],
-            [
-              "2",
-              "9",
-              "5"
-            ]
-          ],
-          "num": [
-            true,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        "lines": [
-          {
-            "code": [
-              "group_by(fold)"
-            ],
-            "why": ""
-          },
-          {
-            "code": [
-              "rmse(eur, .pred)"
-            ],
-            "why": "Without groups this is one number for all rows."
-          },
-          {
-            "code": [
-              "slice_max(.estimate)"
-            ],
-            "why": "There is no .estimate yet."
-          },
-          {
-            "code": [
-              "slice_max(.estimate, by = fold)"
-            ],
-            "why": "This keeps the largest of each fold, and each fold has only one."
-          }
-        ],
-        "tries": [
-          {
-            "built": [],
-            "line": 0,
-            "ok": true,
-            "done": false,
-            "cols": [
-              "fold",
-              "eur",
-              ".pred"
-            ],
-            "rows": [
-              [
-                "1",
-                "5",
-                "5"
-              ],
-              [
-                "1",
-                "7",
-                "7"
-              ],
-              [
-                "2",
-                "3",
-                "7"
-              ],
-              [
-                "2",
-                "9",
-                "5"
-              ]
-            ],
-            "num": [
-              true,
-              true,
-              true
-            ],
-            "groups": [
-              "fold"
-            ]
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 1,
-            "ok": true,
-            "done": false,
-            "cols": [
-              "fold",
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "1",
-                "rmse",
-                "standard",
-                "0"
-              ],
-              [
-                "2",
-                "rmse",
-                "standard",
-                "4"
-              ]
-            ],
-            "num": [
-              true,
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [
-              0,
-              1
-            ],
-            "line": 2,
-            "ok": true,
-            "done": true,
-            "cols": [
-              "fold",
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "2",
-                "rmse",
-                "standard",
-                "4"
-              ]
-            ],
-            "num": [
-              true,
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [
-              0,
-              1
-            ],
-            "line": 3,
-            "ok": false,
-            "done": false,
-            "cols": [
-              "fold",
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "1",
-                "rmse",
-                "standard",
-                "0"
-              ],
-              [
-                "2",
-                "rmse",
-                "standard",
-                "4"
-              ]
-            ],
-            "num": [
-              true,
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "stop": "there is no column .estimate"
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 3,
-            "ok": false,
-            "done": false,
-            "stop": "can't supply `by` when `.data` is a grouped data frame"
-          },
-          {
-            "built": [],
-            "line": 1,
-            "ok": false,
-            "done": false,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "rmse",
-                "standard",
-                "2.83"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "stop": "there is no column .estimate"
-          },
-          {
-            "built": [],
-            "line": 3,
-            "ok": false,
-            "done": false,
-            "stop": "there is no column .estimate"
-          }
-        ]
-      }
-    },
-    {
-      "id": "tm-089",
-      "topic": "rmse() or mae()",
-      "title": "Two judges, two winners",
-      "data": [
-        {
-          "name": "preds",
-          "cols": [
-            "model",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "A",
-              "20",
-              "23"
-            ],
-            [
-              "A",
-              "30",
-              "33"
-            ],
-            [
-              "A",
-              "40",
-              "43"
-            ],
-            [
-              "B",
-              "20",
-              "20"
-            ],
-            [
-              "B",
-              "30",
-              "30"
-            ],
-            [
-              "B",
-              "40",
-              "48"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "preds |>",
-        "  group_by(model) |>",
-        "  rmse(eur, .pred) |>",
-        "  slice_min(.estimate)"
-      ],
-      "ask": "Which model wins?",
-      "right": "A",
-      "why": "rmse() squares first, so one big miss weighs more than many small ones. For mae() an error of 8 is just eight times an error of 1. Which one is right depends on what a big miss costs you.",
-      "wrong": [
-        {
-          "text": "B",
-          "code": [
-            "preds |>",
-            "  group_by(model) |>",
-            "  mae(eur, .pred) |>",
-            "  slice_min(.estimate)"
-          ],
-          "why": "B wins with mae(): 2.67 to 3.",
-          "cols": [
-            "model",
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "B",
-              "mae",
-              "standard",
-              "2.67"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "A and B",
-          "code": [
-            "preds |>",
-            "  group_by(model) |>",
-            "  rsq(eur, .pred) |>",
-            "  filter(.estimate > 0.9) |>",
-            "  summarise(model = str_flatten(",
-            "    model, \" and \"))"
-          ],
-          "why": "A and B both have an R² over 0.9.",
-          "cols": [
-            "model"
-          ],
-          "rows": [
-            [
-              "A and B"
-            ]
-          ],
-          "num": [
             false
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "A is always 3 off. B is right two times and 8 off once.",
-          "cols": [
-            "model",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "A",
-              "20",
-              "23"
-            ],
-            [
-              "A",
-              "30",
-              "33"
-            ],
-            [
-              "A",
-              "40",
-              "43"
-            ],
-            [
-              "B",
-              "20",
-              "20"
-            ],
-            [
-              "B",
-              "30",
-              "30"
-            ],
-            [
-              "B",
-              "40",
-              "48"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 2,
-          "note": "",
-          "cols": [
-            "model",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "A",
-              "20",
-              "23"
-            ],
-            [
-              "A",
-              "30",
-              "33"
-            ],
-            [
-              "A",
-              "40",
-              "43"
-            ],
-            [
-              "B",
-              "20",
-              "20"
-            ],
-            [
-              "B",
-              "30",
-              "30"
-            ],
-            [
-              "B",
-              "40",
-              "48"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true
-          ],
-          "groups": [
-            "model"
-          ]
-        },
-        {
-          "line": 3,
-          "note": "sqrt(8² / 3) is 4.6.",
-          "cols": [
-            "model",
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "A",
-              "rmse",
-              "standard",
-              "3"
-            ],
-            [
-              "B",
-              "rmse",
-              "standard",
-              "4.62"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 4,
-          "note": "",
-          "cols": [
-            "model",
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "A",
-              "rmse",
-              "standard",
-              "3"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "side by side",
-          "code": [
-            "preds |>",
-            "  group_by(model) |>",
-            "  metric_set(rmse, mae)(",
-            "    eur, .pred) |>",
-            "  pivot_wider(names_from =",
-            "    .metric, values_from =",
-            "    .estimate) |>",
-            "  select(model, rmse, mae)"
-          ],
-          "say": "When they disagree, look at the greatest errors.",
-          "cols": [
-            "model",
-            "rmse",
-            "mae"
-          ],
-          "rows": [
-            [
-              "A",
-              "3",
-              "3"
-            ],
-            [
-              "B",
-              "4.62",
-              "2.67"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "write": {
-        "goal": "the model with the smallest mean error",
-        "why": "mae() counts every euro the same.",
-        "first": [
-          "preds |>",
-          "  group_by(model) |>"
-        ],
-        "last": [
-          "  slice_min(.estimate)"
-        ],
-        "indent": "  ",
-        "sep": " |>",
-        "end": " |>",
-        "steps": 1,
-        "result": {
-          "cols": [
-            "model",
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "B",
-              "mae",
-              "standard",
-              "2.67"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        "now": {
-          "cols": [
-            "model",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "A",
-              "20",
-              "23"
-            ],
-            [
-              "A",
-              "30",
-              "33"
-            ],
-            [
-              "A",
-              "40",
-              "43"
-            ],
-            [
-              "B",
-              "20",
-              "20"
-            ],
-            [
-              "B",
-              "30",
-              "30"
-            ],
-            [
-              "B",
-              "40",
-              "48"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true
-          ],
-          "groups": [
-            "model"
-          ]
-        },
-        "lines": [
-          {
-            "code": [
-              "mae(eur, .pred)"
-            ],
-            "why": ""
-          },
-          {
-            "code": [
-              "rmse(eur, .pred)"
-            ],
-            "why": "The one big miss of B counts too much here."
-          },
-          {
-            "code": [
-              "rsq(eur, .pred)"
-            ],
-            "why": "The smallest R² is the worst one."
-          }
-        ],
-        "tries": [
-          {
-            "built": [],
-            "line": 0,
-            "ok": true,
-            "done": true,
-            "cols": [
-              "model",
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "B",
-                "mae",
-                "standard",
-                "2.67"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 1,
-            "ok": false,
-            "done": false,
-            "cols": [
-              "model",
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "A",
-                "rmse",
-                "standard",
-                "3"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "cols": [
-              "model",
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "B",
-                "rsq",
-                "standard",
-                "0.97"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          }
-        ]
-      }
-    },
-    {
-      "id": "tm-028",
-      "topic": "mape()",
-      "title": "One day without sales",
-      "data": [
-        {
-          "name": "forecast",
-          "cols": [
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "0",
-              "1"
-            ],
-            [
-              "10",
-              "10"
-            ],
-            [
-              "20",
-              "20"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "forecast |>",
-        "  mape(eur, .pred)"
-      ],
-      "ask": "What does mape(), the mean error in per cent, say?",
-      "right": "Inf",
-      "why": "1 euro is infinitely many per cent of 0, and a mean with Inf in it is Inf. Very small sales do the same, only less openly.",
-      "wrong": [
-        {
-          "text": "0.33",
-          "code": [
-            "forecast |>",
-            "  mae(eur, .pred)"
-          ],
-          "why": "0.33 is mae(), the mean error in euros. It has no trouble with zeros.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "0.33"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "0",
-          "code": [
-            "forecast |>",
-            "  filter(eur != 0) |>",
-            "  mape(eur, .pred)"
-          ],
-          "why": "0 comes when the days without sales are left out, and with them the only mistake.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mape",
-              "standard",
-              "0"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "The forecast is wrong by 1 euro on one day and right on the others.",
-          "cols": [
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "0",
-              "1"
-            ],
-            [
-              "10",
-              "10"
-            ],
-            [
-              "20",
-              "20"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 2,
-          "note": "The error is divided by eur, and on the first day this is 0.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mape",
-              "standard",
-              "Inf"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "smape()",
-          "code": [
-            "forecast |>",
-            "  smape(eur, .pred)"
-          ],
-          "say": "It divides by the mean of truth and forecast. At eur = 0 the error is always 200 per cent, however small the mistake was.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "smape",
-              "standard",
-              "66.67"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "label": "over the sum",
-          "code": [
-            "forecast |>",
-            "  summarise(share = 100 *",
-            "    sum(abs(eur - .pred)) /",
-            "    sum(eur))"
-          ],
-          "say": "All errors over all sales: 1 of 30 euros. A share in per cent that no single day can break.",
-          "cols": [
-            "share"
-          ],
-          "rows": [
-            [
-              "3.33"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "write": {
-        "goal": "the mean error in euros",
-        "why": "mae() divides by the number of days, never by the sales.",
-        "first": [
-          "forecast |>"
-        ],
-        "last": [],
-        "indent": "  ",
-        "sep": " |>",
-        "end": "",
-        "steps": 1,
-        "result": {
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "0.33"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        "now": {
-          "cols": [
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "0",
-              "1"
-            ],
-            [
-              "10",
-              "10"
-            ],
-            [
-              "20",
-              "20"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        },
-        "lines": [
-          {
-            "code": [
-              "mae(eur, .pred)"
-            ],
-            "why": ""
-          },
-          {
-            "code": [
-              "mape(eur, .pred)"
-            ],
-            "why": "This divides by the sales of each day."
-          },
-          {
-            "code": [
-              "rmse(eur, .pred)"
-            ],
-            "why": "This is in euros too, but it squares the errors first."
-          }
-        ],
-        "tries": [
-          {
-            "built": [],
-            "line": 0,
-            "ok": true,
-            "done": true,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "mae",
-                "standard",
-                "0.33"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 1,
-            "ok": false,
-            "done": false,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "mape",
-                "standard",
-                "Inf"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "rmse",
-                "standard",
-                "0.58"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          }
-        ]
-      }
-    },
-    {
-      "id": "tm-090",
-      "topic": "mase()",
-      "title": "Worse than yesterday",
-      "data": [
-        {
-          "name": "sales",
-          "cols": [
-            "day",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "1",
-              "50",
-              "52"
-            ],
-            [
-              "2",
-              "52",
-              "54"
-            ],
-            [
-              "3",
-              "53",
-              "55"
-            ],
-            [
-              "4",
-              "55",
-              "57"
-            ],
-            [
-              "5",
-              "56",
-              "58"
-            ]
-          ],
-          "num": [
-            true,
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "sales |>",
-        "  mase(eur, .pred)"
-      ],
-      "ask": "Is the forecast worth it? What does mase() say?",
-      "right": "1.33",
-      "why": "Over 1 means: saying “the same as yesterday” would be better. A series that moves slowly is easy to predict, so a small error or a high R² proves nothing.",
-      "wrong": [
-        {
-          "text": "2",
-          "code": [
-            "sales |>",
-            "  mae(eur, .pred)"
-          ],
-          "why": "2 is the error in euros.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "2"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "3.77",
-          "code": [
-            "sales |>",
-            "  mape(eur, .pred)"
-          ],
-          "why": "3.77 is the error in percent.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mape",
-              "standard",
-              "3.77"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "Every forecast is 2 euros too high. That sounds good: 4 %.",
-          "cols": [
-            "day",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "1",
-              "50",
-              "52"
-            ],
-            [
-              "2",
-              "52",
-              "54"
-            ],
-            [
-              "3",
-              "53",
-              "55"
-            ],
-            [
-              "4",
-              "55",
-              "57"
-            ],
-            [
-              "5",
-              "56",
-              "58"
-            ]
-          ],
-          "num": [
-            true,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 2,
-          "note": "The error divided by the error of “the same as yesterday”, which is 1.5 here.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mase",
-              "standard",
-              "1.33"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "yesterday as a forecast",
-          "code": [
-            "sales |>",
-            "  mutate(.pred = lag(eur)) |>",
-            "  mae(eur, .pred)"
-          ],
-          "say": "This simple rule has an error of 1.5.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "1.5"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "label": "R²",
-          "code": [
-            "sales |>",
-            "  rsq(eur, .pred)"
-          ],
-          "say": "A perfect 1, because the forecast goes up and down with the sales.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rsq",
-              "standard",
-              "1"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ]
-    },
-    {
-      "id": "tm-088",
-      "topic": "metrics from a table of means",
-      "title": "A hundred shops, two rows",
-      "data": [
-        {
-          "name": "shops",
-          "cols": [
-            "size",
-            "n",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "small",
-              "99",
-              "10",
-              "12"
-            ],
-            [
-              "big",
-              "1",
-              "100",
-              "110"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "shops |>",
-        "  mae(eur, .pred)"
-      ],
-      "ask": "What is the mean absolute error?",
-      "right": "6",
-      "why": "A row counts as one, whatever n says. After summarise() the numbers of rows are lost for every metric. case_weights = n gives them back.",
-      "wrong": [
-        {
-          "text": "2.08",
-          "code": [
-            "shops |>",
-            "  mae(eur, .pred,",
-            "    case_weights = n)"
-          ],
-          "why": "2.08 needs case_weights = n.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "2.08"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "2",
-          "code": [
-            "shops |>",
-            "  uncount(n) |>",
-            "  summarise(.estimate = median(",
-            "    abs(eur - .pred)))"
-          ],
-          "why": "2 is the error of nearly every shop.",
-          "cols": [
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "2"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "99 small shops with an error of 2, one big shop with an error of 10.",
-          "cols": [
-            "size",
-            "n",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "small",
-              "99",
-              "10",
-              "12"
-            ],
-            [
-              "big",
-              "1",
-              "100",
-              "110"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 2,
-          "note": "(2 + 10) / 2.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "6"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "uncount()",
-          "code": [
-            "shops |>",
-            "  uncount(n) |>",
-            "  mae(eur, .pred)"
-          ],
-          "say": "The same as with weights: a row for each shop.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "2.08"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "write": {
-        "goal": "the mean error of the 100 shops",
-        "why": "Each row has to count as many times as it has shops.",
-        "first": [
-          "shops |>"
-        ],
-        "last": [],
-        "indent": "  ",
-        "sep": " |>",
-        "end": "",
-        "steps": 1,
-        "result": {
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "2.08"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        "now": {
-          "cols": [
-            "size",
-            "n",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "small",
-              "99",
-              "10",
-              "12"
-            ],
-            [
-              "big",
-              "1",
-              "100",
-              "110"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        "lines": [
-          {
-            "code": [
-              "mae(eur, .pred,",
-              "  case_weights = n)"
-            ],
-            "why": ""
-          },
-          {
-            "code": [
-              "mae(eur, .pred)"
-            ],
-            "why": "Two rows, and the big shop is half of them."
-          },
-          {
-            "code": [
-              "rmse(eur, .pred,",
-              "  case_weights = n)"
-            ],
-            "why": "This squares the errors first."
-          }
-        ],
-        "tries": [
-          {
-            "built": [],
-            "line": 0,
-            "ok": true,
-            "done": true,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "mae",
-                "standard",
-                "2.08"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 1,
-            "ok": false,
-            "done": false,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "mae",
-                "standard",
-                "6"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "rmse",
-                "standard",
-                "2.23"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          }
-        ]
-      }
-    },
-    {
-      "id": "tm-013",
-      "topic": "rsq()",
-      "title": "Twice too big and still 1",
-      "data": [
-        {
-          "name": "forecast",
-          "cols": [
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "1",
-              "2"
-            ],
-            [
-              "2",
-              "4"
-            ],
-            [
-              "3",
-              "6"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "forecast |>",
-        "  rsq(eur, .pred)"
-      ],
-      "ask": "Every forecast is twice too big. What does rsq() say?",
-      "right": "1",
-      "why": "rsq() is the squared correlation. It asks if the points lie on a line, not if they lie on the right line.",
-      "wrong": [
-        {
-          "text": "-6",
-          "code": [
-            "forecast |>",
-            "  rsq_trad(eur, .pred)"
-          ],
-          "why": "-6 is rsq_trad(): 1 minus 14 / 2, the squared errors over the squares around the mean. Below 0 the mean of eur would be the better forecast.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rsq_trad",
-              "standard",
-              "-6"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "0.44",
-          "code": [
-            "forecast |>",
-            "  ccc(eur, .pred)"
-          ],
-          "why": "0.44 is ccc(). It counts both: how straight the line is, and how far it is from the right one.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "ccc",
-              "standard",
-              "0.44"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "eur is the truth, .pred the forecast.",
-          "cols": [
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "1",
-              "2"
-            ],
-            [
-              "2",
-              "4"
-            ],
-            [
-              "3",
-              "6"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 2,
-          "note": "A perfect score for a forecast that is never right.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rsq",
-              "standard",
-              "1"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "100 euros too much",
-          "code": [
-            "forecast |>",
-            "  mutate(.pred = eur + 100) |>",
-            "  rsq(eur, .pred)"
-          ],
-          "say": "Still 1. So look at an error in euros too.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rsq",
-              "standard",
-              "1"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "label": "rmse()",
-          "code": [
-            "forecast |>",
-            "  rmse(eur, .pred)"
-          ],
-          "say": "The error in euros. Here it is as large as the sales themselves.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rmse",
-              "standard",
-              "2.16"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "write": {
-        "goal": "is it better than the mean? (below 0: no)",
-        "why": "rsq_trad() compares the squared errors with those of the mean.",
-        "first": [
-          "forecast |>"
-        ],
-        "last": [],
-        "indent": "  ",
-        "sep": " |>",
-        "end": "",
-        "steps": 1,
-        "result": {
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rsq_trad",
-              "standard",
-              "-6"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        "now": {
-          "cols": [
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "1",
-              "2"
-            ],
-            [
-              "2",
-              "4"
-            ],
-            [
-              "3",
-              "6"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        },
-        "lines": [
-          {
-            "code": [
-              "rsq_trad(eur, .pred)"
-            ],
-            "why": ""
-          },
-          {
-            "code": [
-              "rsq(eur, .pred)"
-            ],
-            "why": "This is the correlation, which does not see that all numbers are too big."
-          },
-          {
-            "code": [
-              "rsq_trad(.pred, eur)"
-            ],
-            "why": "The truth comes first. Here the order matters."
-          },
-          {
-            "code": [
-              "ccc(eur, .pred)"
-            ],
-            "why": "This is between -1 and 1 and does not compare with the mean."
-          }
-        ],
-        "tries": [
-          {
-            "built": [],
-            "line": 0,
-            "ok": true,
-            "done": true,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "rsq_trad",
-                "standard",
-                "-6"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 1,
-            "ok": false,
-            "done": false,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "rsq",
-                "standard",
-                "1"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "rsq_trad",
-                "standard",
-                "-0.75"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 3,
-            "ok": false,
-            "done": false,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "ccc",
-                "standard",
-                "0.44"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          }
-        ]
-      }
-    },
-    {
-      "id": "tm-153",
-      "topic": "rsq() in groups",
-      "title": "It only knows the city",
-      "data": [
-        {
-          "name": "tests",
-          "cols": [
-            "city",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "Rome",
-              "9",
-              "10"
-            ],
-            [
-              "Rome",
-              "10",
-              "9"
-            ],
-            [
-              "Rome",
-              "11",
-              "10"
-            ],
-            [
-              "Oslo",
-              "89",
-              "90"
-            ],
-            [
-              "Oslo",
-              "90",
-              "89"
-            ],
-            [
-              "Oslo",
-              "91",
-              "90"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "tests |>",
-        "  group_by(city) |>",
-        "  rsq(eur, .pred)"
-      ],
-      "ask": "For all six flats R² is 1. What is it within Rome?",
-      "right": "0",
-      "why": "The big difference between the cities fills the whole R². Which flat in Rome is dearer the model does not know at all. Always look at a metric in the groups for which you use the model.",
-      "wrong": [
-        {
-          "text": "1",
-          "code": [
-            "tests |>",
-            "  rsq(eur, .pred)"
-          ],
-          "why": "1 is R² for both cities together.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rsq",
-              "standard",
-              "1"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "-0.5",
-          "code": [
-            "tests |>",
-            "  filter(city == \"Rome\") |>",
-            "  rsq_trad(eur, .pred)"
-          ],
-          "why": "-0.5 is rsq_trad() in Rome: the predictions are worse than the mean of the city.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rsq_trad",
-              "standard",
-              "-0.5"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "Flats in Oslo cost about 90, in Rome about 10.",
-          "cols": [
-            "city",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "Rome",
-              "9",
-              "10"
-            ],
-            [
-              "Rome",
-              "10",
-              "9"
-            ],
-            [
-              "Rome",
-              "11",
-              "10"
-            ],
-            [
-              "Oslo",
-              "89",
-              "90"
-            ],
-            [
-              "Oslo",
-              "90",
-              "89"
-            ],
-            [
-              "Oslo",
-              "91",
-              "90"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 2,
-          "note": "",
-          "cols": [
-            "city",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "Rome",
-              "9",
-              "10"
-            ],
-            [
-              "Rome",
-              "10",
-              "9"
-            ],
-            [
-              "Rome",
-              "11",
-              "10"
-            ],
-            [
-              "Oslo",
-              "89",
-              "90"
-            ],
-            [
-              "Oslo",
-              "90",
-              "89"
-            ],
-            [
-              "Oslo",
-              "91",
-              "90"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true
-          ],
-          "groups": [
-            "city"
-          ]
-        },
-        {
-          "line": 3,
-          "note": "Metrics of yardstick respect the groups: one row for each city.",
-          "cols": [
-            "city",
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "Oslo",
-              "rsq",
-              "standard",
-              "0"
-            ],
-            [
-              "Rome",
-              "rsq",
-              "standard",
-              "0"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "together",
-          "code": [
-            "tests |>",
-            "  rsq(eur, .pred)"
-          ],
-          "say": "Nearly perfect, because of the two cities.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rsq",
-              "standard",
-              "1"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "label": "only the mean",
-          "code": [
-            "tests |>",
-            "  mutate(.pred = mean(eur),",
-            "    .by = city) |>",
-            "  rsq(eur, .pred)"
-          ],
-          "say": "A model that says only the mean of the city is just as good.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rsq",
-              "standard",
-              "1"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "write": {
-        "goal": "R² in each city",
-        "why": "group_by() goes before the metric.",
-        "first": [
-          "tests |>"
-        ],
-        "last": [],
-        "indent": "  ",
-        "sep": " |>",
-        "end": "",
-        "steps": 2,
-        "result": {
-          "cols": [
-            "city",
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "Oslo",
-              "rsq",
-              "standard",
-              "0"
-            ],
-            [
-              "Rome",
-              "rsq",
-              "standard",
-              "0"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        "now": {
-          "cols": [
-            "city",
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "Rome",
-              "9",
-              "10"
-            ],
-            [
-              "Rome",
-              "10",
-              "9"
-            ],
-            [
-              "Rome",
-              "11",
-              "10"
-            ],
-            [
-              "Oslo",
-              "89",
-              "90"
-            ],
-            [
-              "Oslo",
-              "90",
-              "89"
-            ],
-            [
-              "Oslo",
-              "91",
-              "90"
-            ]
-          ],
-          "num": [
-            false,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        "lines": [
-          {
-            "code": [
-              "group_by(city)"
-            ],
-            "why": ""
-          },
-          {
-            "code": [
-              "rsq(eur, .pred)"
-            ],
-            "why": "This is R² for both cities together."
-          },
-          {
-            "code": [
-              "arrange(city)"
-            ],
-            "why": "The order of the rows changes no metric."
-          }
-        ],
-        "tries": [
-          {
-            "built": [],
-            "line": 0,
-            "ok": true,
-            "done": false,
-            "cols": [
-              "city",
-              "eur",
-              ".pred"
-            ],
-            "rows": [
-              [
-                "Rome",
-                "9",
-                "10"
-              ],
-              [
-                "Rome",
-                "10",
-                "9"
-              ],
-              [
-                "Rome",
-                "11",
-                "10"
-              ],
-              [
-                "Oslo",
-                "89",
-                "90"
-              ],
-              [
-                "Oslo",
-                "90",
-                "89"
-              ],
-              [
-                "Oslo",
-                "91",
-                "90"
-              ]
-            ],
-            "num": [
-              false,
-              true,
-              true
-            ],
-            "groups": [
-              "city"
-            ]
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 1,
-            "ok": true,
-            "done": true,
-            "cols": [
-              "city",
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "Oslo",
-                "rsq",
-                "standard",
-                "0"
-              ],
-              [
-                "Rome",
-                "rsq",
-                "standard",
-                "0"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "cols": [
-              "city",
-              "eur",
-              ".pred"
-            ],
-            "rows": [
-              [
-                "Oslo",
-                "89",
-                "90"
-              ],
-              [
-                "Oslo",
-                "90",
-                "89"
-              ],
-              [
-                "Oslo",
-                "91",
-                "90"
-              ],
-              [
-                "Rome",
-                "9",
-                "10"
-              ],
-              [
-                "Rome",
-                "10",
-                "9"
-              ],
-              [
-                "Rome",
-                "11",
-                "10"
-              ]
-            ],
-            "num": [
-              false,
-              true,
-              true
-            ],
-            "groups": [
-              "city"
-            ]
-          },
-          {
-            "built": [],
-            "line": 1,
-            "ok": false,
-            "done": false,
-            "cols": [
-              ".metric",
-              ".estimator",
-              ".estimate"
-            ],
-            "rows": [
-              [
-                "rsq",
-                "standard",
-                "1"
-              ]
-            ],
-            "num": [
-              false,
-              false,
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "cols": [
-              "city",
-              "eur",
-              ".pred"
-            ],
-            "rows": [
-              [
-                "Oslo",
-                "89",
-                "90"
-              ],
-              [
-                "Oslo",
-                "90",
-                "89"
-              ],
-              [
-                "Oslo",
-                "91",
-                "90"
-              ],
-              [
-                "Rome",
-                "9",
-                "10"
-              ],
-              [
-                "Rome",
-                "10",
-                "9"
-              ],
-              [
-                "Rome",
-                "11",
-                "10"
-              ]
-            ],
-            "num": [
-              false,
-              true,
-              true
-            ],
-            "groups": []
-          }
-        ]
-      }
-    },
-    {
-      "id": "tm-155",
-      "topic": "msd()",
-      "title": "Always too high, says a minus",
-      "data": [
-        {
-          "name": "tests",
-          "cols": [
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "10",
-              "14"
-            ],
-            [
-              "20",
-              "26"
-            ],
-            [
-              "30",
-              "33"
-            ],
-            [
-              "40",
-              "47"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "tests |>",
-        "  msd(eur, .pred)"
-      ],
-      "ask": "The predictions are 5 too high on average. What does msd() say?",
-      "right": "-5",
-      "why": "yardstick takes truth minus estimate, so “too high” is a negative number. rmse() and mae() have no sign: they cannot tell a model that is always too high from one that is sometimes too high and sometimes too low. The first is easy to repair.",
-      "wrong": [
-        {
-          "text": "5",
-          "code": [
-            "tests |>",
-            "  mae(eur, .pred)"
-          ],
-          "why": "5 is mae(): how far off, without a direction.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "5"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "0",
-          "code": [
-            "tests |>",
-            "  mutate(.pred = .pred - 5) |>",
-            "  msd(eur, .pred)"
-          ],
-          "why": "0 is msd() after 5 is taken away from each prediction.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "msd",
-              "standard",
-              "0"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "Every prediction is too high.",
-          "cols": [
-            "eur",
-            ".pred"
-          ],
-          "rows": [
-            [
-              "10",
-              "14"
-            ],
-            [
-              "20",
-              "26"
-            ],
-            [
-              "30",
-              "33"
-            ],
-            [
-              "40",
-              "47"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 2,
-          "note": "The mean of truth minus prediction.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "msd",
-              "standard",
-              "-5"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "repaired",
-          "code": [
-            "tests |>",
-            "  mutate(.pred = .pred - 5) |>",
-            "  mae(eur, .pred)"
-          ],
-          "say": "What is left when the direction is gone. Learn the 5 on other rows than the test.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "mae",
-              "standard",
-              "1.5"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        }
-      ]
-    },
-    {
-      "id": "tm-154",
-      "topic": "residuals along a predictor",
-      "title": "Wrong in the same direction",
-      "data": [],
-      "code": [
-        "linear_reg() |>",
-        "  fit(mpg ~ wt, mtcars) |>",
-        "  augment(mtcars) |>",
-        "  mutate(part = ntile(wt, 4)) |>",
-        "  summarise(miss = mean(.resid),",
-        "    .by = part) |>",
-        "  arrange(part)"
-      ],
-      "ask": "Over all cars the mean residual is 0. How large is it in the third of four parts by weight?",
-      "right": "-1.9",
-      "why": "A line through a curve is too low at both ends and too high in the middle. No single score shows that, the mean of the residuals over all rows is always 0. A pattern along a predictor says: here a bend is missing.",
-      "wrong": [
-        {
-          "text": "0",
-          "code": [
-            "linear_reg() |>",
-            "  fit(mpg ~ wt, mtcars) |>",
-            "  augment(mtcars) |>",
-            "  summarise(miss = mean(.resid))"
-          ],
-          "why": "0 is the mean over all cars, in every linear model.",
-          "cols": [
-            "miss"
-          ],
-          "rows": [
-            [
-              "0"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "2.9",
-          "code": [
-            "linear_reg() |>",
-            "  fit(mpg ~ wt, mtcars) |>",
-            "  augment(mtcars) |>",
-            "  summarise(miss = sqrt(mean(",
-            "    .resid^2)))"
-          ],
-          "why": "2.9 is the rmse: the size of the misses, without their sign.",
-          "cols": [
-            "miss"
-          ],
-          "rows": [
-            [
-              "2.95"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "",
-          "cols": [
-            "model"
-          ],
-          "rows": [
-            [
-              "linear_reg"
-            ]
-          ],
-          "num": [
-            false
-          ],
-          "groups": []
-        },
-        {
-          "line": 2,
-          "note": "",
-          "cols": [
-            "term",
-            "estimate"
-          ],
-          "rows": [
-            [
-              "(Intercept)",
-              "37.29"
-            ],
-            [
-              "wt",
-              "-5.34"
-            ]
-          ],
-          "num": [
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 3,
-          "note": ".resid is truth minus prediction.",
-          "cols": [
-            "wt",
-            "mpg",
-            ".pred",
-            ".resid"
-          ],
-          "rows": [
-            [
-              "2.62",
-              "21",
-              "23.28",
-              "-2.28"
-            ],
-            [
-              "2.88",
-              "21",
-              "21.92",
-              "-0.92"
-            ],
-            [
-              "2.32",
-              "22.8",
-              "24.89",
-              "-2.09"
-            ],
-            [
-              "3.21",
-              "21.4",
-              "20.1",
-              "1.3"
-            ]
-          ],
-          "num": [
-            true,
-            true,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 4,
-          "note": "Four parts of eight cars, 1 is the lightest.",
-          "cols": [
-            "wt",
-            "mpg",
-            ".resid",
-            "part"
-          ],
-          "rows": [
-            [
-              "2.62",
-              "21",
-              "-2.28",
-              "2"
-            ],
-            [
-              "2.88",
-              "21",
-              "-0.92",
-              "2"
-            ],
-            [
-              "2.32",
-              "22.8",
-              "-2.09",
-              "1"
-            ],
-            [
-              "3.21",
-              "21.4",
-              "1.3",
-              "2"
-            ]
-          ],
-          "num": [
-            true,
-            true,
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 6,
-          "note": "The lightest and the heaviest cars go farther than the line says, the ones in the middle less far.",
-          "cols": [
-            "part",
-            "miss"
-          ],
-          "rows": [
-            [
-              "2",
-              "-0.47"
-            ],
-            [
-              "1",
-              "1.51"
-            ],
-            [
-              "3",
-              "-1.94"
-            ],
-            [
-              "4",
-              "0.9"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 7,
-          "note": "",
-          "cols": [
-            "part",
-            "miss"
-          ],
-          "rows": [
-            [
-              "1",
-              "1.51"
-            ],
-            [
-              "2",
-              "-0.47"
-            ],
-            [
-              "3",
-              "-1.94"
-            ],
-            [
-              "4",
-              "0.9"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "with a bend",
-          "code": [
-            "linear_reg() |>",
-            "  fit(mpg ~ poly(wt, 2),",
-            "    data = mtcars) |>",
-            "  augment(mtcars) |>",
-            "  mutate(part = ntile(wt, 4)) |>",
-            "  summarise(miss = mean(.resid),",
-            "    .by = part) |>",
-            "  arrange(part)"
-          ],
-          "say": "The ends are better, and the pattern is much weaker.",
-          "cols": [
-            "part",
-            "miss"
-          ],
-          "rows": [
-            [
-              "1",
-              "0.14"
-            ],
-            [
-              "2",
-              "0.37"
-            ],
-            [
-              "3",
-              "-0.81"
-            ],
-            [
-              "4",
-              "0.3"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ]
-    },
-    {
-      "id": "tm-156",
-      "topic": "conf_int or pred_int",
-      "title": "95 %, but not of the cars",
-      "data": [],
-      "code": [
-        "linear_reg() |>",
-        "  fit(mpg ~ wt, mtcars) |>",
-        "  predict(mtcars,",
-        "    type = \"conf_int\") |>",
-        "  bind_cols(mtcars) |>",
-        "  summarise(inside = mean(",
-        "    mpg > .pred_lower &",
-        "      mpg < .pred_upper))"
-      ],
-      "ask": "The interval has a level of 95 %. Which share of the cars lies inside?",
-      "right": "0.44",
-      "why": "conf_int is about the mean of all cars of this weight, and that is known quite well. A single car is spread much wider: type = \"pred_int\". For a promise to one customer you need the second one.",
-      "wrong": [
-        {
-          "text": "0.97",
-          "code": [
-            "linear_reg() |>",
-            "  fit(mpg ~ wt, mtcars) |>",
-            "  predict(mtcars,",
-            "    type = \"pred_int\") |>",
-            "  bind_cols(mtcars) |>",
-            "  summarise(inside = mean(",
-            "    mpg > .pred_lower &",
-            "      mpg < .pred_upper))"
-          ],
-          "why": "0.97 is type = \"pred_int\".",
-          "cols": [
-            "inside"
-          ],
-          "rows": [
-            [
-              "0.97"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "0.47",
-          "code": [
-            "linear_reg() |>",
-            "  fit(mpg ~ wt, mtcars) |>",
-            "  predict(mtcars,",
-            "    type = \"conf_int\",",
-            "    level = 0.99) |>",
-            "  bind_cols(mtcars) |>",
-            "  summarise(inside = mean(",
-            "    mpg > .pred_lower &",
-            "      mpg < .pred_upper))"
-          ],
-          "why": "This is a level of 99 %. Even that does not hold the cars.",
-          "cols": [
-            "inside"
-          ],
-          "rows": [
-            [
-              "0.47"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "",
-          "cols": [
-            "model"
-          ],
-          "rows": [
-            [
-              "linear_reg"
-            ]
-          ],
-          "num": [
-            false
-          ],
-          "groups": []
-        },
-        {
-          "line": 2,
-          "note": "",
-          "cols": [
-            "term",
-            "estimate"
-          ],
-          "rows": [
-            [
-              "(Intercept)",
-              "37.29"
-            ],
-            [
-              "wt",
-              "-5.34"
-            ]
-          ],
-          "num": [
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 4,
-          "note": "An interval of 95 % for each car, about 3 miles wide.",
-          "cols": [
-            ".pred_lower",
-            ".pred_upper"
-          ],
-          "rows": [
-            [
-              "21.99",
-              "24.58"
-            ],
-            [
-              "20.75",
-              "23.09"
-            ],
-            [
-              "23.38",
-              "26.39"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 5,
-          "note": "",
-          "cols": [
-            "mpg",
-            ".pred_lower",
-            ".pred_upper"
-          ],
-          "rows": [
-            [
-              "21",
-              "21.99",
-              "24.58"
-            ],
-            [
-              "21",
-              "20.75",
-              "23.09"
-            ],
-            [
-              "22.8",
-              "23.38",
-              "26.39"
-            ],
-            [
-              "21.4",
-              "19",
-              "21.2"
-            ]
-          ],
-          "num": [
-            true,
-            true,
-            true
           ],
           "groups": []
         },
         {
           "line": 8,
-          "note": "",
+          "note": "All candidates run on three folds first (burn_in = 3). After that the clearly poor ones stop.",
           "cols": [
-            "inside"
+            "folds"
           ],
           "rows": [
             [
-              "0.44"
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            "power",
+            "mean",
+            "n",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "-10",
+              "4.07",
+              "10",
+              "0.45"
+            ],
+            [
+              "-7",
+              "4.07",
+              "10",
+              "0.45"
+            ],
+            [
+              "-4",
+              "4.07",
+              "10",
+              "0.45"
+            ],
+            [
+              "0",
+              "5.96",
+              "5",
+              "1.14"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "n is the number of folds a candidate has seen. power = -7 means 10^-7.",
+          "cols": [
+            "mean",
+            "n",
+            "power"
+          ],
+          "rows": [
+            [
+              "4.07",
+              "10",
+              "-10"
+            ],
+            [
+              "4.07",
+              "10",
+              "-7"
+            ],
+            [
+              "4.07",
+              "10",
+              "-4"
+            ],
+            [
+              "5.96",
+              "5",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a tighter range",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    cost_complexity = tune()) |>",
+            "  tune_race_anova(mpg ~ .,",
+            "    vfold_cv(mtcars, 10),",
+            "    grid = tibble(",
+            "      cost_complexity =",
+            "        10^-c(1.5, 1, 0.5, 0)),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics(",
+            "    all_configs = TRUE) |>",
+            "  transmute(mean, n, power =",
+            "    log10(cost_complexity))"
+          ],
+          "say": "Three different trees now, but with 32 cars ten folds cannot part them. A race drops only what is clearly worse.",
+          "cols": [
+            "mean",
+            "n",
+            "power"
+          ],
+          "rows": [
+            [
+              "4.07",
+              "10",
+              "-1.5"
+            ],
+            [
+              "4.08",
+              "10",
+              "-1"
+            ],
+            [
+              "4.56",
+              "10",
+              "-0.5"
+            ],
+            [
+              "5.96",
+              "5",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-217",
+      "topic": "annealing after a grid",
+      "title": "Between the points of the grid",
+      "data": [],
+      "code": [
+        "linear_reg(penalty = tune()) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  tune_sim_anneal(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    initial = 4, iter = 8,",
+        "    param_info = parameters(",
+        "      penalty(c(-2, 0))),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  mutate(grid = .iter == 0) |>",
+        "  slice_min(mean, by = grid) |>",
+        "  select(grid, penalty, mean)"
+      ],
+      "ask": "The best rmse of the grid is 2.76. By how much do eight more steps improve it?",
+      "right": "0.06",
+      "why": "The step found a better place between two points of the grid, but the gain is much smaller than std_err: nobody would notice it. That is the good use of annealing after a grid: a cheap check that the grid has not missed something large.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "tibble(gain = 0)"
+          ],
+          "why": "0 would be a grid that was perfect already.",
+          "cols": [
+            "gain"
+          ],
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.33",
+          "code": [
+            "linear_reg(penalty = tune()) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  tune_sim_anneal(mpg ~ .,",
+            "    vfold_cv(mtcars, 5),",
+            "    initial = 4, iter = 8,",
+            "    param_info = parameters(",
+            "      penalty(c(-2, 0))),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  slice_min(mean) |>",
+            "  select(penalty, mean, std_err)"
+          ],
+          "why": "This is std_err: how unsure the mean itself is.",
+          "cols": [
+            "penalty",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "0.52",
+              "2.7",
+              "0.33"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "lm",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "glmnet",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "initial = 4: first a small grid. The search starts from its best candidate.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": ".iter 0 is the grid. Then the steps go around, between its points.",
+          "cols": [
+            ".iter",
+            "penalty",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "0",
+              "0.01",
+              "4.05",
+              "0.46"
+            ],
+            [
+              "0",
+              "0.05",
+              "3.34",
+              "0.28"
+            ],
+            [
+              "0",
+              "0.21",
+              "2.95",
+              "0.2"
+            ],
+            [
+              "0",
+              "0.99",
+              "2.76",
+              "0.48"
+            ],
+            [
+              "1",
+              "0.52",
+              "2.7",
+              "0.33"
+            ],
+            [
+              "2",
+              "0.29",
+              "2.82",
+              "0.22"
+            ],
+            [
+              "3",
+              "0.16",
+              "3",
+              "0.19"
+            ],
+            [
+              "4",
+              "0.46",
+              "2.7",
+              "0.31"
+            ],
+            [
+              "5",
+              "0.73",
+              "2.7",
+              "0.4"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            ".iter",
+            "grid",
+            "penalty",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0",
+              "TRUE",
+              "0.01",
+              "4.05"
+            ],
+            [
+              "0",
+              "TRUE",
+              "0.05",
+              "3.34"
+            ],
+            [
+              "0",
+              "TRUE",
+              "0.21",
+              "2.95"
+            ],
+            [
+              "0",
+              "TRUE",
+              "0.99",
+              "2.76"
+            ],
+            [
+              "1",
+              "FALSE",
+              "0.52",
+              "2.7"
+            ],
+            [
+              "2",
+              "FALSE",
+              "0.29",
+              "2.82"
+            ],
+            [
+              "3",
+              "FALSE",
+              "0.16",
+              "3"
+            ],
+            [
+              "4",
+              "FALSE",
+              "0.46",
+              "2.7"
+            ],
+            [
+              "5",
+              "FALSE",
+              "0.73",
+              "2.7"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "",
+          "cols": [
+            ".iter",
+            "grid",
+            "penalty",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0",
+              "TRUE",
+              "0.99",
+              "2.76"
+            ],
+            [
+              "1",
+              "FALSE",
+              "0.52",
+              "2.7"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "The best one of the grid, and the best one of the eight steps.",
+          "cols": [
+            "grid",
+            "penalty",
+            "mean"
+          ],
+          "rows": [
+            [
+              "TRUE",
+              "0.99",
+              "2.76"
+            ],
+            [
+              "FALSE",
+              "0.52",
+              "2.7"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a grid of 11, the same price",
+          "code": [
+            "linear_reg(penalty = tune()) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  tune_grid(mpg ~ .,",
+            "    vfold_cv(mtcars, 5),",
+            "    grid = tibble(penalty =",
+            "      10^seq(-2, 0, 0.2)),",
+            "    metrics = metric_set(rmse)) |>",
+            "  show_best(metric = \"rmse\",",
+            "    n = 2) |>",
+            "  select(penalty, mean, std_err)"
+          ],
+          "say": "Eleven candidates, and the same place. A grid can run on many cores at once, annealing goes step by step.",
+          "cols": [
+            "penalty",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "0.63",
+              "2.69",
+              "0.37"
+            ],
+            [
+              "0.4",
+              "2.71",
+              "0.29"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-215",
+      "topic": "annealing: when worse is accepted",
+      "title": "Worse is allowed, at the start",
+      "data": [],
+      "code": [
+        "tibble(step = c(1, 10, 50),",
+        "    worse_percent = 5) |>",
+        "  mutate(chance = exp(",
+        "    -worse_percent * 0.02 * step))"
+      ],
+      "ask": "The new candidate is 5 % worse. How often does annealing go there all the same, at step 10?",
+      "right": "0.37",
+      "why": "A search that only accepts better candidates gets stuck in the first valley. Annealing walks out of it, often at the start and hardly ever at the end. A smaller cooling_coef in control_sim_anneal() keeps it curious for longer.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "tibble(step = 10, chance = 0)"
+          ],
+          "why": "0 is a search that only goes to better ones.",
+          "cols": [
+            "step",
+            "chance"
+          ],
+          "rows": [
+            [
+              "10",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.9",
+          "code": [
+            "tibble(step = 1, worse = 5) |>",
+            "  mutate(chance = exp(",
+            "    -worse * 0.02 * step))"
+          ],
+          "why": "0.9 is the chance at the first step.",
+          "cols": [
+            "step",
+            "worse",
+            "chance"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0.9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "A new candidate has an error 5 % larger than the one before.",
+          "cols": [
+            "step",
+            "worse_percent"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "10",
+              "5"
+            ],
+            [
+              "50",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The rule of tune_sim_anneal(). 0.02 is its cooling_coef.",
+          "cols": [
+            "step",
+            "worse_percent",
+            "chance"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0.9"
+            ],
+            [
+              "10",
+              "5",
+              "0.37"
+            ],
+            [
+              "50",
+              "5",
+              "0.01"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "cooling_coef = 0.005",
+          "code": [
+            "tibble(step = c(1, 10, 50),",
+            "    worse_percent = 5) |>",
+            "  mutate(chance = exp(-0.005 *",
+            "    worse_percent * step))"
+          ],
+          "say": "It stays curious for much longer.",
+          "cols": [
+            "step",
+            "worse_percent",
+            "chance"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "0.98"
+            ],
+            [
+              "10",
+              "5",
+              "0.78"
+            ],
+            [
+              "50",
+              "5",
+              "0.29"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "20 % worse",
+          "code": [
+            "tibble(step = c(1, 10, 50),",
+            "    worse_percent = 20) |>",
+            "  mutate(chance = exp(",
+            "    -worse_percent * 0.02 * step))"
+          ],
+          "say": "Much worse is accepted only at the very start.",
+          "cols": [
+            "step",
+            "worse_percent",
+            "chance"
+          ],
+          "rows": [
+            [
+              "1",
+              "20",
+              "0.67"
+            ],
+            [
+              "10",
+              "20",
+              "0.02"
+            ],
+            [
+              "50",
+              "20",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-216",
+      "topic": "annealing on whole numbers",
+      "title": "The same tree again and again",
+      "data": [],
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = tune()) |>",
+        "  tune_sim_anneal(mpg ~ .,",
+        "    vfold_cv(mtcars, 3),",
+        "    iter = 10,",
+        "    param_info =",
+        "      parameters(min_n(c(2, 8))),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  summarise(tried = n(),",
+        "    different = n_distinct(min_n))"
+      ],
+      "ask": "One start and ten steps are 11 candidates. How many different values of min_n were tried?",
+      "right": "5",
+      "why": "A step is small, and with whole numbers the neighbour is soon one you have seen. The help page says it: annealing is not the best way for categories and for whole numbers with few values. Use it for penalty, learn_rate and cost_complexity, and a grid here.",
+      "wrong": [
+        {
+          "text": "11",
+          "code": [
+            "tibble(different = 11)"
+          ],
+          "why": "11 would be a new value at each step.",
+          "cols": [
+            "different"
+          ],
+          "rows": [
+            [
+              "11"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "tibble(different = 1)"
+          ],
+          "why": "1 would mean that it never moves.",
+          "cols": [
+            "different"
+          ],
+          "rows": [
+            [
+              "1"
             ]
           ],
           "num": [
@@ -3922,37 +1083,629 @@
           "groups": []
         }
       ],
-      "whatif": [
+      "steps": [
         {
-          "label": "how wide",
-          "code": [
-            "linear_reg() |>",
-            "  fit(mpg ~ wt, mtcars) |>",
-            "  (\\(m) bind_cols(",
-            "    predict(m, tibble(wt = 3),",
-            "      type = \"conf_int\"),",
-            "    predict(m, tibble(wt = 3),",
-            "      type = \"pred_int\"),",
-            "    .name_repair = \\(n) c(\"low\",",
-            "      \"high\", \"low_car\",",
-            "      \"high_car\")))()"
-          ],
-          "say": "For a weight of 3: first the mean of such cars, then a single car.",
+          "line": 2,
+          "note": "",
           "cols": [
-            "low",
-            "high",
-            "low_car",
-            "high_car"
+            "engine",
+            "mode"
           ],
           "rows": [
             [
-              "20.12",
-              "22.38",
-              "14.93",
-              "27.57"
+              "rpart",
+              "regression"
             ]
           ],
           "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "It starts with one candidate and takes ten small steps.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "10"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "Each step goes to a neighbour, not to a new corner.",
+          "cols": [
+            ".iter",
+            "min_n",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0",
+              "4",
+              "3.44"
+            ],
+            [
+              "1",
+              "5",
+              "3.08"
+            ],
+            [
+              "2",
+              "6",
+              "3.08"
+            ],
+            [
+              "3",
+              "7",
+              "3.19"
+            ],
+            [
+              "4",
+              "8",
+              "3.49"
+            ],
+            [
+              "5",
+              "7",
+              "3.19"
+            ],
+            [
+              "6",
+              "6",
+              "3.08"
+            ],
+            [
+              "7",
+              "5",
+              "3.08"
+            ],
+            [
+              "8",
+              "4",
+              "3.44"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "",
+          "cols": [
+            "tried",
+            "different"
+          ],
+          "rows": [
+            [
+              "11",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "cost_complexity instead",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    min_n = 2,",
+            "    cost_complexity = tune()) |>",
+            "  tune_sim_anneal(mpg ~ .,",
+            "    vfold_cv(mtcars, 3),",
+            "    iter = 10,",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  summarise(tried = n(),",
+            "    different = n_distinct(",
+            "      cost_complexity))"
+          ],
+          "say": "Every step is a new value: a number with decimals has no end of neighbours.",
+          "cols": [
+            "tried",
+            "different"
+          ],
+          "rows": [
+            [
+              "11",
+              "11"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-218",
+      "topic": "annealing on a plain",
+      "title": "Thirty steps, and it stops at five",
+      "data": [],
+      "code": [
+        "decision_tree(\"regression\",",
+        "    min_n = 2,",
+        "    cost_complexity = tune()) |>",
+        "  tune_sim_anneal(mpg ~ .,",
+        "    vfold_cv(mtcars, 5),",
+        "    iter = 30,",
+        "    metrics = metric_set(rmse),",
+        "    control = control_sim_anneal(",
+        "      no_improve = 5)) |>",
+        "  collect_metrics() |>",
+        "  transmute(.iter, mean, power =",
+        "    log10(cost_complexity))"
+      ],
+      "ask": "Each step gives the same rmse. What does it tell you?",
+      "right": "the search never left a flat place",
+      "why": "Below 10^-4 nothing cuts this tree back, so all neighbours look alike. A search with small steps cannot see that something is going on far away, and gives up. Start from a small grid (initial = 5), and give a range in which things happen.",
+      "wrong": [
+        {
+          "text": "it has found the best tree",
+          "code": [
+            "tibble(trees = 1)"
+          ],
+          "why": "It has only seen one tree, six times.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "cost_complexity does not matter",
+          "code": [
+            "tibble(trees = 1)"
+          ],
+          "why": "It does, above 10^-4.",
+          "cols": [
+            "trees"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 3,
+          "note": "Its default range goes from 10^-10 to 10^-1.",
+          "cols": [
+            "engine",
+            "mode"
+          ],
+          "rows": [
+            [
+              "rpart",
+              "regression"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "no_improve = 5: stop after five steps without a new best.",
+          "cols": [
+            "steps"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "",
+          "cols": [
+            ".iter",
+            "power",
+            "mean"
+          ],
+          "rows": [
+            [
+              "0",
+              "-9.03",
+              "3"
+            ],
+            [
+              "1",
+              "-7.79",
+              "3"
+            ],
+            [
+              "2",
+              "-6.57",
+              "3"
+            ],
+            [
+              "3",
+              "-5.28",
+              "3"
+            ],
+            [
+              "4",
+              "-5.94",
+              "3"
+            ],
+            [
+              "5",
+              "-7.16",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "power = -6 means 10^-6. The tree is the same everywhere here.",
+          "cols": [
+            ".iter",
+            "mean",
+            "power"
+          ],
+          "rows": [
+            [
+              "0",
+              "3",
+              "-9.03"
+            ],
+            [
+              "1",
+              "3",
+              "-7.79"
+            ],
+            [
+              "2",
+              "3",
+              "-6.57"
+            ],
+            [
+              "3",
+              "3",
+              "-5.28"
+            ],
+            [
+              "4",
+              "3",
+              "-5.94"
+            ],
+            [
+              "5",
+              "3",
+              "-7.16"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a range that matters",
+          "code": [
+            "decision_tree(\"regression\",",
+            "    min_n = 2,",
+            "    cost_complexity = tune()) |>",
+            "  tune_sim_anneal(mpg ~ .,",
+            "    vfold_cv(mtcars, 5),",
+            "    iter = 30,",
+            "    param_info = parameters(",
+            "      cost_complexity(c(-4, 0))),",
+            "    metrics = metric_set(rmse),",
+            "    control = control_sim_anneal(",
+            "      no_improve = 5)) |>",
+            "  collect_metrics() |>",
+            "  summarise(steps = max(.iter),",
+            "    first = first(mean),",
+            "    best = min(mean))"
+          ],
+          "say": "Now there is a slope to feel, and the search goes on for 29 steps.",
+          "cols": [
+            "steps",
+            "first",
+            "best"
+          ],
+          "rows": [
+            [
+              "29",
+              "2.98",
+              "2.93"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-219",
+      "topic": "expected improvement in tune_bayes()",
+      "title": "Not the one that looks best",
+      "data": [
+        {
+          "name": "known",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd"
+          ],
+          "rows": [
+            [
+              "5",
+              "4.05",
+              "0.02"
+            ],
+            [
+              "12",
+              "4.2",
+              "0.1"
+            ],
+            [
+              "38",
+              "4.5",
+              "0.9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "known |>",
+        "  mutate(z = (4 - mean) / sd,",
+        "    improve = sd * dnorm(z) +",
+        "      (4 - mean) * pnorm(z)) |>",
+        "  slice_max(improve)"
+      ],
+      "ask": "The best rmse so far is 4. Which min_n does tune_bayes() try next?",
+      "right": "38",
+      "why": "Close to known points the model is sure that there is nothing to win. Far away it expects worse, but it may be wrong by a lot. So the search visits places nobody knows. exp_improve(trade_off) makes it bolder or more careful.",
+      "wrong": [
+        {
+          "text": "5",
+          "code": [
+            "known |>",
+            "  slice_min(mean)"
+          ],
+          "why": "5 has the best expected rmse, but almost no chance to go below 4.",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd"
+          ],
+          "rows": [
+            [
+              "5",
+              "4.05",
+              "0.02"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "12",
+          "code": [
+            "known |>",
+            "  slice(2)"
+          ],
+          "why": "12 has a chance, but a smaller one.",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd"
+          ],
+          "rows": [
+            [
+              "12",
+              "4.2",
+              "0.1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "What the model of tune_bayes() believes: the rmse it expects, and how unsure it is (sd).",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd"
+          ],
+          "rows": [
+            [
+              "5",
+              "4.05",
+              "0.02"
+            ],
+            [
+              "12",
+              "4.2",
+              "0.1"
+            ],
+            [
+              "38",
+              "4.5",
+              "0.9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "4 is the best rmse so far. improve is the expected improvement, large also when much is unknown.",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd",
+            "z",
+            "improve"
+          ],
+          "rows": [
+            [
+              "5",
+              "4.05",
+              "0.02",
+              "-2.5",
+              "0"
+            ],
+            [
+              "12",
+              "4.2",
+              "0.1",
+              "-2",
+              "0"
+            ],
+            [
+              "38",
+              "4.5",
+              "0.9",
+              "-0.56",
+              "0.16"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd",
+            "z",
+            "improve"
+          ],
+          "rows": [
+            [
+              "38",
+              "4.5",
+              "0.9",
+              "-0.56",
+              "0.16"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "when everything is well known",
+          "code": [
+            "known |>",
+            "  mutate(sd = 0.05,",
+            "    z = (4 - mean) / sd,",
+            "    improve = sd * dnorm(z) +",
+            "      (4 - mean) * pnorm(z)) |>",
+            "  slice_max(improve)"
+          ],
+          "say": "Now the best expected value wins.",
+          "cols": [
+            "min_n",
+            "mean",
+            "sd",
+            "z",
+            "improve"
+          ],
+          "rows": [
+            [
+              "5",
+              "4.05",
+              "0.05",
+              "-1",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
             true,
             true,
             true,

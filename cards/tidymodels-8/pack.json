@@ -2,8 +2,8 @@
   "id": "tidymodels-8",
   "lang": "tidymodels",
   "subject": "Tidymodels",
-  "title": "8 · Choosing, and the last model",
-  "about": "Which candidate wins, how much of a score is luck, and on which rows the last model learns.",
+  "title": "8 · Tuning: what is tried",
+  "about": "Penalties, grids, ranges and what they cost.",
   "packages": [
     "recipes",
     "parsnip",
@@ -16,24 +16,22 @@
     "tibble"
   ],
   "order": [
-    "tm-065",
-    "tm-071",
-    "tm-152",
-    "tm-036",
-    "tm-062",
-    "tm-068",
-    "tm-069",
-    "tm-063",
-    "tm-025",
-    "tm-064",
-    "tm-038"
+    "tm-030",
+    "tm-031",
+    "tm-032",
+    "tm-070",
+    "tm-033",
+    "tm-061",
+    "tm-034",
+    "tm-037",
+    "tm-035"
   ],
   "rules": [
-    "Compare two models fold by fold, on the same folds. Their two means with bars hide the difference.",
-    "Nearly as good and simpler: select_by_one_std_err(). The simplest comes first: degree, but desc(penalty).",
-    "The best of many scores is partly luck. Report the score of the test set.",
-    "Put null_model() beside every score.",
-    "The models of the folds are thrown away. fit_best() learns once more from all training rows.",
-    "The model of last_fit() has not seen the test. Fit once more on all rows before you use it."
+    "mixture = 1 drops columns, mixture = 0 only makes them small.",
+    "A penalty needs columns in the same unit: step_normalize() first.",
+    "The range of penalty() takes powers of 10.",
+    "levels = 3 with two parameters are 9 candidates, times the folds.",
+    "grid = 10 is a wish: whole numbers in a short range give fewer candidates.",
+    "finalize(mtry(), predictors only). One metric at a time: show_best(metric = \"rmse\")."
   ]
 }

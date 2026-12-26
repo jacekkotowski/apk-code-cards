@@ -2,33 +2,38 @@
   "id": "tidymodels-9",
   "lang": "tidymodels",
   "subject": "Tidymodels",
-  "title": "9 · Many models at once",
-  "about": "Workflow sets: every recipe with every model, one ranking. Racing: the poor ones stop early.",
+  "title": "9 · Choosing, and the last model",
+  "about": "Which candidate wins, how much of a score is luck, and on which rows the last model learns.",
   "packages": [
     "recipes",
     "parsnip",
     "workflows",
-    "workflowsets",
     "rsample",
     "yardstick",
     "tune",
-    "finetune",
-    "themis",
+    "dials",
     "broom",
     "tibble"
   ],
   "order": [
-    "tm-141",
-    "tm-142",
-    "tm-143",
-    "tm-144",
-    "tm-145"
+    "tm-065",
+    "tm-071",
+    "tm-152",
+    "tm-036",
+    "tm-062",
+    "tm-068",
+    "tm-069",
+    "tm-063",
+    "tm-025",
+    "tm-064",
+    "tm-038"
   ],
   "rules": [
-    "workflow_set() crosses every recipe with every model. cross = FALSE takes them in pairs.",
-    "rank_results(select_best = TRUE): one line for each workflow, not for each candidate.",
-    "The first metric in metric_set() decides the ranking. Name it: rank_metric = \"rmse\".",
-    "tune_race_anova() stops poor candidates after three folds. It needs more than three.",
-    "The means of stopped candidates come from few folds. Do not compare them."
+    "Compare two models fold by fold, on the same folds. Their two means with bars hide the difference.",
+    "Nearly as good and simpler: select_by_one_std_err(). The simplest comes first: degree, but desc(penalty).",
+    "The best of many scores is partly luck. Report the score of the test set.",
+    "Put null_model() beside every score.",
+    "The models of the folds are thrown away. fit_best() learns once more from all training rows.",
+    "The model of last_fit() has not seen the test. Fit once more on all rows before you use it."
   ]
 }

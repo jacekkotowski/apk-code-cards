@@ -207,57 +207,75 @@
   },
   {
    "file": "tidymodels-6.json",
-   "title": "6 · Dates and time",
-   "cards": 11,
-   "sha256": "5daaf40d52ba0983240fc67f184e7c801e5988e163a120b0f45a86a02ed37572"
+   "title": "6 · embed: many values in one number",
+   "cards": 12,
+   "sha256": "2df2b1c5bc37524fca05bde260182b0c2a9ec4d8c73ff1a2490ecac2888eecc6"
   },
   {
    "file": "tidymodels-7.json",
-   "title": "7 · Tuning: what is tried",
-   "cards": 9,
-   "sha256": "030ef5c95253641ca50dc9996f74104e8a965ac70fdc958851dc9cd0effb69af"
+   "title": "7 · Dates and time",
+   "cards": 11,
+   "sha256": "b97532f82acb042354f5d33bfc5e342e347c0d4bf5d6c10de59757ae41dda413"
   },
   {
    "file": "tidymodels-8.json",
-   "title": "8 · Choosing, and the last model",
-   "cards": 11,
-   "sha256": "18d5e5870b4202020192ddedcd81ad96fa6a10d6d63ac629144aab1495af7ff0"
+   "title": "8 · Tuning: what is tried",
+   "cards": 9,
+   "sha256": "07a569857d332bc3b1af198064a54101d52892e316ddf4ff131f3388b5495bbd"
   },
   {
    "file": "tidymodels-9.json",
-   "title": "9 · Many models at once",
-   "cards": 5,
-   "sha256": "02cfa0bd7dce541ad3c40cc279d6a8454f613e5cfd8882de67254b2cc2f557d5"
+   "title": "9 · Choosing, and the last model",
+   "cards": 11,
+   "sha256": "f7595e6a838dfcff833aaefb718047392b1950c745ea86912254f3a8e32a6296"
   },
   {
    "file": "tidymodels-10.json",
-   "title": "10 · Rare classes",
-   "cards": 11,
-   "sha256": "1f3830f35821328b95fdccfc616bb2c1f0d3926e41bf385b9604eae3a2b65421"
+   "title": "10 · Many models at once",
+   "cards": 5,
+   "sha256": "6468542f225c5391dc61e76c15a592bdd6e0e9fe0669e9926b65d88c6bbbb1d5"
   },
   {
    "file": "tidymodels-11.json",
-   "title": "11 · Evaluation: numbers",
-   "cards": 11,
-   "sha256": "e03cdf9f5eb2f541e481d8481143868980731af40339d5e13a73590999b4699a"
+   "title": "11 · A good model in fewer fits",
+   "cards": 7,
+   "sha256": "734aede7af04651523e70a771e3592efe2b082ad99fe62e625d3f35d8105f752"
   },
   {
    "file": "tidymodels-12.json",
-   "title": "12 · Evaluation: classes and chances",
-   "cards": 12,
-   "sha256": "6608500ba4cf8a5d21c122573d5f3b9bb7a87d2bbdc57ef49a89cbf936fc8f0e"
+   "title": "12 · Tricks that save hours",
+   "cards": 10,
+   "sha256": "cd557147c7643218656c72e127a7449eecdcdcb366796dd4ee4c9ea3d0f8b1cd"
   },
   {
    "file": "tidymodels-13.json",
-   "title": "13 · Explain a model: DALEX",
-   "cards": 9,
-   "sha256": "6ad90780ce11a027da5d8b45ad4fad271bd87c6af0f16ef4b76de5298a73d130"
+   "title": "13 · Rare classes",
+   "cards": 11,
+   "sha256": "dc1427330e9838720045fdbbf550cef181ccc3101a59292a0dbdb4ffd01ac68e"
   },
   {
    "file": "tidymodels-14.json",
-   "title": "14 · Groups without labels: tidyclust",
+   "title": "14 · Evaluation: numbers",
+   "cards": 11,
+   "sha256": "dbb9b1ba0863421273891922917e454b65df384a0a8365d8662c31956c8091f9"
+  },
+  {
+   "file": "tidymodels-15.json",
+   "title": "15 · Evaluation: classes and chances",
+   "cards": 12,
+   "sha256": "d1b407f73e6a9ca1e6a93282bb692054a5c8f4012b0cb2f4bc680ee010408f73"
+  },
+  {
+   "file": "tidymodels-16.json",
+   "title": "16 · Explain a model: DALEX",
+   "cards": 9,
+   "sha256": "cd93531b0b54913578fb361378669bd5a2cff4cb83614771c9544c80f4323618"
+  },
+  {
+   "file": "tidymodels-17.json",
+   "title": "17 · Groups without labels: tidyclust",
    "cards": 10,
-   "sha256": "3db915b3f9d32ae5013c253a04598bb1b9e4bf54376dad9f962813e10a1a41a5"
+   "sha256": "7b9f4b619e979a50f5493f93052ee060d6033f031a02639cef8cf799001a72a5"
   },
   {
    "file": "stats-1.json",
