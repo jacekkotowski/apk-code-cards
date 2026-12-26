@@ -9,4 +9,11 @@ if [ ! -x env/bin/Rscript ]; then
   MAMBA_ROOT_PREFIX="$D/root" bin/micromamba create -y -q -p "$D/env" --file "$L" >&2
   rm -rf root bin mm.tar.bz2
 fi
+# tidyclust is not on conda-forge. It is R code only, so it is built from the source in a few seconds. CRAN moves a file to Archive when a newer version comes.
+if [ ! -d env/lib/R/library/tidyclust ]; then
+  T=tidyclust_0.3.2.tar.gz; C=https://cran.r-project.org/src/contrib
+  curl -fsSL --retry 3 -o $T $C/$T || curl -fsSL --retry 3 -o $T $C/Archive/tidyclust/$T
+  echo "bf4183a6aece284dca31715e7ec1fa0f57dc17f6b52c09c5b2a2379eb0b61472  $T" | sha256sum -c --quiet - >&2
+  PATH="$D/env/bin:$PATH" env/bin/R CMD INSTALL --no-docs --no-test-load $T >&2; rm $T
+fi
 mkdir -p bin; ln -sf ../env/bin/Rscript bin/Rscript; echo "$D/bin"

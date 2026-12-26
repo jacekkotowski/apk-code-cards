@@ -10,7 +10,7 @@ You choose what you study today, and the cards of the others stay away:
 | SQL | 45 | window functions in DuckDB: running totals, ranks and gaps; frames, shares and ties; joins that lose or double rows, `NULL`, `PIVOT`, `ASOF`, recursion |
 | DAX | 24 | `CALCULATE`; two fact tables of different level, such as sales by day and a budget by month |
 | ggplot2 | 28 | what is worked out before anything is drawn; what is new since 3.5 and 4.0; what a picture does to the numbers |
-| Tidymodels | 129 | a study path in 13 numbered stages: splits, recipes, gaps, bins and curves, too many categories, dates and time (timetk), tuning, the last model, workflow sets and racing, rare classes, evaluation (numbers, classes), DALEX |
+| Tidymodels | 139 | a study path in 14 numbered stages: splits, recipes, gaps, bins and curves, too many categories, dates and time (timetk), tuning, the last model, workflow sets and racing, rare classes, evaluation (numbers, classes), DALEX, clusters (tidyclust) |
 | Statistics | 15 | what the numbers of a model say: coefficients, odds, p-values, intervals |
 | plotly | 19 | traces, colours and order; axes, labels and `ggplotly()` |
 | leaflet | 23 | maps: zoom, backgrounds and layers; points, colours, legends, clusters. The land is a plain drawing, not real tiles |

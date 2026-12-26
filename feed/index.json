@@ -254,6 +254,12 @@
    "sha256": "6ad90780ce11a027da5d8b45ad4fad271bd87c6af0f16ef4b76de5298a73d130"
   },
   {
+   "file": "tidymodels-14.json",
+   "title": "14 · Groups without labels: tidyclust",
+   "cards": 10,
+   "sha256": "3db915b3f9d32ae5013c253a04598bb1b9e4bf54376dad9f962813e10a1a41a5"
+  },
+  {
    "file": "stats-1.json",
    "title": "What a model’s numbers say",
    "cards": 15,
