@@ -7,10 +7,10 @@
   ],
   "code": [
     "let",
-    "  Num = Table.AddIndexColumn(runs,",
+    "  I = Table.AddIndexColumn(runs,",
     "    \"i\"),",
-    "  Prev = Table.AddColumn(Num, \"was\",",
-    "    each Num[km]{[i] - 1}?)",
+    "  Prev = Table.AddColumn(I, \"was\",",
+    "    each I[km]{[i] - 1}?)",
     "in Prev"
   ],
   "notes": {
@@ -24,10 +24,10 @@
     {
       "code": [
         "let",
-        "  Num = Table.AddIndexColumn(runs,",
+        "  I = Table.AddIndexColumn(runs,",
         "    \"i\"),",
-        "  Prev = Table.AddColumn(Num, \"was\",",
-        "    each try Num[km]{[i] - 1}",
+        "  Prev = Table.AddColumn(I, \"was\",",
+        "    each try I[km]{[i] - 1}",
         "      otherwise null)",
         "in Prev"
       ],
@@ -36,10 +36,10 @@
     {
       "code": [
         "let",
-        "  Num = Table.AddIndexColumn(runs,",
+        "  I = Table.AddIndexColumn(runs,",
         "    \"i\", 1),",
-        "  Prev = Table.AddColumn(Num, \"was\",",
-        "    each Num[km]{[i] - 1}?)",
+        "  Prev = Table.AddColumn(I, \"was\",",
+        "    each I[km]{[i] - 1}?)",
         "in Prev"
       ],
       "why": "5 is the row itself: the index begins at 1 here, the places of a list at 0."
@@ -50,11 +50,11 @@
       "label": "the row after",
       "code": [
         "let",
-        "  Num = Table.AddIndexColumn(runs,",
+        "  I = Table.AddIndexColumn(runs,",
         "    \"i\"),",
-        "  Next = Table.AddColumn(Num, \"next\",",
-        "    each Num[km]{[i] + 1}?)",
-        "in Next"
+        "  Out = Table.AddColumn(I, \"next\",",
+        "    each I[km]{[i] + 1}?)",
+        "in Out"
       ],
       "say": "At the end ? does its work: the list is too short, and it gives null."
     }
@@ -64,10 +64,10 @@
     "why": "try catches the Error of number -1.",
     "code": [
       "let",
-      "  Num = Table.AddIndexColumn(runs,",
+      "  I = Table.AddIndexColumn(runs,",
       "    \"i\"),",
-      "  Prev = Table.AddColumn(Num, \"was\",",
-      "    each try Num[km]{[i] - 1}",
+      "  Prev = Table.AddColumn(I, \"was\",",
+      "    each try I[km]{[i] - 1}",
       "      otherwise null)",
       "in Prev"
     ],
@@ -78,8 +78,8 @@
     "wrong": [
       {
         "code": [
-          "Prev = Table.AddColumn(Num, \"was\",",
-          "  each Num[km]{[i] - 1}?)"
+          "Prev = Table.AddColumn(I, \"was\",",
+          "  each I[km]{[i] - 1}?)"
         ],
         "why": "? does not help with a negative number."
       }

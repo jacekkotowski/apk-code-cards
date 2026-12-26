@@ -8,7 +8,8 @@
   "code": [
     "let",
     "  Wide = Table.Pivot(sales,",
-    "    {\"Oslo\", \"Rome\"}, \"shop\", \"eur\")",
+    "    {\"Oslo\", \"Rome\"}, \"shop\",",
+    "    \"eur\")",
     "in Wide"
   ],
   "notes": {
@@ -22,8 +23,8 @@
       "code": [
         "let",
         "  Wide = Table.Pivot(sales,",
-        "    {\"Oslo\", \"Rome\"}, \"shop\", \"eur\",",
-        "    List.Sum)",
+        "    {\"Oslo\", \"Rome\"}, \"shop\",",
+        "    \"eur\", List.Sum)",
         "in Wide"
       ],
       "why": "14 needs List.Sum as the fifth argument."
@@ -32,8 +33,8 @@
       "code": [
         "let",
         "  Wide = Table.Pivot(sales,",
-        "    {\"Oslo\", \"Rome\"}, \"shop\", \"eur\",",
-        "    List.Count)",
+        "    {\"Oslo\", \"Rome\"}, \"shop\",",
+        "    \"eur\", List.Count)",
         "in Wide"
       ],
       "why": "2 is List.Count: how many values there were."
@@ -45,8 +46,8 @@
       "code": [
         "let",
         "  Wide = Table.Pivot(sales,",
-        "    {\"Oslo\", \"Rom\"}, \"shop\", \"eur\",",
-        "    List.Sum)",
+        "    {\"Oslo\", \"Rom\"}, \"shop\",",
+        "    \"eur\", List.Sum)",
         "in Wide"
       ],
       "say": "The names are a fixed list. Rom is an empty column, and the sales of Rome are lost without a word."
@@ -58,8 +59,8 @@
     "code": [
       "let",
       "  Wide = Table.Pivot(sales,",
-      "    {\"Oslo\", \"Rome\"}, \"shop\", \"eur\",",
-      "    List.Sum)",
+      "    {\"Oslo\", \"Rome\"}, \"shop\",",
+      "    \"eur\", List.Sum)",
       "in Wide"
     ],
     "lines": [
@@ -70,14 +71,16 @@
       {
         "code": [
           "Wide = Table.Pivot(sales,",
-          "  {\"Oslo\", \"Rome\"}, \"shop\", \"eur\")"
+          "  {\"Oslo\", \"Rome\"}, \"shop\",",
+          "    \"eur\")"
         ],
         "why": "Two values do not go into one cell."
       },
       {
         "code": [
           "Wide = Table.Pivot(sales,",
-          "  {\"Oslo\", \"Rome\"}, \"shop\", \"eur\",",
+          "  {\"Oslo\", \"Rome\"}, \"shop\",",
+          "    \"eur\",",
           "  List.Max)"
         ],
         "why": "This keeps only the largest sale."

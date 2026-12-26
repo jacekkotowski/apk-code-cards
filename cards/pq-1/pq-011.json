@@ -3,11 +3,11 @@
   "topic": "type number as a label",
   "title": "A number that is still a text",
   "setup": [
-    "boxes <- tibble(box = c(\"a\", \"b\", \"c\"), kg = c(\"9\", \"10\", \"25\"))"
+    "bags <- tibble(box = c(\"a\", \"b\", \"c\"), kg = c(\"9\", \"10\", \"25\"))"
   ],
   "code": [
     "let",
-    "  Num = Table.AddColumn(boxes, \"n\",",
+    "  Num = Table.AddColumn(bags, \"n\",",
     "    each [kg], type number),",
     "  Sorted = Table.Sort(Num, \"n\")",
     "in Sorted"
@@ -23,7 +23,7 @@
     {
       "code": [
         "let",
-        "  Num = Table.AddColumn(boxes, \"n\",",
+        "  Num = Table.AddColumn(bags, \"n\",",
         "    each Number.From([kg])),",
         "  Sorted = Table.Sort(Num, \"n\")",
         "in Sorted"
@@ -33,7 +33,7 @@
     {
       "code": [
         "let",
-        "  Num = Table.AddColumn(boxes, \"n\",",
+        "  Num = Table.AddColumn(bags, \"n\",",
         "    each [kg], type number),",
         "  Sorted = Table.Sort(Num,",
         "    {\"n\", Order.Descending})",
@@ -47,7 +47,7 @@
       "label": "a sum",
       "code": [
         "let",
-        "  Num = Table.AddColumn(boxes, \"n\",",
+        "  Num = Table.AddColumn(bags, \"n\",",
         "    each [kg], type number),",
         "  All = Table.Group(Num, {},",
         "    {\"sum\", each List.Sum([n])})",
@@ -57,11 +57,11 @@
     }
   ],
   "write": {
-    "goal": "the boxes from the lightest to the heaviest",
+    "goal": "the bags from the lightest to the heaviest",
     "why": "Number.From() makes a number of each text, and then 9 is the smallest.",
     "code": [
       "let",
-      "  Num = Table.AddColumn(boxes, \"n\",",
+      "  Num = Table.AddColumn(bags, \"n\",",
       "    each Number.From([kg])),",
       "  Sorted = Table.Sort(Num, \"n\")",
       "in Sorted"
@@ -73,14 +73,14 @@
     "wrong": [
       {
         "code": [
-          "Num = Table.AddColumn(boxes, \"n\",",
+          "Num = Table.AddColumn(bags, \"n\",",
           "  each [kg], type number)"
         ],
         "why": "The type is only a label."
       },
       {
         "code": [
-          "Num = Table.AddColumn(boxes, \"n\",",
+          "Num = Table.AddColumn(bags, \"n\",",
           "  each Text.PadStart([kg], 3))"
         ],
         "why": "This sorts well, but the cells are texts with spaces in front."

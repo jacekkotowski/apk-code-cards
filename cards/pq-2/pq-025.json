@@ -7,10 +7,10 @@
   ],
   "code": [
     "let",
-    "  Sums = Table.Group(sales, \"shop\",",
+    "  Sum = Table.Group(sales, \"shop\",",
     "    {\"sum\", each",
     "      List.Sum(sales[eur])})",
-    "in Sums"
+    "in Sum"
   ],
   "notes": {
     "4": "sales[eur] is the column of the whole table."
@@ -22,18 +22,18 @@
     {
       "code": [
         "let",
-        "  Sums = Table.Group(sales, \"shop\",",
+        "  Sum = Table.Group(sales, \"shop\",",
         "    {\"sum\", each List.Sum([eur])})",
-        "in Sums"
+        "in Sum"
       ],
       "why": "12 needs [eur], short for _[eur]: the column of this group."
     },
     {
       "code": [
         "let",
-        "  Sums = Table.Group(sales, \"shop\",",
+        "  Sum = Table.Group(sales, \"shop\",",
         "    {\"sum\", each List.Max([eur])})",
-        "in Sums"
+        "in Sum"
       ],
       "why": "8 is the largest sale of Rome."
     }
@@ -43,10 +43,10 @@
       "label": "the share",
       "code": [
         "let",
-        "  Sums = Table.Group(sales, \"shop\",",
+        "  Sum = Table.Group(sales, \"shop\",",
         "    {\"share\", each List.Sum([eur])",
         "      / List.Sum(sales[eur])})",
-        "in Sums"
+        "in Sum"
       ],
       "say": "Both together are useful: the group divided by the whole."
     }
@@ -56,10 +56,10 @@
     "why": "[eur] is the group, sales[eur] the whole.",
     "code": [
       "let",
-      "  Sums = Table.Group(sales, \"shop\",",
+      "  Sum = Table.Group(sales, \"shop\",",
       "    {\"share\", each List.Sum([eur])",
       "      / List.Sum(sales[eur])})",
-      "in Sums"
+      "in Sum"
     ],
     "lines": [
       2,
@@ -68,7 +68,7 @@
     "wrong": [
       {
         "code": [
-          "Sums = Table.Group(sales, \"shop\",",
+          "Sum = Table.Group(sales, \"shop\",",
           "  {\"share\", each List.Sum([eur])",
           "    / List.Sum([eur])})"
         ],

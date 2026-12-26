@@ -8,8 +8,8 @@
   "code": [
     "let",
     "  Typed = try",
-    "    Table.TransformColumnTypes(price,",
-    "      {\"eur\", type number})",
+    "    Table.TransformColumnTypes(",
+    "      price, {\"eur\", type number})",
     "    otherwise price",
     "in Typed"
   ],
@@ -24,8 +24,8 @@
       "code": [
         "let",
         "  Typed =",
-        "    Table.TransformColumnTypes(price,",
-        "      {\"eur\", type number}),",
+        "    Table.TransformColumnTypes(",
+        "      price, {\"eur\", type number}),",
         "  Safe = Table.ReplaceErrorValues(",
         "    Typed, {\"eur\", 0})",
         "in Safe"
@@ -36,8 +36,8 @@
       "code": [
         "let",
         "  Typed =",
-        "    Table.TransformColumnTypes(price,",
-        "      {\"item\", type text})",
+        "    Table.TransformColumnTypes(",
+        "      price, {\"item\", type text})",
         "in Typed"
       ],
       "why": "n/a is the text as it was: here eur is not converted at all."
@@ -63,8 +63,8 @@
     "code": [
       "let",
       "  Typed =",
-      "    Table.TransformColumnTypes(price,",
-      "      {\"eur\", type number}),",
+      "    Table.TransformColumnTypes(",
+      "      price, {\"eur\", type number}),",
       "  Safe = Table.ReplaceErrorValues(",
       "    Typed, {\"eur\", null})",
       "in Safe"

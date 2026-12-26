@@ -43,8 +43,9 @@
       "label": "every name in small letters",
       "code": [
         "let",
-        "  Feb = Table.TransformColumnNames(",
-        "    feb, Text.Lower),",
+        "  Feb =",
+        "    Table.TransformColumnNames(",
+        "      feb, Text.Lower),",
         "  Year = Table.Combine({jan, Feb})",
         "in Year"
       ],

@@ -70,38 +70,5 @@
       ],
       "say": "With DESC the best one has 0, so the top quarter is < 0.25."
     }
-  ],
-  "write": {
-    "goal": "the share of people with at most this mark",
-    "why": "cume_dist() counts the row itself and its ties too.",
-    "code": [
-      "SELECT id, mark,",
-      "  cume_dist() OVER (",
-      "    ORDER BY mark",
-      "  ) AS p",
-      "FROM exam"
-    ],
-    "lines": [
-      2,
-      4
-    ],
-    "wrong": [
-      {
-        "code": [
-          "percent_rank() OVER (",
-          "  ORDER BY mark",
-          ") AS p"
-        ],
-        "why": "This is the share of the others who are worse."
-      },
-      {
-        "code": [
-          "ntile(5) OVER (",
-          "  ORDER BY mark",
-          ") AS p"
-        ],
-        "why": "This is the number of a group."
-      }
-    ]
-  }
+  ]
 }

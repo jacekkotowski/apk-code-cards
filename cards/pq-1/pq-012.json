@@ -21,9 +21,10 @@
     {
       "code": [
         "let",
-        "  Gaps = Table.ReplaceValue(sold,",
-        "    \"\", null,",
-        "    Replacer.ReplaceValue, {\"shop\"}),",
+        "  Gaps = Table.ReplaceValue(",
+        "    sold, \"\", null,",
+        "    Replacer.ReplaceValue,",
+        "    {\"shop\"}),",
         "  Full = Table.FillDown(Gaps,",
         "    {\"shop\"})",
         "in Full"
@@ -45,9 +46,10 @@
       "label": "only the first step",
       "code": [
         "let",
-        "  Gaps = Table.ReplaceValue(sold,",
-        "    \"\", null,",
-        "    Replacer.ReplaceValue, {\"shop\"})",
+        "  Gaps = Table.ReplaceValue(",
+        "    sold, \"\", null,",
+        "    Replacer.ReplaceValue,",
+        "    {\"shop\"})",
         "in Gaps"
       ],
       "say": "Replacer.ReplaceValue takes whole cells. Replacer.ReplaceText looks for a piece of a text and cannot make null."
@@ -58,16 +60,17 @@
     "why": "First every empty text becomes null, then the gaps are filled.",
     "code": [
       "let",
-      "  Gaps = Table.ReplaceValue(sold,",
-      "    \"\", null,",
-      "    Replacer.ReplaceValue, {\"shop\"}),",
+      "  Gaps = Table.ReplaceValue(",
+      "    sold, \"\", null,",
+      "    Replacer.ReplaceValue,",
+      "    {\"shop\"}),",
       "  Full = Table.FillDown(Gaps,",
       "    {\"shop\"})",
       "in Full"
     ],
     "lines": [
-      5,
-      6
+      6,
+      7
     ],
     "wrong": [
       {

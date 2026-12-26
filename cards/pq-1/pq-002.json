@@ -50,32 +50,5 @@
       ],
       "say": "Table.SelectRows() has no trouble: a row with null as its answer goes, without an error."
     }
-  ],
-  "write": {
-    "goal": "warm, and null where temp is missing",
-    "why": "try catches the error of this one cell, and otherwise says what stands there.",
-    "code": [
-      "let",
-      "  Warm = Table.AddColumn(cities,",
-      "    \"warm\", each try",
-      "      if [temp] > 10",
-      "        then \"yes\" else \"no\"",
-      "      otherwise null)",
-      "in Warm"
-    ],
-    "lines": [
-      2,
-      6
-    ],
-    "wrong": [
-      {
-        "code": [
-          "Warm = Table.AddColumn(cities,",
-          "  \"warm\", each if [temp] > 10",
-          "    then \"yes\" else \"no\")"
-        ],
-        "why": "Without try the error stays in the cell."
-      }
-    ]
-  }
+  ]
 }

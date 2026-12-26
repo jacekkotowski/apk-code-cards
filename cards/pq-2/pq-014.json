@@ -3,11 +3,11 @@
   "topic": "GroupKind.Local",
   "title": "One group for each run",
   "setup": [
-    "lamp <- tibble(hour = 1:4, state = c(\"on\", \"on\", \"off\", \"on\"))"
+    "log <- tibble(h = 1:4, state = c(\"on\", \"on\", \"off\", \"on\"))"
   ],
   "code": [
     "let",
-    "  Runs = Table.Group(lamp, \"state\",",
+    "  Runs = Table.Group(log, \"state\",",
     "    {\"hours\", Table.RowCount},",
     "    GroupKind.Local)",
     "in Runs"
@@ -22,7 +22,7 @@
     {
       "code": [
         "let",
-        "  Runs = Table.Group(lamp, \"state\",",
+        "  Runs = Table.Group(log, \"state\",",
         "    {\"hours\", Table.RowCount})",
         "in Runs"
       ],
@@ -31,8 +31,8 @@
     {
       "code": [
         "let",
-        "  Runs = Table.Group(lamp,",
-        "    {\"hour\", \"state\"},",
+        "  Runs = Table.Group(log,",
+        "    {\"h\", \"state\"},",
         "    {\"hours\", Table.RowCount})",
         "in Runs"
       ],
@@ -44,8 +44,8 @@
       "label": "when each run began",
       "code": [
         "let",
-        "  Runs = Table.Group(lamp, \"state\",",
-        "    {\"from\", each List.Min([hour])},",
+        "  Runs = Table.Group(log, \"state\",",
+        "    {\"from\", each List.Min([h])},",
         "    GroupKind.Local)",
         "in Runs"
       ],
@@ -57,7 +57,7 @@
     "why": "GroupKind.Local keeps the two runs of on apart.",
     "code": [
       "let",
-      "  Runs = Table.Group(lamp, \"state\",",
+      "  Runs = Table.Group(log, \"state\",",
       "    {\"hours\", Table.RowCount},",
       "    GroupKind.Local)",
       "in Runs"
@@ -69,15 +69,15 @@
     "wrong": [
       {
         "code": [
-          "Runs = Table.Group(lamp, \"state\",",
+          "Runs = Table.Group(log, \"state\",",
           "  {\"hours\", Table.RowCount})"
         ],
         "why": "This puts both runs of on together."
       },
       {
         "code": [
-          "Runs = Table.Group(lamp, \"state\",",
-          "  {\"hours\", each List.Max([hour])},",
+          "Runs = Table.Group(log, \"state\",",
+          "  {\"hours\", each List.Max([h])},",
           "  GroupKind.Local)"
         ],
         "why": "This is the last hour of each run, not its length."

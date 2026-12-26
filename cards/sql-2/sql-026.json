@@ -94,14 +94,6 @@
           ") AS change"
         ],
         "why": "On day 1 this is n - 0."
-      },
-      {
-        "code": [
-          "n - lag(n, 0) OVER (",
-          "  ORDER BY day",
-          ") AS change"
-        ],
-        "why": "This goes back no row at all, so it is 0 every day."
       }
     ]
   }

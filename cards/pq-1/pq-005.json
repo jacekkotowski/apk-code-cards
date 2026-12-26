@@ -8,8 +8,9 @@
   "code": [
     "let",
     "  Typed =",
-    "    Table.TransformColumnTypes(runs,",
-    "      {\"day\", type date}, \"en-US\")",
+    "    Table.TransformColumnTypes(",
+    "      runs, {\"day\", type date},",
+    "      \"en-US\")",
     "in Typed"
   ],
   "notes": {
@@ -23,8 +24,9 @@
       "code": [
         "let",
         "  Typed =",
-        "    Table.TransformColumnTypes(runs,",
-        "      {\"day\", type date}, \"en-GB\")",
+        "    Table.TransformColumnTypes(",
+        "      runs, {\"day\", type date},",
+        "      \"en-GB\")",
         "in Typed"
       ],
       "answer": "format(out$day[1], \"%-d %b %Y\")",
@@ -34,8 +36,9 @@
       "code": [
         "let",
         "  Typed =",
-        "    Table.TransformColumnTypes(runs,",
-        "      {\"day\", type text}, \"en-US\")",
+        "    Table.TransformColumnTypes(",
+        "      runs, {\"day\", type text},",
+        "      \"en-US\")",
         "in Typed"
       ],
       "why": "This is the text as it was. type text changes nothing."
@@ -47,8 +50,9 @@
       "code": [
         "let",
         "  Typed =",
-        "    Table.TransformColumnTypes(runs,",
-        "      {\"day\", type date}, \"en-US\"),",
+        "    Table.TransformColumnTypes(",
+        "      runs, {\"day\", type date},",
+        "      \"en-US\"),",
         "  Good = Table.RemoveRowsWithErrors(",
         "    Typed)",
         "in Good"
@@ -62,8 +66,9 @@
     "code": [
       "let",
       "  Typed =",
-      "    Table.TransformColumnTypes(runs,",
-      "      {\"day\", type date}, \"en-GB\")",
+      "    Table.TransformColumnTypes(",
+      "      runs, {\"day\", type date},",
+      "      \"en-GB\")",
       "in Typed"
     ],
     "lines": [
@@ -74,8 +79,9 @@
       {
         "code": [
           "Typed =",
-          "  Table.TransformColumnTypes(runs,",
-          "    {\"day\", type date}, \"en-US\")"
+          "  Table.TransformColumnTypes(",
+          "    runs, {\"day\", type date},",
+          "    \"en-US\")"
         ],
         "why": "en-US reads the month first."
       }

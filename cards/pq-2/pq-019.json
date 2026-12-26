@@ -8,8 +8,9 @@
   "code": [
     "let",
     "  Long =",
-    "    Table.UnpivotOtherColumns(plan,",
-    "      {\"shop\"}, \"month\", \"eur\")",
+    "    Table.UnpivotOtherColumns(",
+    "      plan, {\"shop\"},",
+    "      \"month\", \"eur\")",
     "in Long"
   ],
   "notes": {
@@ -22,12 +23,14 @@
     {
       "code": [
         "let",
-        "  Full = Table.ReplaceValue(plan,",
-        "    null, 0, Replacer.ReplaceValue,",
+        "  Full = Table.ReplaceValue(",
+        "    plan, null, 0,",
+        "    Replacer.ReplaceValue,",
         "    {\"Jan\", \"Feb\"}),",
         "  Long =",
-        "    Table.UnpivotOtherColumns(Full,",
-        "      {\"shop\"}, \"month\", \"eur\")",
+        "    Table.UnpivotOtherColumns(",
+        "      Full, {\"shop\"},",
+        "      \"month\", \"eur\")",
         "in Long"
       ],
       "why": "4 needs a value in every cell first, for example 0."
@@ -48,10 +51,12 @@
       "code": [
         "let",
         "  Long =",
-        "    Table.UnpivotOtherColumns(plan,",
-        "      {\"shop\"}, \"month\", \"eur\"),",
+        "    Table.UnpivotOtherColumns(",
+        "      plan, {\"shop\"},",
+        "      \"month\", \"eur\"),",
         "  Wide = Table.Pivot(Long,",
-        "    {\"Jan\", \"Feb\"}, \"month\", \"eur\")",
+        "    {\"Jan\", \"Feb\"}, \"month\",",
+        "    \"eur\")",
         "in Wide"
       ],
       "say": "Pivoted again the gap comes back. A shop with nothing but gaps would not."
@@ -62,22 +67,25 @@
     "why": "What is filled before cannot be dropped.",
     "code": [
       "let",
-      "  Full = Table.ReplaceValue(plan,",
-      "    null, 0, Replacer.ReplaceValue,",
+      "  Full = Table.ReplaceValue(",
+      "    plan, null, 0,",
+      "    Replacer.ReplaceValue,",
       "    {\"Jan\", \"Feb\"}),",
       "  Long =",
-      "    Table.UnpivotOtherColumns(Full,",
-      "      {\"shop\"}, \"month\", \"eur\")",
+      "    Table.UnpivotOtherColumns(",
+      "      Full, {\"shop\"},",
+      "      \"month\", \"eur\")",
       "in Long"
     ],
     "lines": [
       2,
-      4
+      5
     ],
     "wrong": [
       {
         "code": [
-          "Full = Table.FillDown(plan, {\"Feb\"})"
+          "Full = Table.FillDown(plan,",
+          "  {\"Feb\"})"
         ],
         "why": "Oslo is the first row, nothing stands above it."
       }

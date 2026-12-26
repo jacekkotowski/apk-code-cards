@@ -8,11 +8,11 @@
   "code": [
     "let",
     "  Typed =",
-    "    Table.TransformColumnTypes(price,",
-    "      {\"eur\", type number}),",
+    "    Table.TransformColumnTypes(",
+    "      price, {\"eur\", type number}),",
     "  All = Table.Group(Typed, {}, {",
-    "    {\"n\", Table.RowCount},",
-    "    {\"sum\", each List.Sum([eur])}})",
+    "    {\"n\", Table.RowCount}, {\"sum\",",
+    "      each List.Sum([eur])}})",
     "in All"
   ],
   "notes": {
@@ -27,13 +27,13 @@
       "code": [
         "let",
         "  Typed =",
-        "    Table.TransformColumnTypes(price,",
-        "      {\"eur\", type number}),",
-        "  Good = Table.RemoveRowsWithErrors(",
+        "    Table.TransformColumnTypes(",
+        "      price, {\"eur\", type number}),",
+        "  Ok = Table.RemoveRowsWithErrors(",
         "    Typed),",
-        "  All = Table.Group(Good, {}, {",
-        "    {\"n\", Table.RowCount},",
-        "    {\"sum\", each List.Sum([eur])}})",
+        "  All = Table.Group(Ok, {}, {",
+        "    {\"n\", Table.RowCount}, {\"sum\",",
+        "      each List.Sum([eur])}})",
         "in All"
       ],
       "why": "This needs Table.RemoveRowsWithErrors() first. Jam is not counted then either."
@@ -42,13 +42,13 @@
       "code": [
         "let",
         "  Typed =",
-        "    Table.TransformColumnTypes(price,",
-        "      {\"eur\", type number}),",
-        "  Good = Table.ReplaceErrorValues(",
+        "    Table.TransformColumnTypes(",
+        "      price, {\"eur\", type number}),",
+        "  Ok = Table.ReplaceErrorValues(",
         "    Typed, {\"eur\", null}),",
-        "  All = Table.Group(Good, {}, {",
-        "    {\"n\", Table.RowCount},",
-        "    {\"sum\", each List.Sum([eur])}})",
+        "  All = Table.Group(Ok, {}, {",
+        "    {\"n\", Table.RowCount}, {\"sum\",",
+        "      each List.Sum([eur])}})",
         "in All"
       ],
       "why": "This needs Table.ReplaceErrorValues() with null: jam is counted, and the sum passes over it."
@@ -60,8 +60,8 @@
       "code": [
         "let",
         "  Typed =",
-        "    Table.TransformColumnTypes(price,",
-        "      {\"eur\", type number}),",
+        "    Table.TransformColumnTypes(",
+        "      price, {\"eur\", type number}),",
         "  Dear = Table.SelectRows(Typed,",
         "    each [eur] > 2)",
         "in Dear"

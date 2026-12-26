@@ -71,38 +71,5 @@
       ],
       "say": "With five rows only the groups 1 to 5 exist. The best one is in group 5, not 10."
     }
-  ],
-  "write": {
-    "goal": "halves in which equal marks stay together",
-    "why": "percent_rank() is the same for equal marks.",
-    "code": [
-      "SELECT id, mark,",
-      "  CASE WHEN percent_rank() OVER (",
-      "    ORDER BY mark) <= 0.5",
-      "    THEN 1 ELSE 2 END AS half",
-      "FROM exam"
-    ],
-    "lines": [
-      2,
-      4
-    ],
-    "wrong": [
-      {
-        "code": [
-          "CASE WHEN ntile(2) OVER (",
-          "  ORDER BY mark) <= 0.5",
-          "  THEN 1 ELSE 2 END AS half"
-        ],
-        "why": "ntile() gives 1 or 2, never 0.5 or less."
-      },
-      {
-        "code": [
-          "CASE WHEN rank() OVER (",
-          "  ORDER BY mark) <= 0.5",
-          "  THEN 1 ELSE 2 END AS half"
-        ],
-        "why": "rank() begins at 1, so nobody is at 0.5 or less."
-      }
-    ]
-  }
+  ]
 }

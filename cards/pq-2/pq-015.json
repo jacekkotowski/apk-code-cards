@@ -8,7 +8,7 @@
   "code": [
     "let",
     "  Ranked = Table.AddColumn(runs,",
-    "    \"place\", each Table.RowCount(",
+    "    \"rank\", each Table.RowCount(",
     "      Table.SelectRows(runs,",
     "        each [km] >= [km])))",
     "in Ranked"
@@ -17,14 +17,14 @@
     "5": "[km] >= [km] is true in every row, so all three are counted."
   },
   "ask": "Ben ran the most. What is his place?",
-  "answer": "out$place[out$who == \"Ben\"]",
+  "answer": "out$rank[out$who == \"Ben\"]",
   "why": "each is short for (_) =>, and [km] for _[km]. The inner each hides the outer one, so both [km] are of the same row.",
   "wrong": [
     {
       "code": [
         "let",
         "  Ranked = Table.AddColumn(runs,",
-        "    \"place\", (r) => Table.RowCount(",
+        "    \"rank\", (r) => Table.RowCount(",
         "      Table.SelectRows(runs,",
         "        each [km] >= r[km])))",
         "in Ranked"
@@ -35,7 +35,7 @@
       "code": [
         "let",
         "  Ranked = Table.AddColumn(runs,",
-        "    \"place\", (r) => Table.RowCount(",
+        "    \"rank\", (r) => Table.RowCount(",
         "      Table.SelectRows(runs,",
         "        each [km] > r[km])))",
         "in Ranked"
@@ -49,38 +49,11 @@
       "code": [
         "let",
         "  Ranked = Table.AddRankColumn(",
-        "    runs, \"place\",",
+        "    runs, \"rank\",",
         "    {\"km\", Order.Descending})",
         "in Ranked"
       ],
       "say": "There is a function for it. It also sorts the table."
     }
-  ],
-  "write": {
-    "goal": "the place of each runner",
-    "why": "r is the outer row, [km] is of the inner one.",
-    "code": [
-      "let",
-      "  Ranked = Table.AddColumn(runs,",
-      "    \"place\", (r) => Table.RowCount(",
-      "      Table.SelectRows(runs,",
-      "        each [km] >= r[km])))",
-      "in Ranked"
-    ],
-    "lines": [
-      2,
-      5
-    ],
-    "wrong": [
-      {
-        "code": [
-          "Ranked = Table.AddColumn(runs,",
-          "  \"place\", each Table.RowCount(",
-          "    Table.SelectRows(runs,",
-          "      each [km] >= [km])))"
-        ],
-        "why": "Both [km] are of the inner row."
-      }
-    ]
-  }
+  ]
 }

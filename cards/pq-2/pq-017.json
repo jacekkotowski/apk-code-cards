@@ -3,12 +3,12 @@
   "topic": "a join and null",
   "title": "Two gaps are a pair",
   "setup": [
-    "orders <- tibble(id = c(1, 2, NA), item = c(\"tea\", \"jam\", \"milk\"))",
+    "buys <- tibble(id = c(1, 2, NA), item = c(\"tea\", \"jam\", \"milk\"))",
     "prices <- tibble(key = c(1, NA), eur = c(4, 9))"
   ],
   "code": [
     "let",
-    "  Both = Table.Join(orders, \"id\",",
+    "  Both = Table.Join(buys, \"id\",",
     "    prices, \"key\")",
     "in Both"
   ],
@@ -22,7 +22,7 @@
     {
       "code": [
         "let",
-        "  Known = Table.SelectRows(orders,",
+        "  Known = Table.SelectRows(buys,",
         "    each [id] <> null),",
         "  Both = Table.Join(Known, \"id\",",
         "    prices, \"key\")",
@@ -33,7 +33,7 @@
     {
       "code": [
         "let",
-        "  Both = Table.Join(orders, \"id\",",
+        "  Both = Table.Join(buys, \"id\",",
         "    prices, \"key\",",
         "    JoinKind.LeftOuter)",
         "in Both"
@@ -47,7 +47,7 @@
       "code": [
         "let",
         "  Both = Table.Join(",
-        "    Table.Combine({orders, orders}),",
+        "    Table.Combine({buys, buys}),",
         "    \"id\", prices, \"key\")",
         "in Both"
       ],
@@ -55,11 +55,11 @@
     }
   ],
   "write": {
-    "goal": "only orders whose id has a price",
+    "goal": "only buys whose id has a price",
     "why": "Without the gaps null cannot match null.",
     "code": [
       "let",
-      "  Known = Table.SelectRows(orders,",
+      "  Known = Table.SelectRows(buys,",
       "    each [id] <> null),",
       "  Both = Table.Join(Known, \"id\",",
       "    prices, \"key\")",
@@ -72,13 +72,13 @@
     "wrong": [
       {
         "code": [
-          "Known = Table.Distinct(orders)"
+          "Known = Table.Distinct(buys)"
         ],
         "why": "No row is there twice, and the gap stays."
       },
       {
         "code": [
-          "Known = Table.SelectRows(orders,",
+          "Known = Table.SelectRows(buys,",
           "  each [id] = null)"
         ],
         "why": "These are only the gaps."

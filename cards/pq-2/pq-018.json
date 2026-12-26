@@ -24,8 +24,8 @@
       "code": [
         "let",
         "  Num =",
-        "    Table.TransformColumnTypes(items,",
-        "      {\"id\", type number}),",
+        "    Table.TransformColumnTypes(",
+        "      items, {\"id\", type number}),",
         "  Both = Table.Join(Num, \"id\",",
         "    prices, \"key\",",
         "    JoinKind.LeftOuter)",
@@ -37,10 +37,11 @@
       "code": [
         "let",
         "  Txt =",
-        "    Table.TransformColumnTypes(prices,",
-        "      {\"key\", type text}),",
+        "    Table.TransformColumnTypes(",
+        "      prices, {\"key\", type text}),",
         "  Both = Table.Join(items, \"id\",",
-        "    Txt, \"key\", JoinKind.LeftOuter)",
+        "    Txt, \"key\",",
+        "    JoinKind.LeftOuter)",
         "in Both"
       ],
       "why": "1 comes with texts on both sides: \"02\" is not \"2\"."
@@ -64,8 +65,8 @@
     "code": [
       "let",
       "  Num =",
-      "    Table.TransformColumnTypes(items,",
-      "      {\"id\", type number}),",
+      "    Table.TransformColumnTypes(",
+      "      items, {\"id\", type number}),",
       "  Both = Table.Join(Num, \"id\",",
       "    prices, \"key\")",
       "in Both"

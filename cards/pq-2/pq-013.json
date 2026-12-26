@@ -24,9 +24,9 @@
     {
       "code": [
         "let",
-        "  Sorted = Table.Buffer(Table.Sort(",
-        "    sales,",
-        "    {\"eur\", Order.Descending})),",
+        "  Sorted = Table.Buffer(",
+        "    Table.Sort(sales,",
+        "      {\"eur\", Order.Descending})),",
         "  Best = Table.Distinct(Sorted,",
         "    \"shop\")",
         "in Best"
@@ -50,9 +50,9 @@
       "label": "Table.Group()",
       "code": [
         "let",
-        "  Best = Table.Group(sales, \"shop\",",
+        "  Top = Table.Group(sales, \"shop\",",
         "    {\"eur\", each List.Max([eur])})",
-        "in Best"
+        "in Top"
       ],
       "say": "Without any sort: ask for the largest of each group."
     },
@@ -60,11 +60,11 @@
       "label": "the first of a sorted group",
       "code": [
         "let",
-        "  Sorted = Table.Sort(sales,",
+        "  Desc = Table.Sort(sales,",
         "    {\"eur\", Order.Descending}),",
-        "  Best = Table.Group(Sorted, \"shop\",",
+        "  Top = Table.Group(Desc, \"shop\",",
         "    {\"first\", each [eur]{0}})",
-        "in Best"
+        "in Top"
       ],
       "say": "The same trap: the group has its rows in the old order."
     }

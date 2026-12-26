@@ -7,15 +7,17 @@
   ],
   "code": [
     "let",
-    "  Feb = Table.AddColumn(bills, \"due\",",
-    "    each Date.AddMonths([day], 1)),",
-    "  Mar = Table.AddColumn(Feb, \"next\",",
-    "    each Date.AddMonths([due], 1))",
+    "  Feb = Table.AddColumn(bills,",
+    "    \"due\", each",
+    "      Date.AddMonths([day], 1)),",
+    "  Mar = Table.AddColumn(Feb,",
+    "    \"next\", each",
+    "      Date.AddMonths([due], 1))",
     "in Mar"
   ],
   "notes": {
-    "3": "There is no 31 February, so it is the last day of the month.",
-    "5": "A month after 28 February is 28 March."
+    "4": "There is no 31 February, so it is the last day of the month.",
+    "7": "A month after 28 February is 28 March."
   },
   "ask": "A bill of 31 January, and month after month a new one. What is next?",
   "answer": "format(out$`next`, \"%-d %b\")",
@@ -24,10 +26,12 @@
     {
       "code": [
         "let",
-        "  Feb = Table.AddColumn(bills, \"due\",",
-        "    each Date.AddMonths([day], 1)),",
-        "  Mar = Table.AddColumn(Feb, \"next\",",
-        "    each Date.AddMonths([day], 2))",
+        "  Feb = Table.AddColumn(bills,",
+        "    \"due\", each",
+        "      Date.AddMonths([day], 1)),",
+        "  Mar = Table.AddColumn(Feb,",
+        "    \"next\", each",
+        "      Date.AddMonths([day], 2))",
         "in Mar"
       ],
       "why": "31 Mar needs both steps from the first day: Date.AddMonths([day], 2)."
@@ -35,10 +39,12 @@
     {
       "code": [
         "let",
-        "  Feb = Table.AddColumn(bills, \"due\",",
-        "    each Date.AddDays([day], 30)),",
-        "  Mar = Table.AddColumn(Feb, \"next\",",
-        "    each Date.AddDays([due], 30))",
+        "  Feb = Table.AddColumn(bills,",
+        "    \"due\", each",
+        "      Date.AddDays([day], 30)),",
+        "  Mar = Table.AddColumn(Feb,",
+        "    \"next\", each",
+        "      Date.AddDays([due], 30))",
         "in Mar"
       ],
       "why": "1 Apr comes from two times 30 days."

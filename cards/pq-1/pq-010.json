@@ -34,7 +34,8 @@
         "let",
         "  Named = Table.AddColumn(team,",
         "    \"name\", each",
-        "      [first] & \"-\" & ([last] ?? \"\"))",
+        "      [first] & \"-\"",
+        "        & ([last] ?? \"\"))",
         "in Named"
       ],
       "why": "Ben- comes from ?? \"\": the gap is filled, but the sign before it stays."
