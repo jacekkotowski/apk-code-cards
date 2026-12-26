@@ -1,6 +1,6 @@
 # Shared by the temporary scripts: the functions of tests/smoke.sh, pictures as text in the log, buttons by their exact text, and a card by a word.
 P=pl.codecards; F=0
-grep '^net() ' tests/smoke.sh > h.sh; sed -n '/^dump()/,/^tap()/p' tests/smoke.sh | sed '$d' >> h.sh; sed -n '/^tap()/,/F=1; fi; }$/p' tests/smoke.sh >> h.sh; . ./h.sh
+grep -E '^(net\(\)|H=)' tests/smoke.sh > h.sh; sed -n '/^dump()/,/^tap()/p' tests/smoke.sh | sed '$d' >> h.sh; sed -n '/^tap()/,/F=1; fi; }$/p' tests/smoke.sh >> h.sh; . ./h.sh
 pic() { sleep 1; adb exec-out screencap -p > p.png; echo "PICTURE $1 $(stat -c %s p.png)"; base64 -w 3000 p.png; echo "END $1"; }
 back() { adb shell input keyevent 4; sleep 1; }
 start() { adb shell am start -W -n $P/.MainActivity > /dev/null; sleep 2; }; again() { adb shell am force-stop $P; start; }

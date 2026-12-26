@@ -20,9 +20,10 @@ PY
 find_text() { local i b; for i in $(seq 15); do dump; b=$(where "$1"); [ -n "$b" ] && { echo "$b"; return; }; sleep 2; done; }
 screen() { python3 -c "import xml.etree.ElementTree as E;print('  on the screen:',[n.get('text') or n.get('content-desc') for n in E.parse('smoke_ui.xml').getroot().iter('node') if n.get('text') or n.get('content-desc')])"; }
 see() { if [ -n "$(find_text "$1")" ]; then echo "seen: $1"; else echo "NOT SEEN: $1"; screen; F=1; fi; }
+H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); down() { adb shell input swipe 100 $((H*3/4)) 100 $((H/3)) 400; sleep 1; }
 # Taps it; scrolls down first when it is at or below the edge. What stays in its place after a scroll is a fixed button: tapped there.
-tap() { local b old= k H; H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); find_text "$1" > /dev/null
-  for k in 1 2 3 4 5; do b=$(where "$1"); [ -n "$b" ] && { [ "${b#* }" -lt $((H-90)) ] || [ "$b" = "$old" ]; } && break; old=$b; adb shell input swipe 100 $((H*3/4)) 100 $((H/3)) 400; sleep 1; dump; done
+tap() { local b old= k; find_text "$1" > /dev/null
+  for k in 1 2 3 4 5; do b=$(where "$1"); [ -n "$b" ] && { [ "${b#* }" -lt $((H-90)) ] || [ "$b" = "$old" ]; } && break; old=$b; down; dump; done
   if [ -n "$b" ]; then adb shell input tap $b; sleep 1; echo "tapped: $1"; else echo "NOT FOUND: $1"; screen; F=1; fi; }
 net disable none; adb install -r CodeCards.apk || exit 1
 adb logcat -c; start() { adb shell am start -W -n $P/.MainActivity | grep -i -E 'error|status'; }; shot() { adb exec-out screencap -p > smoke_$1.png; }; back() { adb shell input keyevent 4; sleep 1; }
@@ -40,9 +41,8 @@ tap 'mutate\(total = sum\(amount\)\)'; see 'Not yet\. .*the goal has 2\.'; shot 
 tap 'group_by\(store\)'; see 'grouped by store'; tap 'summarise\(total = sum\(amount\)\)'; see '✓ group_by\(\) makes .*'; shot written; tap 'Back to the list'; back
 # Another language: only its own cards, and it is still chosen after a restart. A chart is drawn, a report has its relationship.
 tap 'ggplot2'; see "$(inside ggplot2) new"; see 'What is worked out first.*'; shot study; adb shell am force-stop $P; start; see 'Start ggplot2: 5 cards'
-tap 'Look up.*'; tap 'First the logs, then the mean.*'; see 'The chart'; shot chart; back; back
-tap 'DAX'; tap 'Two fact tables.*'; see '.*two fact tables, no relationship.*'; shot topic; back
-tap 'Look up.*'; tap 'The same number in every row.*'; tap 'Ask me this card'; see 'Product 1 → \* Sales, by Item'; shot dax; back; back; back; tap 'Tidyverse'; see "$((IN-2)) new"
+tap 'Look up.*'; tap 'First the logs, then the mean.*'; see 'Ask me this card'; down; see 'The chart'; shot chart; back; back
+tap 'DAX'; tap 'Two fact tables.*'; shot topic; tap '.*two fact tables, no relationship.*'; see 'Product 1 → \* Sales, by Item'; shot dax; back; back; tap 'Tidyverse'; see "$((IN-2)) new"
 tap 'New idea.*'; see 'Open GitHub to send it'; shot idea; back
 tap 'More.*'; shot more; net enable '[0-9]'; tap 'Check for new cards.*'; see '(No new cards yet|[0-9]+ new cards? arrived)'; tap 'OK'
 tap 'Copilot token.*'; see 'Save token'
