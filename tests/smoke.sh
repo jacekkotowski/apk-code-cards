@@ -25,7 +25,7 @@ PY
 find_text() { local i b; for i in $(seq 15); do dump; b=$(where "$1"); [ -n "$b" ] && { echo "$b"; return; }; sleep 2; done; }
 screen() { python3 -c "import xml.etree.ElementTree as E;print('  on the screen:',[n.get('text') or n.get('content-desc') for n in E.parse('smoke_ui.xml').getroot().iter('node') if n.get('text') or n.get('content-desc')])"; }
 see() { if [ -n "$(find_text "$1")" ]; then echo "seen: $1"; else echo "NOT SEEN: $1"; screen; F=1; fi; }
-H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); down() { adb shell input swipe 100 $((H*3/4)) 100 $((H/3)) 1500; sleep 1; }   # slowly, or a long list rolls on past the card
+H=$(adb shell wm size | sed 's/.*x//' | tr -dc 0-9); down() { adb shell input swipe 100 $((H*3/4)) 100 $((H/3)) 1500; sleep 2; }   # slowly, or a long list rolls on past the card
 # Taps it; scrolls down first when it is at or below the edge. What stays in its place after a scroll is a fixed button: tapped there.
 tap() { local b old= k; find_text "$1" > /dev/null
   for k in 1 2 3 4 5; do b=$(where "$1"); [ -n "$b" ] && { [ "${b#* }" -lt $((H-90)) ] || [ "$b" = "$old" ]; } && break; old=$b; down; dump; done
@@ -47,7 +47,7 @@ tap 'group_by\(store\)'; see 'grouped by store'; tap 'summarise\(total = sum\(am
 # Another language: only its own cards, and it is still chosen after a restart. A chart is drawn, a report has its relationship.
 tap 'ggplot2'; see "$(new ggplot2)"; see 'What is worked out first.*'; shot study; adb shell am force-stop $P; start; see 'Start ggplot2: 5 cards'
 tap 'Look up.*'; tap 'First the logs, then the mean.*'; see 'Ask me this card'; down; see 'The chart'; shot chart; back; back
-tap 'DAX'; tap 'Two fact tables.*'; shot topic; tap '.*two fact tables, no relationship.*'; see 'Product 1 → \* Sales, by Item'; shot dax; back; back; tap 'Power Query'; see 'Gaps, types and errors.*'; tap 'Look up.*'; tap 'Counted, but not added.*'; see 'Ask me this card'; down; see 'Error'; shot m; back; back; tap 'Tidyverse'; see "$(new Tidyverse 2)"
+tap 'DAX'; tap 'Two fact tables.*'; shot topic; tap '.*two fact tables, no relationship.*'; see 'Product 1 → \* Sales, by Item'; shot dax; back; back; tap 'Power Query'; see 'Gaps, types and errors.*'; tap 'Look up.*'; tap 'An error in one cell.*'; see 'Ask me this card'; [ -n "$(find_text Error)" ] || down; see 'Error'; shot m; back; back; tap 'Tidyverse'; see "$(new Tidyverse 2)"
 tap 'New idea.*'; see 'Open GitHub to send it'; shot idea; back
 tap 'More.*'; shot more; net enable '[0-9]'; tap 'Check for new cards.*'; see '(No new cards yet|[0-9]+ new cards? arrived)'; tap 'OK'
 tap 'Copilot token.*'; see 'Save token'
