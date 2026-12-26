@@ -9,8 +9,8 @@
     "minute"
   ],
   "code": [
-    "WITH c AS (SELECT minute, minute",
-    "  - lag(minute) OVER (",
+    "WITH c AS (SELECT minute,",
+    "  minute - lag(minute) OVER (",
     "    ORDER BY minute) > 10 AS new",
     "  FROM clicks)",
     "SELECT minute,",
@@ -71,8 +71,8 @@
     },
     {
       "code": [
-        "WITH c AS (SELECT minute, minute",
-        "  - lag(minute) OVER (",
+        "WITH c AS (SELECT minute,",
+        "  minute - lag(minute) OVER (",
         "    ORDER BY minute) > 10 AS new",
         "  FROM clicks)",
         "SELECT minute,",

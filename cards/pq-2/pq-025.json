@@ -73,6 +73,13 @@
           "    / List.Sum([eur])})"
         ],
         "why": "The group divided by itself is 1."
+      },
+      {
+        "code": [
+          "Sum = Table.Group(sales, \"shop\",",
+          "  {\"share\", each List.Sum([eur])})"
+        ],
+        "why": "This is the sum, not yet divided by the whole."
       }
     ]
   }

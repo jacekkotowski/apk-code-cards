@@ -77,23 +77,32 @@
     "why": "The default may be a column: n - n is 0.",
     "code": [
       "SELECT day,",
-      "  n - lag(n, 1, n) OVER (",
-      "    ORDER BY day",
-      "  ) AS change",
-      "FROM stock"
+      "  n - lag(n, 1, n) OVER w AS diff",
+      "FROM stock",
+      "WINDOW w AS (ORDER BY day)"
     ],
     "lines": [
       2,
-      4
+      2
     ],
     "wrong": [
       {
         "code": [
-          "n - lag(n, 1, 0) OVER (",
-          "  ORDER BY day",
-          ") AS change"
+          "n - lag(n, 1, 0) OVER w AS diff"
         ],
         "why": "On day 1 this is n - 0."
+      },
+      {
+        "code": [
+          "n - lag(n, 0) OVER w AS diff"
+        ],
+        "why": "This goes back no row at all, so it is 0 every day."
+      },
+      {
+        "code": [
+          "n - lag(n) OVER w AS diff"
+        ],
+        "why": "Without a default day 1 has nothing to compare with."
       }
     ]
   }

@@ -54,32 +54,5 @@
       ],
       "say": "Replacer.ReplaceValue takes whole cells. Replacer.ReplaceText looks for a piece of a text."
     }
-  ],
-  "write": {
-    "goal": "a shop in every row",
-    "why": "First every empty text becomes null, then the gaps are filled.",
-    "code": [
-      "let",
-      "  Gaps = Table.ReplaceValue(",
-      "    sold, \"\", null,",
-      "    Replacer.ReplaceValue,",
-      "    {\"shop\"}),",
-      "  Full = Table.FillDown(Gaps,",
-      "    {\"shop\"})",
-      "in Full"
-    ],
-    "lines": [
-      6,
-      7
-    ],
-    "wrong": [
-      {
-        "code": [
-          "Full = Table.SelectRows(Gaps,",
-          "  each [shop] <> null)"
-        ],
-        "why": "This takes out the rows with gaps."
-      }
-    ]
-  }
+  ]
 }

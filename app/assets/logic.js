@@ -160,7 +160,7 @@
   /** Code -> pieces [{t: kind, s: text}] for colouring. The pieces joined are the line, unchanged. */
   const WORDS = { // words with a meaning of their own; a word right before a ( is a function
     R: /^(TRUE|FALSE|NA|NULL|if|else|function|for|in)$/,
-    SQL: /^(SELECT|DISTINCT|FROM|WHERE|GROUP|BY|HAVING|WINDOW|QUALIFY|ORDER|OVER|PARTITION|ROWS|RANGE|GROUPS|BETWEEN|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT|ROW|EXCLUDE|TIES|IGNORE|NULLS|FIRST|LAST|FILTER|INTERVAL|DAY|DESC|ASC|AS|AND|OR|NOT|IN|IS|NULL|CASE|WHEN|THEN|ELSE|END|JOIN|LEFT|ON|USING|LIMIT)$/,
+    SQL: /^(WITH|SELECT|DISTINCT|FROM|WHERE|GROUP|BY|HAVING|WINDOW|QUALIFY|ORDER|OVER|PARTITION|ROWS|RANGE|GROUPS|BETWEEN|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT|ROW|EXCLUDE|TIES|IGNORE|NULLS|FIRST|LAST|FILTER|INTERVAL|DAY|DESC|ASC|AS|AND|OR|NOT|IN|IS|NULL|CASE|WHEN|THEN|ELSE|END|JOIN|LEFT|ON|USING|LIMIT)$/,
     DAX: /^(VAR|RETURN|IN|ASC|DESC|BOTH|NONE|ONEWAY)$/,
     M: /^(let|in|each|if|then|else|try|otherwise|and|or|not|is|as|type|true|false|null|error)$/ };
   const PARTS = {}; // a comment, a text, a sign, a name in brackets (DAX: Sales[Amount], M: [Amount] and #"Sorted Rows"), a word, a number
