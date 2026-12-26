@@ -47,7 +47,7 @@ tap 'group_by\(store\)'; see 'grouped by store'; tap 'summarise\(total = sum\(am
 # Another language: only its own cards, and it is still chosen after a restart. A chart is drawn, a report has its relationship.
 tap 'ggplot2'; see "$(new ggplot2)"; see 'What is worked out first.*'; shot study; adb shell am force-stop $P; start; see 'Start ggplot2: 5 cards'
 tap 'Look up.*'; tap 'First the logs, then the mean.*'; see 'Ask me this card'; down; see 'The chart'; shot chart; back; back
-tap 'DAX'; tap 'Two fact tables.*'; shot topic; tap '.*two fact tables, no relationship.*'; see 'Product 1 → \* Sales, by Item'; shot dax; back; back; tap 'Tidyverse'; see "$(new Tidyverse 2)"
+tap 'DAX'; tap 'Two fact tables.*'; shot topic; tap '.*two fact tables, no relationship.*'; see 'Product 1 → \* Sales, by Item'; shot dax; back; back; tap 'Power Query'; tap 'Gaps, types and errors.*'; tap 'Counted, but not added.*'; see 'Ask me this card'; see 'Error'; shot m; back; back; tap 'Tidyverse'; see "$(new Tidyverse 2)"
 tap 'New idea.*'; see 'Open GitHub to send it'; shot idea; back
 tap 'More.*'; shot more; net enable '[0-9]'; tap 'Check for new cards.*'; see '(No new cards yet|[0-9]+ new cards? arrived)'; tap 'OK'
 tap 'Copilot token.*'; see 'Save token'

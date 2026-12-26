@@ -7,17 +7,18 @@ You choose what you study today, and the cards of the others stay away:
 | Subject | Cards | About |
 |---|---|---|
 | Tidyverse | 76 | dplyr, tidyr, stringr, joins, window functions, moving windows (slider), factors (forcats), lists (purrr) |
-| SQL | 15 | window functions in DuckDB |
+| SQL | 29 | window functions in DuckDB: running totals, ranks and gaps; frames, shares and ties |
 | DAX | 24 | `CALCULATE`; two fact tables of different level, such as sales by day and a budget by month |
 | ggplot2 | 28 | what is worked out before anything is drawn; what is new since 3.5 and 4.0; what a picture does to the numbers |
 | Tidymodels | 27 | recipes, metrics, splits, silent defaults |
 | plotly | 19 | traces, colours and order; axes, labels and `ggplotly()` |
+| Power Query | 25 | M: `null`, types and errors; order, groups and joins (needs app 0.6) |
 
-They are about what surprises somebody who already uses these languages. Every result shown, including the wrong choices and every wrong line, comes from running the code: in R, in DuckDB, and in the engine of Power BI. How: [docs/languages.md](docs/languages.md).
+They are about what surprises somebody who already uses these languages. Every result shown, including the wrong choices and every wrong line, comes from running the code: in R, in DuckDB, and in the engines of Power BI and Power Query. How: [docs/languages.md](docs/languages.md).
 
 ## How it works
 
-- `cards/<pack>/`: the cards, one JSON file each ([format](cards/FORMAT.md)). `cards/run.R` runs them, with an engine for each language (`cards/engines.R`); `bash cards/feed.sh` puts the packs in `feed/`. DAX runs only on Windows: `.github/workflows/dax.yml` does it, `bash cards/dax.sh` fetches the results.
+- `cards/<pack>/`: the cards, one JSON file each ([format](cards/FORMAT.md)). `cards/run.R` runs them, with an engine for each language (`cards/engines.R`); `bash cards/feed.sh` puts the packs in `feed/`. DAX and Power Query run only on Windows: `.github/workflows/dax.yml` and `m.yml` do it, `bash cards/dax.sh` fetches the results.
 - `feed/`: the packs an installed app downloads from the main branch, checked by SHA-256 (`feed/index.json`). The packs in `app/assets/packs/` are the ones inside the app.
 - `app/`: the app. A WebView page (`index.html`, `app.js`, `logic.js`) and a small Java bridge for the progress file, backup and sharing.
 - Progress is kept under each card's permanent id, so new cards and versions never erase it.

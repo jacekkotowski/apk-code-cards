@@ -87,7 +87,7 @@
     const cells = []; for (const [j, c] of goal.cols.entries()) for (let i = 0; i < all; i++) { const a = mine.rows[i][mine.cols.indexOf(c)], b = goal.rows[i][j]; if (a !== b) cells.push([MISSING.test(a), c + ' is ' + a + (i >= n ? ' in the total' : n > 1 ? ' in row ' + (i + 1) : '') + ', the goal has ' + b + '.']); }
     return (cells.find(x => !x[0]) || cells[0] || [0, 'The columns stand in another order.'])[1]; // a missing value may only mean that a later line fills it
   }
-  const MISSING = /^(NA|NULL|blank)$/; // in R, SQL and DAX
+  const MISSING = /^(NA|NULL|blank|null)$/; // in R, SQL, DAX and M
   /** A backup file's text -> progress, or an error in words. Only known fields are kept. */
   function readBackup(text) {
     let o; try { o = JSON.parse(text); } catch (e) { return { error: 'This file is not a Code Cards backup.' }; }
@@ -133,7 +133,7 @@
    * never break the page; without a sound "write" it is only read. A result is a table, `svg` (a picture, first the number of one in the pack; `says`: a warning) or `words`. */
   function readPack(text) {
     let o; try { o = JSON.parse(text); } catch (e) { return []; }
-    if (!o || !(o.format === 1 || o.format === 2) || !Array.isArray(o.cards)) return [];
+    if (!o || ![1, 2, 3].includes(o.format) || !Array.isArray(o.cards)) return [];
     const str = x => typeof x === 'string', strs = x => Array.isArray(x) && x.length > 0 && x.every(str), pics = Array.isArray(o.pictures) ? o.pictures : [];
     const pack = { id: String(o.id || ''), title: String(o.title || ''), about: str(o.about) ? o.about : '', rules: strs(o.rules) ? o.rules : [] }, subject = str(o.subject) ? o.subject : 'Tidyverse', lang = str(o.lang) ? o.lang : 'R';
     const tab = t => { // is it a result that can be drawn?
@@ -160,10 +160,11 @@
   /** Code -> pieces [{t: kind, s: text}] for colouring. The pieces joined are the line, unchanged. */
   const WORDS = { // words with a meaning of their own; a word right before a ( is a function
     R: /^(TRUE|FALSE|NA|NULL|if|else|function|for|in)$/,
-    SQL: /^(SELECT|DISTINCT|FROM|WHERE|GROUP|BY|HAVING|WINDOW|QUALIFY|ORDER|OVER|PARTITION|ROWS|RANGE|GROUPS|BETWEEN|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT|ROW|EXCLUDE|TIES|IGNORE|NULLS|FIRST|LAST|FILTER|INTERVAL|DAY|DESC|ASC|AS|AND|OR|NOT|IN|IS|NULL|CASE|WHEN|THEN|ELSE|END|JOIN|LEFT|ON|USING|LIMIT)$/,
-    DAX: /^(VAR|RETURN|IN|ASC|DESC|BOTH|NONE|ONEWAY)$/ };
-  const PARTS = {}; // a comment, a text, a sign, a name in brackets (only DAX: Sales[Amount]), a word, a number
-  for (const [lang, note, name] of [['R', '#', '(?!)'], ['SQL', '--', '(?!)'], ['DAX', '(?://|--)', '\\[[^\\]]*\\]']]) PARTS[lang] = new RegExp('(' + note + '.*$)|("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')|(\\|>|<-|~)|(' + name + ')|([A-Za-z.][\\w.]*)|(\\d+(?:\\.\\d+)?)', 'g');
+    SQL: /^(WITH|SELECT|DISTINCT|FROM|WHERE|GROUP|BY|HAVING|WINDOW|QUALIFY|ORDER|OVER|PARTITION|ROWS|RANGE|GROUPS|BETWEEN|UNBOUNDED|PRECEDING|FOLLOWING|CURRENT|ROW|EXCLUDE|TIES|IGNORE|NULLS|FIRST|LAST|FILTER|INTERVAL|DAY|DESC|ASC|AS|AND|OR|NOT|IN|IS|NULL|CASE|WHEN|THEN|ELSE|END|JOIN|LEFT|ON|USING|LIMIT)$/,
+    DAX: /^(VAR|RETURN|IN|ASC|DESC|BOTH|NONE|ONEWAY)$/,
+    M: /^(let|in|each|if|then|else|try|otherwise|and|or|not|is|as|type|true|false|null|error)$/ };
+  const PARTS = {}; // a comment, a text, a sign, a name in brackets (DAX: Sales[Amount], M: [Amount] and #"Sorted Rows"), a word, a number
+  for (const [lang, note, name] of [['R', '#', '(?!)'], ['SQL', '--', '(?!)'], ['DAX', '(?://|--)', '\\[[^\\]]*\\]'], ['M', '//', '\\[\\w+\\]|#"[^"]*"']]) PARTS[lang] = new RegExp('(' + note + '.*$)|("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')|(\\|>|<-|~|=>)|(' + name + ')|(#?[A-Za-z_.][\\w.]*)|(\\d+(?:\\.\\d+)?)', 'g');
   function tokens(line, lang) {
     lang = PARTS[lang] ? lang : 'R'; const out = []; let at = 0;
     for (const m of line.matchAll(PARTS[lang])) {
