@@ -1,0 +1,3170 @@
+{
+  "format": 2,
+  "id": "tidymodels-7",
+  "lang": "tidymodels",
+  "title": "Tuning, step by step",
+  "subject": "Tidymodels",
+  "about": "What is tried, which candidate wins, on which rows the last model learns, and how much of a score is luck.",
+  "rules": [
+    "grid = 10 is a wish: whole numbers in a short range give fewer candidates.",
+    "In select_by_one_std_err() the simplest model comes first: degree, but desc(penalty).",
+    "The models of the folds are thrown away. fit_best() learns once more from all training rows.",
+    "The best of many scores is partly luck. Report the score of the test set.",
+    "Compare models on the same folds, and with a model that always says the mean.",
+    "With dates the training rows have to be older than the test rows: sliding_period(), rolling_origin()."
+  ],
+  "cards": [
+    {
+      "id": "tm-061",
+      "topic": "grid = 10",
+      "title": "Ten were asked for",
+      "data": [],
+      "code": [
+        "recipe(mpg ~ wt, data = mtcars) |>",
+        "  step_poly(wt,",
+        "    degree = tune()) |>",
+        "  workflow(linear_reg()) |>",
+        "  tune_grid(vfold_cv(mtcars, 5),",
+        "    grid = 10,",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  select(degree, mean, n)"
+      ],
+      "ask": "How many different degrees were tried?",
+      "right": "3",
+      "why": "degree() goes from 1 to 3 by default, in whole numbers, and there is no fourth one to try. There is no warning. When you want more, give the values yourself: tibble(degree = 1:6).",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "recipe(mpg ~ wt, data = mtcars) |>",
+            "  step_poly(wt,",
+            "    degree = tune()) |>",
+            "  workflow(linear_reg()) |>",
+            "  tune_grid(vfold_cv(mtcars, 5),",
+            "    grid = tibble(degree = 1:6),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  select(degree, mean, n)"
+          ],
+          "why": "6 needs your own grid: tibble(degree = 1:6).",
+          "cols": [
+            "degree",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "3.36",
+              "5"
+            ],
+            [
+              "2",
+              "2.73",
+              "5"
+            ],
+            [
+              "3",
+              "3.07",
+              "5"
+            ],
+            [
+              "4",
+              "3.49",
+              "5"
+            ],
+            [
+              "5",
+              "3.82",
+              "5"
+            ],
+            [
+              "6",
+              "8.06",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "grid_random(penalty(),",
+            "    size = 10)"
+          ],
+          "why": "10 is what you get when the parameter is no whole number, such as penalty().",
+          "cols": [
+            "penalty"
+          ],
+          "rows": [
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0.12"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0.1"
+            ],
+            [
+              "0.28"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0"
+            ],
+            [
+              "0"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "mtcars has 32 cars: wt is the weight, mpg how far they go.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "How many bends the curve may have is left open.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 7,
+          "note": "grid = 10 lets tune choose ten candidates. It found three.",
+          "cols": [
+            "fold",
+            "models"
+          ],
+          "rows": [
+            [
+              "Fold1",
+              "3"
+            ],
+            [
+              "Fold2",
+              "3"
+            ],
+            [
+              "Fold3",
+              "3"
+            ],
+            [
+              "Fold4",
+              "3"
+            ],
+            [
+              "Fold5",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "degree",
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "1",
+              "rmse",
+              "3.36"
+            ],
+            [
+              "2",
+              "rmse",
+              "2.73"
+            ],
+            [
+              "3",
+              "rmse",
+              "3.07"
+            ]
+          ],
+          "num": [
+            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "mean is the rmse over the five folds, n the number of folds.",
+          "cols": [
+            "degree",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "3.36",
+              "5"
+            ],
+            [
+              "2",
+              "2.73",
+              "5"
+            ],
+            [
+              "3",
+              "3.07",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "tibble(degree = 1:6)",
+          "code": [
+            "recipe(mpg ~ wt, data = mtcars) |>",
+            "  step_poly(wt,",
+            "    degree = tune()) |>",
+            "  workflow(linear_reg()) |>",
+            "  tune_grid(vfold_cv(mtcars, 5),",
+            "    grid = tibble(degree = 1:6),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  select(degree, mean, n)"
+          ],
+          "say": "Now you see it: after 2 it gets worse again, slowly at first.",
+          "cols": [
+            "degree",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "3.36",
+              "5"
+            ],
+            [
+              "2",
+              "2.73",
+              "5"
+            ],
+            [
+              "3",
+              "3.07",
+              "5"
+            ],
+            [
+              "4",
+              "3.49",
+              "5"
+            ],
+            [
+              "5",
+              "3.82",
+              "5"
+            ],
+            [
+              "6",
+              "8.06",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "which range has it?",
+          "code": [
+            "list(degree = degree(),",
+            "    min_n = min_n(),",
+            "    tree_depth = tree_depth()) |>",
+            "  map(\\(p) tibble(",
+            "    from = p$range$lower,",
+            "    to = p$range$upper)) |>",
+            "  list_rbind(names_to = \"name\")"
+          ],
+          "say": "Each parameter of dials has a range of its own.",
+          "cols": [
+            "name",
+            "from",
+            "to"
+          ],
+          "rows": [
+            [
+              "degree",
+              "1",
+              "3"
+            ],
+            [
+              "min_n",
+              "2",
+              "40"
+            ],
+            [
+              "tree_depth",
+              "1",
+              "15"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-062",
+      "topic": "select_by_one_std_err()",
+      "title": "The simplest, or the wildest?",
+      "data": [],
+      "code": [
+        "recipe(mpg ~ wt, data = mtcars) |>",
+        "  step_poly(wt,",
+        "    degree = tune()) |>",
+        "  workflow(linear_reg()) |>",
+        "  tune_grid(vfold_cv(mtcars, 5),",
+        "    grid = tibble(degree = 1:6),",
+        "    metrics = metric_set(rmse)) |>",
+        "  select_by_one_std_err(",
+        "    desc(degree),",
+        "    metric = \"rmse\") |>",
+        "  select(degree)"
+      ],
+      "ask": "You want the simplest model that is nearly as good. Which degree does the code choose?",
+      "right": "5",
+      "why": "You have to say what is simple. A low degree is simple, so sort by degree. A high penalty is simple, so there it is desc(penalty). The wrong way round you get the most complicated one.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "recipe(mpg ~ wt, data = mtcars) |>",
+            "  step_poly(wt,",
+            "    degree = tune()) |>",
+            "  workflow(linear_reg()) |>",
+            "  tune_grid(vfold_cv(mtcars, 5),",
+            "    grid = tibble(degree = 1:6),",
+            "    metrics = metric_set(rmse)) |>",
+            "  select_by_one_std_err(",
+            "    degree, metric = \"rmse\")"
+          ],
+          "why": "1 needs the other order: degree without desc().",
+          "cols": [
+            "degree",
+            ".config"
+          ],
+          "rows": [
+            [
+              "1",
+              "pre1_mod0_post0"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "recipe(mpg ~ wt, data = mtcars) |>",
+            "  step_poly(wt,",
+            "    degree = tune()) |>",
+            "  workflow(linear_reg()) |>",
+            "  tune_grid(vfold_cv(mtcars, 5),",
+            "    grid = tibble(degree = 1:6),",
+            "    metrics = metric_set(rmse)) |>",
+            "  select_best(metric = \"rmse\")"
+          ],
+          "why": "2 is the best one, by a hair.",
+          "cols": [
+            "degree",
+            ".config"
+          ],
+          "rows": [
+            [
+              "2",
+              "pre2_mod0_post0"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 7,
+          "note": "Degree 2 is the best. One standard error above it is 2.92 + 0.38 = 3.30, and all but degree 6 are below that.",
+          "cols": [
+            "degree",
+            "mean",
+            "std_err"
+          ],
+          "rows": [
+            [
+              "1",
+              "2.95",
+              "0.47"
+            ],
+            [
+              "2",
+              "2.92",
+              "0.38"
+            ],
+            [
+              "3",
+              "2.99",
+              "0.37"
+            ],
+            [
+              "4",
+              "2.95",
+              "0.39"
+            ],
+            [
+              "5",
+              "3.03",
+              "0.4"
+            ],
+            [
+              "6",
+              "4.4",
+              "1.47"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 10,
+          "note": "Among those that are good enough it takes the first in your order. It gives a row of settings.",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "degree"
+            ],
+            [
+              ".config"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "desc(degree) began at the top.",
+          "cols": [
+            "degree"
+          ],
+          "rows": [
+            [
+              "5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "degree",
+          "code": [
+            "recipe(mpg ~ wt, data = mtcars) |>",
+            "  step_poly(wt,",
+            "    degree = tune()) |>",
+            "  workflow(linear_reg()) |>",
+            "  tune_grid(vfold_cv(mtcars, 5),",
+            "    grid = tibble(degree = 1:6),",
+            "    metrics = metric_set(rmse)) |>",
+            "  select_by_one_std_err(",
+            "    degree, metric = \"rmse\") |>",
+            "  select(degree)"
+          ],
+          "say": "A straight line is good enough here.",
+          "cols": [
+            "degree"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-063",
+      "topic": "fit_best()",
+      "title": "Four models, and then a fifth",
+      "data": [],
+      "code": [
+        "recipe(mpg ~ wt, data = mtcars) |>",
+        "  step_poly(wt,",
+        "    degree = tune()) |>",
+        "  workflow(linear_reg()) |>",
+        "  tune_grid(vfold_cv(mtcars, 4),",
+        "    grid = 2, control =",
+        "      control_grid(",
+        "        save_workflow = TRUE)) |>",
+        "  fit_best(metric = \"rmse\") |>",
+        "  extract_fit_engine() |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "ask": "There are 32 cars and four folds. How many cars has the last model learned from?",
+      "right": "32",
+      "why": "Folds are only there to choose. Their models are thrown away, and the winner learns again from all training rows. select_best() gives a row of settings, not a model.",
+      "wrong": [
+        {
+          "text": "24",
+          "code": [
+            "vfold_cv(mtcars, 4) |>",
+            "  mutate(nobs = map_int(splits,",
+            "    \\(s) nrow(analysis(s)))) |>",
+            "  slice(1) |>",
+            "  select(nobs)"
+          ],
+          "why": "24 are the rows of the model of one fold.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "24"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "8",
+          "code": [
+            "vfold_cv(mtcars, 4) |>",
+            "  mutate(nobs = map_int(splits,",
+            "    \\(s) nrow(assessment(s)))) |>",
+            "  slice(1) |>",
+            "  select(nobs)"
+          ],
+          "why": "8 are the rows on which a fold is scored.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 8,
+          "note": "In each fold a model learns from 24 cars and is scored on the other 8.",
+          "cols": [
+            "fold",
+            "learns_from"
+          ],
+          "rows": [
+            [
+              "Fold1",
+              "24"
+            ],
+            [
+              "Fold2",
+              "24"
+            ],
+            [
+              "Fold3",
+              "24"
+            ],
+            [
+              "Fold4",
+              "24"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 9,
+          "note": "It takes the best degree and learns once more.",
+          "words": "a workflow, fitted: the recipe and the model"
+        },
+        {
+          "line": 10,
+          "note": "",
+          "words": "a fitted model"
+        },
+        {
+          "line": 11,
+          "note": "",
+          "cols": [
+            "r.squared",
+            "nobs"
+          ],
+          "rows": [
+            [
+              "0.82",
+              "32"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 12,
+          "note": "nobs: the rows that the model has learned from.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "32"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "finalize_workflow() only",
+          "code": [
+            "recipe(mpg ~ wt, data = mtcars) |>",
+            "  step_poly(wt,",
+            "    degree = tune()) |>",
+            "  workflow(linear_reg()) |>",
+            "  finalize_workflow(",
+            "    tibble(degree = 2)) |>",
+            "  predict(mtcars)"
+          ],
+          "say": "The settings are in, but nothing is learned yet. fit(mtcars) is missing.",
+          "stop": "can't predict on an untrained workflow"
+        }
+      ]
+    },
+    {
+      "id": "tm-064",
+      "topic": "last_fit() with a validation set",
+      "title": "Thirteen cars left out",
+      "data": [],
+      "code": [
+        "mtcars |>",
+        "  initial_validation_split() |>",
+        "  last_fit(linear_reg(), mpg ~ wt,",
+        "    split = _) |>",
+        "  extract_fit_engine() |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "ask": "The parts have 19, 6 and 7 cars. How many does the last model learn from?",
+      "right": "19",
+      "why": "last_fit() takes the training part only. When the choosing is done, the validation rows could teach the model too: add_validation_set = TRUE.",
+      "wrong": [
+        {
+          "text": "25",
+          "code": [
+            "mtcars |>",
+            "  initial_validation_split() |>",
+            "  last_fit(linear_reg(), mpg ~ wt,",
+            "    split = _,",
+            "    add_validation_set = TRUE) |>",
+            "  extract_fit_engine() |>",
+            "  glance() |>",
+            "  select(nobs)"
+          ],
+          "why": "25 needs add_validation_set = TRUE.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "25"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "32",
+          "code": [
+            "linear_reg() |>",
+            "  fit(mpg ~ wt, mtcars) |>",
+            "  glance() |>",
+            "  select(nobs)"
+          ],
+          "why": "32 would use the test rows as well, and nobody could test it.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "32"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "cars"
+          ],
+          "rows": [
+            [
+              "32"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Three parts: to learn, to choose, and to test at the end.",
+          "cols": [
+            "part",
+            "cars"
+          ],
+          "rows": [
+            [
+              "training",
+              "19"
+            ],
+            [
+              "validation",
+              "6"
+            ],
+            [
+              "test",
+              "7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "last_fit() learns once and is scored on the test set.",
+          "cols": [
+            ".metric",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "4.38"
+            ],
+            [
+              "rsq",
+              "0.8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "words": "a fitted model"
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "r.squared",
+            "nobs"
+          ],
+          "rows": [
+            [
+              "0.75",
+              "19"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "The validation rows were not used, although the choosing is over.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "19"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "add_validation_set",
+          "code": [
+            "mtcars |>",
+            "  initial_validation_split() |>",
+            "  last_fit(linear_reg(), mpg ~ wt,",
+            "    split = _,",
+            "    add_validation_set = TRUE) |>",
+            "  extract_fit_engine() |>",
+            "  glance() |>",
+            "  select(nobs)"
+          ],
+          "say": "19 and 6.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "25"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "other sizes",
+          "code": [
+            "mtcars |>",
+            "  initial_validation_split(",
+            "    prop = c(0.8, 0.1)) |>",
+            "  training() |>",
+            "  summarise(cars = n())"
+          ],
+          "say": "The first number is the training part, the second the validation part. The rest is the test.",
+          "cols": [
+            "cars"
+          ],
+          "rows": [
+            [
+              "25"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "learn from the validation part too",
+        "why": "The choosing is over, so 19 and 6 cars may teach the model.",
+        "first": [
+          "mtcars |>",
+          "  initial_validation_split() |>",
+          "  last_fit(linear_reg(), mpg ~ wt,",
+          "    split = _,"
+        ],
+        "last": [
+          "  ) |>",
+          "  extract_fit_engine() |>",
+          "  glance() |>",
+          "  select(nobs)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "25"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "the result is not a table"
+        },
+        "lines": [
+          {
+            "code": [
+              "add_validation_set = TRUE"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "metrics = metric_set(rmse)"
+            ],
+            "why": "This changes how it is scored, not what it learns from."
+          },
+          {
+            "code": [
+              "add_validation_set = FALSE"
+            ],
+            "why": "This is the default: 19 cars."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "nobs"
+            ],
+            "rows": [
+              [
+                "25"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "nobs"
+            ],
+            "rows": [
+              [
+                "19"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "nobs"
+            ],
+            "rows": [
+              [
+                "19"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-065",
+      "topic": "n in collect_metrics()",
+      "title": "The best of two folds",
+      "data": [
+        {
+          "name": "results",
+          "cols": [
+            "trees",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "10",
+              "5.1",
+              "5"
+            ],
+            [
+              "100",
+              "4.2",
+              "5"
+            ],
+            [
+              "500",
+              "3.6",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "results |>",
+        "  slice_min(mean)"
+      ],
+      "ask": "How many trees win?",
+      "right": "500",
+      "why": "When a model fails in a fold, its mean is taken over the others, and it can look better than it is. Look at n, and at the reasons: show_notes().",
+      "wrong": [
+        {
+          "text": "100",
+          "code": [
+            "results |>",
+            "  filter(n == max(n)) |>",
+            "  slice_min(mean)"
+          ],
+          "why": "100 needs only the candidates with all folds.",
+          "cols": [
+            "trees",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "100",
+              "4.2",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "results |>",
+            "  slice_max(n, with_ties = FALSE)"
+          ],
+          "why": "10 is the first one with five folds.",
+          "cols": [
+            "trees",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "10",
+              "5.1",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "From collect_metrics(). mean is the rmse, n the number of folds in it: 500 trees failed in three of five folds.",
+          "cols": [
+            "trees",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "10",
+              "5.1",
+              "5"
+            ],
+            [
+              "100",
+              "4.2",
+              "5"
+            ],
+            [
+              "500",
+              "3.6",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Perhaps the three hard folds were those where it failed.",
+          "cols": [
+            "trees",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "500",
+              "3.6",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "who has failed?",
+          "code": [
+            "results |>",
+            "  filter(n < max(n))"
+          ],
+          "say": "Before you choose: is anybody missing a fold?",
+          "cols": [
+            "trees",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "500",
+              "3.6",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the best one that has run in all folds",
+        "why": "First only those with all folds, then the smallest error.",
+        "first": [
+          "results |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "trees",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "100",
+              "4.2",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "trees",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "10",
+              "5.1",
+              "5"
+            ],
+            [
+              "100",
+              "4.2",
+              "5"
+            ],
+            [
+              "500",
+              "3.6",
+              "2"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "filter(n == max(n))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "slice_min(mean)"
+            ],
+            "why": "The one with two folds would win."
+          },
+          {
+            "code": [
+              "slice_max(mean)"
+            ],
+            "why": "A great rmse is a bad one."
+          },
+          {
+            "code": [
+              "filter(n > 1)"
+            ],
+            "why": "Two folds are more than one, so all three stay."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "trees",
+              "mean",
+              "n"
+            ],
+            "rows": [
+              [
+                "10",
+                "5.1",
+                "5"
+              ],
+              [
+                "100",
+                "4.2",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "trees",
+              "mean",
+              "n"
+            ],
+            "rows": [
+              [
+                "100",
+                "4.2",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "trees",
+              "mean",
+              "n"
+            ],
+            "rows": [
+              [
+                "10",
+                "5.1",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "trees",
+              "mean",
+              "n"
+            ],
+            "rows": [
+              [
+                "10",
+                "5.1",
+                "5"
+              ],
+              [
+                "100",
+                "4.2",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "trees",
+              "mean",
+              "n"
+            ],
+            "rows": [
+              [
+                "500",
+                "3.6",
+                "2"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "trees",
+              "mean",
+              "n"
+            ],
+            "rows": [
+              [
+                "10",
+                "5.1",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "trees",
+              "mean",
+              "n"
+            ],
+            "rows": [
+              [
+                "10",
+                "5.1",
+                "5"
+              ],
+              [
+                "100",
+                "4.2",
+                "5"
+              ],
+              [
+                "500",
+                "3.6",
+                "2"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-066",
+      "topic": "vfold_cv() and days",
+      "title": "It has seen the future",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  vfold_cv(v = 3) |>",
+        "  mutate(test = map_int(splits,",
+        "    \\(s) min(assessment(s)$day)),",
+        "    last = map_int(splits,",
+        "    \\(s) max(analysis(s)$day)))"
+      ],
+      "ask": "In how many of the folds does the model learn from days after the first test day?",
+      "right": "3",
+      "why": "Folds by chance mix the days, and the model learns from tomorrow to predict today. In real life it cannot, so the score is too good. rolling_origin() and sliding_period() keep the order.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "sales |>",
+            "  rolling_origin(initial = 3,",
+            "    assess = 1) |>",
+            "  mutate(test = map_int(splits,",
+            "    \\(s) min(assessment(s)$day)),",
+            "    last = map_int(splits,",
+            "    \\(s) max(analysis(s)$day)))"
+          ],
+          "why": "0 needs folds in the order of time, such as rolling_origin().",
+          "cols": [
+            "splits",
+            "id",
+            "test",
+            "last"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1",
+              "4",
+              "3"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2",
+              "5",
+              "4"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3",
+              "6",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  vfold_cv(v = 2) |>",
+            "  mutate(test = map_int(splits,",
+            "    \\(s) min(assessment(s)$day)),",
+            "    last = map_int(splits,",
+            "    \\(s) max(analysis(s)$day)))"
+          ],
+          "why": "2 would be all of two folds.",
+          "cols": [
+            "splits",
+            "id",
+            "test",
+            "last"
+          ],
+          "rows": [
+            [
+              "<split [3/3]>",
+              "Fold1",
+              "1",
+              "5"
+            ],
+            [
+              "<split [3/3]>",
+              "Fold2",
+              "3",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Rows are put into folds by chance.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [4/2]>",
+              "Fold1"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold2"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "test is the first day that has to be predicted, last the newest day that the model has learned from.",
+          "cols": [
+            "splits",
+            "id",
+            "test",
+            "last"
+          ],
+          "rows": [
+            [
+              "<split [4/2]>",
+              "Fold1",
+              "2",
+              "6"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold2",
+              "1",
+              "6"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold3",
+              "3",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "rolling_origin()",
+          "code": [
+            "sales |>",
+            "  rolling_origin(initial = 3,",
+            "    assess = 1) |>",
+            "  mutate(test = map_int(splits,",
+            "    \\(s) min(assessment(s)$day)),",
+            "    last = map_int(splits,",
+            "    \\(s) max(analysis(s)$day)))"
+          ],
+          "say": "It learns from day 1 to 3 and predicts day 4, then from 1 to 4 and predicts 5.",
+          "cols": [
+            "splits",
+            "id",
+            "test",
+            "last"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1",
+              "4",
+              "3"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2",
+              "5",
+              "4"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3",
+              "6",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "cumulative = FALSE",
+          "code": [
+            "sales |>",
+            "  rolling_origin(initial = 3,",
+            "    assess = 1,",
+            "    cumulative = FALSE) |>",
+            "  mutate(from = map_int(splits,",
+            "    \\(s) min(analysis(s)$day)))"
+          ],
+          "say": "The window moves on: old days are forgotten, always three to learn from.",
+          "cols": [
+            "splits",
+            "id",
+            "from"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1",
+              "1"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice2",
+              "2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "test days that come after all learned days",
+        "why": "rolling_origin() goes through the rows in their order.",
+        "first": [
+          "sales |>"
+        ],
+        "last": [
+          "  mutate(test = map_int(splits,",
+          "    \\(s) min(assessment(s)$day)),",
+          "    last = map_int(splits,",
+          "    \\(s) max(analysis(s)$day)))"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "splits",
+            "id",
+            "test",
+            "last"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1",
+              "4",
+              "3"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2",
+              "5",
+              "4"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3",
+              "6",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "rolling_origin(initial = 3,",
+              "  assess = 1)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "vfold_cv(v = 3)"
+            ],
+            "why": "Chance mixes the days."
+          },
+          {
+            "code": [
+              "mc_cv(prop = 0.5, times = 3)"
+            ],
+            "why": "This draws the test days by chance as well."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "splits",
+              "id",
+              "test",
+              "last"
+            ],
+            "rows": [
+              [
+                "<split [3/1]>",
+                "Slice1",
+                "4",
+                "3"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice2",
+                "5",
+                "4"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice3",
+                "6",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id",
+              "test",
+              "last"
+            ],
+            "rows": [
+              [
+                "<split [4/2]>",
+                "Fold1",
+                "2",
+                "6"
+              ],
+              [
+                "<split [4/2]>",
+                "Fold2",
+                "1",
+                "6"
+              ],
+              [
+                "<split [4/2]>",
+                "Fold3",
+                "3",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "splits",
+              "id",
+              "test",
+              "last"
+            ],
+            "rows": [
+              [
+                "<split [3/3]>",
+                "Resample1",
+                "2",
+                "6"
+              ],
+              [
+                "<split [3/3]>",
+                "Resample2",
+                "2",
+                "6"
+              ],
+              [
+                "<split [3/3]>",
+                "Resample3",
+                "4",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-067",
+      "topic": "bootstraps()",
+      "title": "As many rows, but not all",
+      "data": [],
+      "code": [
+        "tibble(id = 1:1000) |>",
+        "  bootstraps(times = 3) |>",
+        "  mutate(different = map_int(",
+        "    splits, \\(s) n_distinct(",
+        "      analysis(s)$id)))"
+      ],
+      "ask": "A bootstrap sample draws 1000 rows of 1000. How many different ones are in the first?",
+      "right": "630",
+      "why": "About 63 % of the rows are in each sample. The other 37 % are the test rows of that sample. Repeated rows hide how little data there really is, for example to a nearest neighbour.",
+      "wrong": [
+        {
+          "text": "1000",
+          "code": [
+            "tibble(id = 1:1000) |>",
+            "  bootstraps(times = 3) |>",
+            "  mutate(different = map_int(",
+            "    splits, \\(s) nrow(",
+            "      analysis(s))))"
+          ],
+          "why": "1000 is the number of rows, with those that come twice.",
+          "cols": [
+            "splits",
+            "id",
+            "different"
+          ],
+          "rows": [
+            [
+              "<split [1000/370]>",
+              "Bootstrap1",
+              "1000"
+            ],
+            [
+              "<split [1000/364]>",
+              "Bootstrap2",
+              "1000"
+            ],
+            [
+              "<split [1000/356]>",
+              "Bootstrap3",
+              "1000"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "370",
+          "code": [
+            "tibble(id = 1:1000) |>",
+            "  bootstraps(times = 3) |>",
+            "  mutate(different = map_int(",
+            "    splits, \\(s) nrow(",
+            "      assessment(s))))"
+          ],
+          "why": "370 or so are the rows that were not drawn.",
+          "cols": [
+            "splits",
+            "id",
+            "different"
+          ],
+          "rows": [
+            [
+              "<split [1000/370]>",
+              "Bootstrap1",
+              "370"
+            ],
+            [
+              "<split [1000/364]>",
+              "Bootstrap2",
+              "364"
+            ],
+            [
+              "<split [1000/356]>",
+              "Bootstrap3",
+              "356"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "1000"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Each sample draws 1000 rows and puts each one back after drawing it.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [1000/370]>",
+              "Bootstrap1"
+            ],
+            [
+              "<split [1000/364]>",
+              "Bootstrap2"
+            ],
+            [
+              "<split [1000/356]>",
+              "Bootstrap3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Some rows come twice or three times, others never.",
+          "cols": [
+            "splits",
+            "id",
+            "different"
+          ],
+          "rows": [
+            [
+              "<split [1000/370]>",
+              "Bootstrap1",
+              "630"
+            ],
+            [
+              "<split [1000/364]>",
+              "Bootstrap2",
+              "636"
+            ],
+            [
+              "<split [1000/356]>",
+              "Bootstrap3",
+              "644"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "vfold_cv()",
+          "code": [
+            "tibble(id = 1:1000) |>",
+            "  vfold_cv(v = 3) |>",
+            "  mutate(different = map_int(",
+            "    splits, \\(s) n_distinct(",
+            "      analysis(s)$id)))"
+          ],
+          "say": "In folds no row comes twice: each one is tested once.",
+          "cols": [
+            "splits",
+            "id",
+            "different"
+          ],
+          "rows": [
+            [
+              "<split [666/334]>",
+              "Fold1",
+              "666"
+            ],
+            [
+              "<split [667/333]>",
+              "Fold2",
+              "667"
+            ],
+            [
+              "<split [667/333]>",
+              "Fold3",
+              "667"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-068",
+      "topic": "the best of many",
+      "title": "A coin that is right 8 times in 10",
+      "data": [],
+      "code": [
+        "tibble(model = 1:100) |>",
+        "  mutate(right = rbinom(100, 20,",
+        "    prob = 0.5) / 20) |>",
+        "  slice_max(right,",
+        "    with_ties = FALSE)"
+      ],
+      "ask": "No model knows anything. What accuracy does the best one have?",
+      "right": "0.8",
+      "why": "The more candidates you compare, the luckier the winner. So the score that made it win is too good, above all with few rows. Give the score on rows that had no part in choosing: last_fit().",
+      "wrong": [
+        {
+          "text": "0.5",
+          "code": [
+            "tibble(model = 1:100) |>",
+            "  mutate(right = rbinom(100, 20,",
+            "    prob = 0.5) / 20) |>",
+            "  summarise(right = median(right))"
+          ],
+          "why": "0.5 is the middle one, and what each of them is worth.",
+          "cols": [
+            "right"
+          ],
+          "rows": [
+            [
+              "0.5"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.25",
+          "code": [
+            "tibble(model = 1:100) |>",
+            "  mutate(right = rbinom(100, 20,",
+            "    prob = 0.5) / 20) |>",
+            "  slice_min(right,",
+            "    with_ties = FALSE)"
+          ],
+          "why": "0.25 is the unluckiest one.",
+          "cols": [
+            "model",
+            "right"
+          ],
+          "rows": [
+            [
+              "2",
+              "0.25"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "models"
+          ],
+          "rows": [
+            [
+              "100"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Each of the 100 models only tosses a coin, over 20 test rows. Most are right about half of the time.",
+          "cols": [
+            "right",
+            "n"
+          ],
+          "rows": [
+            [
+              "(0,0.4]",
+              "21"
+            ],
+            [
+              "(0.4,0.6]",
+              "58"
+            ],
+            [
+              "(0.6,1]",
+              "21"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The luckiest of the hundred.",
+          "cols": [
+            "model",
+            "right"
+          ],
+          "rows": [
+            [
+              "22",
+              "0.8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the winner on new rows",
+          "code": [
+            "tibble(model = 1:100) |>",
+            "  mutate(right = rbinom(100, 20,",
+            "      prob = 0.5) / 20,",
+            "    later = rbinom(100, 20,",
+            "      prob = 0.5) / 20) |>",
+            "  slice_max(right,",
+            "    with_ties = FALSE)"
+          ],
+          "say": "On 20 new rows the luck is over.",
+          "cols": [
+            "model",
+            "right",
+            "later"
+          ],
+          "rows": [
+            [
+              "22",
+              "0.8",
+              "0.45"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "with 2000 rows",
+          "code": [
+            "tibble(model = 1:100) |>",
+            "  mutate(right = rbinom(100, 2000,",
+            "    prob = 0.5) / 2000) |>",
+            "  slice_max(right,",
+            "    with_ties = FALSE)"
+          ],
+          "say": "With many rows there is little room for luck.",
+          "cols": [
+            "model",
+            "right"
+          ],
+          "rows": [
+            [
+              "54",
+              "0.53"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-069",
+      "topic": "null_model()",
+      "title": "Is 3.2 a good error?",
+      "data": [],
+      "code": [
+        "null_model(\"regression\") |>",
+        "  set_engine(\"parsnip\") |>",
+        "  fit_resamples(mpg ~ wt,",
+        "    vfold_cv(mtcars, 5),",
+        "    metrics = metric_set(rmse)) |>",
+        "  collect_metrics() |>",
+        "  select(.metric, mean)"
+      ],
+      "ask": "A line through wt has an rmse of 3.16. What does a model reach that always says the mean?",
+      "right": "5.73",
+      "why": "An error alone says little. Put the model that knows nothing beside it, on the same folds: 5.73 to 3.16 is what wt is worth. For classes null_model() says the most frequent one.",
+      "wrong": [
+        {
+          "text": "3.16",
+          "code": [
+            "linear_reg() |>",
+            "  fit_resamples(mpg ~ wt,",
+            "    vfold_cv(mtcars, 5),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  select(.metric, mean)"
+          ],
+          "why": "3.16 is the line.",
+          "cols": [
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "3.16"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "20.09",
+          "code": [
+            "mtcars |>",
+            "  summarise(mean = mean(mpg))"
+          ],
+          "why": "20.09 is the mean itself, not its error.",
+          "cols": [
+            "mean"
+          ],
+          "rows": [
+            [
+              "20.09"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "It ignores wt and always says the mean of the cars it has learned from.",
+          "cols": [
+            "model"
+          ],
+          "rows": [
+            [
+              "null_model"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "engine"
+          ],
+          "rows": [
+            [
+              "parsnip"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "fold",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "Fold1",
+              "4.47"
+            ],
+            [
+              "Fold2",
+              "7.37"
+            ],
+            [
+              "Fold3",
+              "3.84"
+            ],
+            [
+              "Fold4",
+              "4.27"
+            ],
+            [
+              "Fold5",
+              "8.7"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            ".metric",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "5.73",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "This error you get for nothing.",
+          "cols": [
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "5.73"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the line",
+          "code": [
+            "linear_reg() |>",
+            "  fit_resamples(mpg ~ wt,",
+            "    vfold_cv(mtcars, 5),",
+            "    metrics = metric_set(rmse)) |>",
+            "  collect_metrics() |>",
+            "  select(.metric, mean)"
+          ],
+          "say": "The seed is the same, so the folds are the same too.",
+          "cols": [
+            ".metric",
+            "mean"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "3.16"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-070",
+      "topic": "penalty and mixture: the cost",
+      "title": "Ten penalties for the price of one",
+      "data": [],
+      "code": [
+        "linear_reg(penalty = tune(),",
+        "    mixture = tune()) |>",
+        "  set_engine(\"glmnet\") |>",
+        "  min_grid(grid_regular(",
+        "    penalty(), mixture(),",
+        "    levels = c(10, 3))) |>",
+        "  select(penalty, mixture)"
+      ],
+      "ask": "The grid has 10 penalties and 3 mixtures. How many models are fitted in each fold?",
+      "right": "3",
+      "why": "glmnet gives all penalties from one fit, boosting all numbers of trees up to the last. For these parameters a long grid costs nearly nothing. mixture, min_n or mtry cost one fit each.",
+      "wrong": [
+        {
+          "text": "30",
+          "code": [
+            "grid_regular(penalty(), mixture(),",
+            "    levels = c(10, 3)) |>",
+            "  count(name = \"candidates\")"
+          ],
+          "why": "30 are the candidates.",
+          "cols": [
+            "candidates"
+          ],
+          "rows": [
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "linear_reg(penalty = tune(),",
+            "    mixture = 1) |>",
+            "  set_engine(\"glmnet\") |>",
+            "  min_grid(grid_regular(",
+            "    penalty(), levels = 10))"
+          ],
+          "why": "1 is what it costs with one mixture.",
+          "cols": [
+            "penalty",
+            ".submodels"
+          ],
+          "rows": [
+            [
+              "1",
+              "[penalty: <dbl [9]>]"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "left_open"
+          ],
+          "rows": [
+            [
+              "penalty"
+            ],
+            [
+              "mixture"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "glmnet works out a whole path of penalties at one go.",
+          "cols": [
+            "engine"
+          ],
+          "rows": [
+            [
+              "glmnet"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "min_grid() tells which models have to be fitted. The nine others come along with each.",
+          "cols": [
+            "penalty",
+            "mixture",
+            "others"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "9"
+            ],
+            [
+              "1",
+              "0.5",
+              "9"
+            ],
+            [
+              "1",
+              "1",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "penalty",
+            "mixture"
+          ],
+          "rows": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0.5"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a forest",
+          "code": [
+            "rand_forest(\"regression\",",
+            "    mtry = tune(),",
+            "    min_n = tune()) |>",
+            "  set_engine(\"ranger\") |>",
+            "  min_grid(grid_regular(",
+            "    mtry(c(1, 3)), min_n(),",
+            "    levels = 3)) |>",
+            "  count(name = \"fits\")"
+          ],
+          "say": "Here each of the nine candidates is a forest of its own.",
+          "cols": [
+            "fits"
+          ],
+          "rows": [
+            [
+              "9"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-071",
+      "topic": "set.seed() and folds",
+      "title": "One model, six scores",
+      "data": [],
+      "code": [
+        "tibble(seed = 1:6) |>",
+        "  mutate(rmse = map_dbl(seed,",
+        "    \\(i) {",
+        "      set.seed(i)",
+        "      linear_reg() |>",
+        "        fit_resamples(mpg ~ wt,",
+        "          vfold_cv(mtcars, 5)) |>",
+        "        collect_metrics() |>",
+        "        slice(1) |>",
+        "        pull(mean)",
+        "    }))"
+      ],
+      "ask": "Only the seed changes. How far apart are the best and the worst rmse?",
+      "right": "0.57",
+      "why": "With few rows the split alone moves the score. So compare two models on the same folds, made once and kept, and use repeats: vfold_cv(repeats = 5). A gain smaller than this is no gain.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "tibble(seed = 1:6) |>",
+            "  mutate(rmse = map_dbl(seed,",
+            "    \\(i) {",
+            "      set.seed(1)",
+            "      linear_reg() |>",
+            "        fit_resamples(mpg ~ wt,",
+            "          vfold_cv(mtcars, 5)) |>",
+            "        collect_metrics() |>",
+            "        slice(1) |>",
+            "        pull(mean)",
+            "    }))"
+          ],
+          "why": "0 needs the same folds each time.",
+          "cols": [
+            "seed",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "1",
+              "3.16"
+            ],
+            [
+              "2",
+              "3.16"
+            ],
+            [
+              "3",
+              "3.16"
+            ],
+            [
+              "4",
+              "3.16"
+            ],
+            [
+              "5",
+              "3.16"
+            ],
+            [
+              "6",
+              "3.16"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.62",
+          "code": [
+            "tibble(seed = 1:6) |>",
+            "  mutate(rmse = map_dbl(seed,",
+            "    \\(i) {",
+            "      set.seed(i)",
+            "      linear_reg() |>",
+            "        fit_resamples(mpg ~ wt,",
+            "          vfold_cv(mtcars, 2)) |>",
+            "        collect_metrics() |>",
+            "        slice(1) |>",
+            "        pull(mean)",
+            "    }))"
+          ],
+          "why": "0.62 comes from two folds: there each model has only half of the cars.",
+          "cols": [
+            "seed",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "1",
+              "2.9"
+            ],
+            [
+              "2",
+              "3.37"
+            ],
+            [
+              "3",
+              "3.52"
+            ],
+            [
+              "4",
+              "2.99"
+            ],
+            [
+              "5",
+              "3.29"
+            ],
+            [
+              "6",
+              "3.39"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "seed"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "5"
+            ],
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 11,
+          "note": "The same line through the same 32 cars. Only the folds are others.",
+          "cols": [
+            "seed",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "1",
+              "3.16"
+            ],
+            [
+              "2",
+              "2.84"
+            ],
+            [
+              "3",
+              "3.41"
+            ],
+            [
+              "4",
+              "3.23"
+            ],
+            [
+              "5",
+              "3.15"
+            ],
+            [
+              "6",
+              "3.06"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "repeats = 5",
+          "code": [
+            "tibble(seed = 1:3) |>",
+            "  mutate(rmse = map_dbl(seed,",
+            "    \\(i) {",
+            "      set.seed(i)",
+            "      linear_reg() |>",
+            "        fit_resamples(mpg ~ wt,",
+            "          vfold_cv(mtcars, 5,",
+            "            repeats = 5)) |>",
+            "        collect_metrics() |>",
+            "        slice(1) |>",
+            "        pull(mean)",
+            "    }))"
+          ],
+          "say": "25 models in place of 5, and the scores come closer together.",
+          "cols": [
+            "seed",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "1",
+              "3.13"
+            ],
+            [
+              "2",
+              "3.09"
+            ],
+            [
+              "3",
+              "3.16"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3966 @@
+{
+  "format": 2,
+  "id": "tidymodels-8",
+  "lang": "tidymodels",
+  "title": "Rare classes, cutoffs and errors",
+  "subject": "Tidymodels",
+  "about": "What a score hides: a cutoff nobody chose, a class that is rare, one big miss, a table of means.",
+  "rules": [
+    "A class is only a probability above 0.5. Choose the cutoff yourself.",
+    "With a rare class put sens(), ppv() and average_precision() beside accuracy and roc_auc().",
+    "The share of right alarms depends on how frequent the illness is: ppv(prevalence = …).",
+    "After balancing the classes the probabilities belong to the balanced sample.",
+    "rmse() punishes one big miss, mae() counts all the same.",
+    "Compare a forecast with “the same as yesterday”: mase() under 1 is better than that."
+  ],
+  "cards": [
+    {
+      "id": "tm-081",
+      "topic": "predict() and the cutoff 0.5",
+      "title": "Nobody is ill",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "dose",
+            "ill"
+          ],
+          "rows": [
+            [
+              "1",
+              "no"
+            ],
+            [
+              "2",
+              "no"
+            ],
+            [
+              "3",
+              "no"
+            ],
+            [
+              "4",
+              "no"
+            ],
+            [
+              "5",
+              "no"
+            ],
+            [
+              "6",
+              "yes"
+            ],
+            [
+              "7",
+              "no"
+            ],
+            [
+              "8",
+              "no"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "logistic_reg() |>",
+        "  fit(ill ~ dose, people) |>",
+        "  predict(people) |>",
+        "  count(.pred_class)"
+      ],
+      "ask": "How many of the eight does the model call ill?",
+      "right": "0",
+      "why": "With a rare class hardly any probability gets over 0.5, and the model says “no” to all. That does not mean it knows nothing. Take type = \"prob\" and choose a cutoff that fits the cost of a miss.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "logistic_reg() |>",
+            "  fit(ill ~ dose, people) |>",
+            "  predict(people, \"prob\") |>",
+            "  mutate(.pred_class = if_else(",
+            "    .pred_yes > 0.15,",
+            "    \"yes\", \"no\")) |>",
+            "  count(.pred_class)"
+          ],
+          "why": "3 needs a lower cutoff, such as 0.15.",
+          "cols": [
+            ".pred_class",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "5"
+            ],
+            [
+              "yes",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "people |>",
+            "  count(.pred_class = ill)"
+          ],
+          "why": "1 is how many really are ill.",
+          "cols": [
+            ".pred_class",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "7"
+            ],
+            [
+              "yes",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "One of eight is ill.",
+          "cols": [
+            "model"
+          ],
+          "rows": [
+            [
+              "logistic_reg"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-3.84"
+            ],
+            [
+              "dose",
+              "0.37"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The class with the higher probability is taken, so with two classes the cutoff is 0.5.",
+          "cols": [
+            ".pred_class"
+          ],
+          "rows": [
+            [
+              "no"
+            ],
+            [
+              "no"
+            ],
+            [
+              "no"
+            ],
+            [
+              "no"
+            ],
+            [
+              "no"
+            ],
+            [
+              "no"
+            ],
+            [
+              "no"
+            ],
+            [
+              "no"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            ".pred_class",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "type = \"prob\"",
+          "code": [
+            "logistic_reg() |>",
+            "  fit(ill ~ dose, people) |>",
+            "  predict(people, type = \"prob\")"
+          ],
+          "say": "The chance grows with the dose, but it stays far below 0.5.",
+          "cols": [
+            ".pred_no",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "0.97",
+              "0.03"
+            ],
+            [
+              "0.96",
+              "0.04"
+            ],
+            [
+              "0.94",
+              "0.06"
+            ],
+            [
+              "0.92",
+              "0.08"
+            ],
+            [
+              "0.88",
+              "0.12"
+            ],
+            [
+              "0.84",
+              "0.16"
+            ],
+            [
+              "0.78",
+              "0.22"
+            ],
+            [
+              "0.71",
+              "0.29"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-082",
+      "topic": "accuracy() with a rare class",
+      "title": "95 % right, and useless",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "no",
+              "5"
+            ],
+            [
+              "no",
+              "no",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  accuracy(ill, guess)"
+      ],
+      "ask": "The model finds none of the 5 ill people. What is its accuracy?",
+      "right": "0.95",
+      "why": "Accuracy counts the healthy ones that are left alone, and here they are nearly all. bal_accuracy() is the mean of the shares found in each class, kap() asks what is better than by chance.",
+      "wrong": [
+        {
+          "text": "0.5",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  bal_accuracy(ill, guess)"
+          ],
+          "why": "0.5 is bal_accuracy(): all healthy ones, no ill one.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "bal_accuracy",
+              "binary",
+              "0.5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  sens(ill, guess)"
+          ],
+          "why": "0 is sens(): the share of the ill that are found.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "sens",
+              "binary",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "This model says “no” to everybody.",
+          "cols": [
+            "ill",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "no",
+              "5"
+            ],
+            [
+              "no",
+              "no",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "ill",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "no",
+              "5"
+            ],
+            [
+              "no",
+              "no",
+              "95"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "accuracy",
+              "binary",
+              "0.95"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "several at once",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  metric_set(accuracy, sens,",
+            "    bal_accuracy, kap)(",
+            "    ill, estimate = guess)"
+          ],
+          "say": "One line for each. Only the first one looks good.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "accuracy",
+              "binary",
+              "0.95"
+            ],
+            [
+              "sens",
+              "binary",
+              "0"
+            ],
+            [
+              "bal_accuracy",
+              "binary",
+              "0.5"
+            ],
+            [
+              "kap",
+              "binary",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "0 for a model that is no better than chance",
+        "why": "kap() takes away what you would get by chance.",
+        "first": [
+          "tests |>",
+          "  uncount(n) |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "kap",
+              "binary",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a table with 100 rows"
+        },
+        "lines": [
+          {
+            "code": [
+              "kap(ill, guess)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "accuracy(ill, guess)"
+            ],
+            "why": "This is 0.95, for saying “no” to all."
+          },
+          {
+            "code": [
+              "bal_accuracy(ill, guess)"
+            ],
+            "why": "By chance this one says 0.5."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "kap",
+                "binary",
+                "0"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "accuracy",
+                "binary",
+                "0.95"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "bal_accuracy",
+                "binary",
+                "0.5"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-083",
+      "topic": "ppv() and how rare it is",
+      "title": "Nine of ten alarms are right",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "yes",
+              "9"
+            ],
+            [
+              "yes",
+              "no",
+              "1"
+            ],
+            [
+              "no",
+              "yes",
+              "1"
+            ],
+            [
+              "no",
+              "no",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  ppv(ill, guess)"
+      ],
+      "ask": "Outside, 1 of 100 is ill. Which share of right alarms does the code give?",
+      "right": "0.9",
+      "why": "Half of the study is ill, so an alarm is mostly right. Where 1 of 100 is ill, nearly all alarms come from healthy people. ppv(prevalence = 0.01) works that out from sens and spec.",
+      "wrong": [
+        {
+          "text": "0.08",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  ppv(ill, guess,",
+            "    prevalence = 0.01)"
+          ],
+          "why": "0.08 needs prevalence = 0.01: eleven of twelve alarms are false.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "ppv",
+              "binary",
+              "0.08"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  npv(ill, guess,",
+            "    prevalence = 0.01)"
+          ],
+          "why": "1 is npv(): nearly every “no” is right.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "npv",
+              "binary",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The study has 10 ill and 10 healthy people.",
+          "cols": [
+            "ill",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "yes",
+              "9"
+            ],
+            [
+              "yes",
+              "no",
+              "1"
+            ],
+            [
+              "no",
+              "yes",
+              "1"
+            ],
+            [
+              "no",
+              "no",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "ill",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "yes",
+              "9"
+            ],
+            [
+              "yes",
+              "no",
+              "1"
+            ],
+            [
+              "no",
+              "yes",
+              "1"
+            ],
+            [
+              "no",
+              "no",
+              "9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "9 of 10 alarms are right, in this study.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "ppv",
+              "binary",
+              "0.9"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "in numbers",
+          "code": [
+            "tibble(people = 10000) |>",
+            "  mutate(ill = people * 0.01,",
+            "    found = ill * 0.9,",
+            "    false = (people - ill) * 0.1,",
+            "    ppv = found / (found + false))"
+          ],
+          "say": "90 right alarms and 990 false ones.",
+          "cols": [
+            "people",
+            "ill",
+            "found",
+            "false",
+            "ppv"
+          ],
+          "rows": [
+            [
+              "10000",
+              "100",
+              "90",
+              "990",
+              "0.08"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the share of right alarms outside",
+        "why": "The study does not know how rare the illness is. You have to say it.",
+        "first": [
+          "tests |>",
+          "  uncount(n) |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "ppv",
+              "binary",
+              "0.08"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a table with 20 rows"
+        },
+        "lines": [
+          {
+            "code": [
+              "ppv(ill, guess,",
+              "  prevalence = 0.01)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "ppv(ill, guess)"
+            ],
+            "why": "This is the share in the study, where half are ill."
+          },
+          {
+            "code": [
+              "sens(ill, guess)"
+            ],
+            "why": "This is the share of the ill that are found."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "ppv",
+                "binary",
+                "0.08"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "ppv",
+                "binary",
+                "0.9"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "sens",
+                "binary",
+                "0.9"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-084",
+      "topic": "mn_log_loss()",
+      "title": "Sure, and wrong",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.9"
+            ],
+            [
+              "yes",
+              "0.01"
+            ],
+            [
+              "no",
+              "0.1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  mn_log_loss(ill, .pred_yes)"
+      ],
+      "ask": "A model that knows nothing has 0.69. What does this one have?",
+      "right": "1.61",
+      "why": "Two rows cost 0.11 each, the one in the middle 4.6. Being sure and wrong costs more than many good answers bring. A chance of 0 for what happens would cost without limit.",
+      "wrong": [
+        {
+          "text": "0.11",
+          "code": [
+            "tests |>",
+            "  slice(-2) |>",
+            "  mn_log_loss(ill, .pred_yes)"
+          ],
+          "why": "0.11 is the loss without the second row.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mn_log_loss",
+              "binary",
+              "0.11"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.33",
+          "code": [
+            "tests |>",
+            "  brier_class(ill, .pred_yes)"
+          ],
+          "why": "0.33 is brier_class(): the mean of the squared distance, at most 1 for a row.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "brier_class",
+              "binary",
+              "0.33"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The second one is ill, and the model was 99 % sure that they are not.",
+          "cols": [
+            "ill",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.9"
+            ],
+            [
+              "yes",
+              "0.01"
+            ],
+            [
+              "no",
+              "0.1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The mean of -log(p), where p is the chance that the model gave to the truth.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mn_log_loss",
+              "binary",
+              "1.61"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "the cost of each row",
+          "code": [
+            "tests |>",
+            "  mutate(p = if_else(ill == \"yes\",",
+            "      .pred_yes, 1 - .pred_yes),",
+            "    cost = -log(p))"
+          ],
+          "say": "One row makes nearly all of it.",
+          "cols": [
+            "ill",
+            ".pred_yes",
+            "p",
+            "cost"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.9",
+              "0.9",
+              "0.11"
+            ],
+            [
+              "yes",
+              "0.01",
+              "0.01",
+              "4.61"
+            ],
+            [
+              "no",
+              "0.1",
+              "0.9",
+              "0.11"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "a bit less sure",
+          "code": [
+            "tests |>",
+            "  mutate(.pred_yes = pmax(",
+            "    .pred_yes, 0.1)) |>",
+            "  mn_log_loss(ill, .pred_yes)"
+          ],
+          "say": "With 10 % in place of 1 % the loss is nearly half.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mn_log_loss",
+              "binary",
+              "0.84"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-085",
+      "topic": "roc_auc() with a rare class",
+      "title": "Great curve, poor alarms",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            ".pred_yes",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.8",
+              "9"
+            ],
+            [
+              "yes",
+              "0.2",
+              "1"
+            ],
+            [
+              "no",
+              "0.8",
+              "50"
+            ],
+            [
+              "no",
+              "0.2",
+              "940"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  roc_auc(ill, .pred_yes)"
+      ],
+      "ask": "Only 9 of 59 alarms are right. What does roc_auc() say?",
+      "right": "0.92",
+      "why": "50 false alarms are only 5 % of 990 healthy people, so this curve hardly sees them. average_precision() looks at the share of right alarms and is low here. With a rare class look at both.",
+      "wrong": [
+        {
+          "text": "0.14",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  average_precision(ill,",
+            "    .pred_yes)"
+          ],
+          "why": "0.14 is average_precision(): it sees that most alarms are false.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "average_precision",
+              "binary",
+              "0.14"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.95",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  mutate(guess = factor(if_else(",
+            "    .pred_yes > 0.5, \"yes\", \"no\"),",
+            "    c(\"yes\", \"no\"))) |>",
+            "  accuracy(ill, guess)"
+          ],
+          "why": "0.95 is the accuracy with the cutoff 0.5.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "accuracy",
+              "binary",
+              "0.95"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "10 of 1000 are ill. Of 59 alarms with 0.8 only 9 are right.",
+          "cols": [
+            "ill",
+            ".pred_yes",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.8",
+              "9"
+            ],
+            [
+              "yes",
+              "0.2",
+              "1"
+            ],
+            [
+              "no",
+              "0.8",
+              "50"
+            ],
+            [
+              "no",
+              "0.2",
+              "940"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "ill",
+            ".pred_yes",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.2",
+              "1"
+            ],
+            [
+              "yes",
+              "0.8",
+              "9"
+            ],
+            [
+              "no",
+              "0.2",
+              "940"
+            ],
+            [
+              "no",
+              "0.8",
+              "50"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The curve compares the share of the ill with the share of the healthy that get an alarm.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "roc_auc",
+              "binary",
+              "0.92"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "average_precision()",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  average_precision(ill,",
+            "    .pred_yes)"
+          ],
+          "say": "By chance this one would be 0.01, the share of the ill. For roc_auc() it is always 0.5.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "average_precision",
+              "binary",
+              "0.14"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "pr_auc()",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  pr_auc(ill, .pred_yes)"
+          ],
+          "say": "The same curve, but with straight lines between its points. With only two different predictions that is much too kind.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "pr_auc",
+              "binary",
+              "0.53"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the score that sees the false alarms",
+        "why": "The mean share of right alarms while you go down the list.",
+        "first": [
+          "tests |>",
+          "  uncount(n) |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "average_precision",
+              "binary",
+              "0.14"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a table with 1000 rows"
+        },
+        "lines": [
+          {
+            "code": [
+              "average_precision(ill, .pred_yes)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "roc_auc(ill, .pred_yes)"
+            ],
+            "why": "The false alarms are lost among 990 healthy people."
+          },
+          {
+            "code": [
+              "mn_log_loss(ill, .pred_yes)"
+            ],
+            "why": "This looks at how sure the model is, row by row."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "average_precision",
+                "binary",
+                "0.14"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "roc_auc",
+                "binary",
+                "0.92"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "mn_log_loss",
+                "binary",
+                "0.29"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-086",
+      "topic": "conf_mat()",
+      "title": "Which corner are the missed ones?",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "yes",
+              "8"
+            ],
+            [
+              "yes",
+              "no",
+              "2"
+            ],
+            [
+              "no",
+              "yes",
+              "5"
+            ],
+            [
+              "no",
+              "no",
+              "85"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  conf_mat(ill, guess) |>",
+        "  tidy() |>",
+        "  filter(name == \"cell_1_2\")"
+      ],
+      "ask": "You look for the ill people that were missed. Which number does the code give?",
+      "right": "5",
+      "why": "yardstick has the guess in the rows and the truth in the columns. Many books and Python have it the other way round. Read the names, not the corner.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  conf_mat(ill, guess) |>",
+            "  tidy() |>",
+            "  filter(name == \"cell_2_1\")"
+          ],
+          "why": "2 is cell_2_1: guess no, truth yes.",
+          "cols": [
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "cell_2_1",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "8",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  conf_mat(ill, guess) |>",
+            "  tidy() |>",
+            "  filter(name == \"cell_1_1\")"
+          ],
+          "why": "8 are the ill people that were found.",
+          "cols": [
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "cell_1_1",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "ill",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "yes",
+              "8"
+            ],
+            [
+              "yes",
+              "no",
+              "2"
+            ],
+            [
+              "no",
+              "yes",
+              "5"
+            ],
+            [
+              "no",
+              "no",
+              "85"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "ill",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "yes",
+              "8"
+            ],
+            [
+              "yes",
+              "no",
+              "2"
+            ],
+            [
+              "no",
+              "yes",
+              "5"
+            ],
+            [
+              "no",
+              "no",
+              "85"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "A table with the guesses in rows and the truth in columns.",
+          "cols": [
+            "Prediction",
+            "Truth",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "yes",
+              "8"
+            ],
+            [
+              "no",
+              "yes",
+              "2"
+            ],
+            [
+              "yes",
+              "no",
+              "5"
+            ],
+            [
+              "no",
+              "no",
+              "85"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "cell_1_2 is row 1, column 2.",
+          "cols": [
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "cell_1_1",
+              "8"
+            ],
+            [
+              "cell_2_1",
+              "2"
+            ],
+            [
+              "cell_1_2",
+              "5"
+            ],
+            [
+              "cell_2_2",
+              "85"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Guess yes, truth no.",
+          "cols": [
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "cell_1_2",
+              "5"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with names",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  count(ill, guess) |>",
+            "  filter(ill == \"yes\",",
+            "    guess == \"no\")"
+          ],
+          "say": "count() needs no corner: you ask for what you mean.",
+          "cols": [
+            "ill",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "no",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the ill people that were missed",
+        "why": "Row 2 is guess no, column 1 is truth yes.",
+        "first": [
+          "tests |>",
+          "  uncount(n) |>",
+          "  conf_mat(ill, guess) |>",
+          "  tidy() |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "cell_2_1",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "name",
+            "value"
+          ],
+          "rows": [
+            [
+              "cell_1_1",
+              "8"
+            ],
+            [
+              "cell_2_1",
+              "2"
+            ],
+            [
+              "cell_1_2",
+              "5"
+            ],
+            [
+              "cell_2_2",
+              "85"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "filter(name == \"cell_2_1\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "filter(name == \"cell_1_2\")"
+            ],
+            "why": "These are the false alarms."
+          },
+          {
+            "code": [
+              "filter(name == \"cell_2_2\")"
+            ],
+            "why": "These are the healthy ones that were left alone."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "name",
+              "value"
+            ],
+            "rows": [
+              [
+                "cell_2_1",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "value"
+            ],
+            "rows": [
+              [
+                "cell_1_2",
+                "5"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "name",
+              "value"
+            ],
+            "rows": [
+              [
+                "cell_2_2",
+                "85"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-087",
+      "topic": "a balanced sample",
+      "title": "Half of them, says the model",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "10"
+            ],
+            [
+              "no",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  slice_sample(n = 10,",
+        "    by = ill) |>",
+        "  fit(logistic_reg(), ill ~ 1,",
+        "    data = _) |>",
+        "  predict(tests, type = \"prob\") |>",
+        "  slice(1)"
+      ],
+      "ask": "In truth 1 of 10 is ill. Which chance does the model give?",
+      "right": "0.5",
+      "why": "A balanced sample helps a model to see the rare class, but it learns that half are ill. The order of the people stays right, the probabilities are far too high. Or keep all rows and move the cutoff.",
+      "wrong": [
+        {
+          "text": "0.1",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  fit(logistic_reg(), ill ~ 1,",
+            "    data = _) |>",
+            "  predict(tests, type = \"prob\") |>",
+            "  slice(1)"
+          ],
+          "why": "0.1 needs all rows.",
+          "cols": [
+            ".pred_no",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "0.9",
+              "0.1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.9",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  fit(logistic_reg(), ill ~ 1,",
+            "    data = _) |>",
+            "  predict(tests, type = \"prob\") |>",
+            "  slice(1) |>",
+            "  mutate(.pred_yes = .pred_no)"
+          ],
+          "why": "0.9 is the chance of being healthy.",
+          "cols": [
+            ".pred_no",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "0.9",
+              "0.9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "10"
+            ],
+            [
+              "no",
+              "90"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "10 of 100 are ill.",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "90"
+            ],
+            [
+              "yes",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The healthy ones are cut down to 10, so that both classes have the same weight.",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "10"
+            ],
+            [
+              "yes",
+              "10"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "~ 1 is a model that knows only how many are ill.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            ".pred_no",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "0.5",
+              "0.5"
+            ],
+            [
+              "0.5",
+              "0.5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            ".pred_no",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "0.5",
+              "0.5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "back to real chances",
+          "code": [
+            "tibble(p = c(0.5, 0.9)) |>",
+            "  mutate(odds = p / (1 - p),",
+            "    real = odds * 10 / 90,",
+            "    chance = real / (1 + real))"
+          ],
+          "say": "Multiply the odds by ill / healthy: 0.5 becomes 0.1, and even 0.9 is a half only.",
+          "cols": [
+            "p",
+            "odds",
+            "real",
+            "chance"
+          ],
+          "rows": [
+            [
+              "0.5",
+              "1",
+              "0.11",
+              "0.1"
+            ],
+            [
+              "0.9",
+              "9",
+              "1",
+              "0.5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-088",
+      "topic": "metrics from a table of means",
+      "title": "A hundred shops, two rows",
+      "data": [
+        {
+          "name": "shops",
+          "cols": [
+            "size",
+            "n",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "small",
+              "99",
+              "10",
+              "12"
+            ],
+            [
+              "big",
+              "1",
+              "100",
+              "110"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "shops |>",
+        "  mae(eur, .pred)"
+      ],
+      "ask": "What is the mean absolute error?",
+      "right": "6",
+      "why": "A row counts as one, whatever n says. After summarise() the numbers of rows are lost for every metric. case_weights = n gives them back.",
+      "wrong": [
+        {
+          "text": "2.08",
+          "code": [
+            "shops |>",
+            "  mae(eur, .pred,",
+            "    case_weights = n)"
+          ],
+          "why": "2.08 needs case_weights = n.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mae",
+              "standard",
+              "2.08"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "shops |>",
+            "  uncount(n) |>",
+            "  summarise(.estimate = median(",
+            "    abs(eur - .pred)))"
+          ],
+          "why": "2 is the error of nearly every shop.",
+          "cols": [
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "99 small shops with an error of 2, one big shop with an error of 10.",
+          "cols": [
+            "size",
+            "n",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "small",
+              "99",
+              "10",
+              "12"
+            ],
+            [
+              "big",
+              "1",
+              "100",
+              "110"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "(2 + 10) / 2.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mae",
+              "standard",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "uncount()",
+          "code": [
+            "shops |>",
+            "  uncount(n) |>",
+            "  mae(eur, .pred)"
+          ],
+          "say": "The same as with weights: a row for each shop.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mae",
+              "standard",
+              "2.08"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the mean error of the 100 shops",
+        "why": "Each row has to count as many times as it has shops.",
+        "first": [
+          "shops |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mae",
+              "standard",
+              "2.08"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "size",
+            "n",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "small",
+              "99",
+              "10",
+              "12"
+            ],
+            [
+              "big",
+              "1",
+              "100",
+              "110"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mae(eur, .pred,",
+              "  case_weights = n)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mae(eur, .pred)"
+            ],
+            "why": "Two rows, and the big shop is half of them."
+          },
+          {
+            "code": [
+              "rmse(eur, .pred,",
+              "  case_weights = n)"
+            ],
+            "why": "This squares the errors first."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "mae",
+                "standard",
+                "2.08"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "mae",
+                "standard",
+                "6"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "rmse",
+                "standard",
+                "2.23"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-089",
+      "topic": "rmse() or mae()",
+      "title": "Two judges, two winners",
+      "data": [
+        {
+          "name": "preds",
+          "cols": [
+            "model",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "A",
+              "20",
+              "23"
+            ],
+            [
+              "A",
+              "30",
+              "33"
+            ],
+            [
+              "A",
+              "40",
+              "43"
+            ],
+            [
+              "B",
+              "20",
+              "20"
+            ],
+            [
+              "B",
+              "30",
+              "30"
+            ],
+            [
+              "B",
+              "40",
+              "48"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "preds |>",
+        "  group_by(model) |>",
+        "  rmse(eur, .pred) |>",
+        "  slice_min(.estimate)"
+      ],
+      "ask": "Which model wins?",
+      "right": "A",
+      "why": "rmse() squares first, so one big miss weighs more than many small ones. For mae() an error of 8 is just eight times an error of 1. Which one is right depends on what a big miss costs you.",
+      "wrong": [
+        {
+          "text": "B",
+          "code": [
+            "preds |>",
+            "  group_by(model) |>",
+            "  mae(eur, .pred) |>",
+            "  slice_min(.estimate)"
+          ],
+          "why": "B wins with mae(): 2.67 to 3.",
+          "cols": [
+            "model",
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "B",
+              "mae",
+              "standard",
+              "2.67"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "A and B",
+          "code": [
+            "preds |>",
+            "  group_by(model) |>",
+            "  rsq(eur, .pred) |>",
+            "  filter(.estimate > 0.9) |>",
+            "  summarise(model = str_flatten(",
+            "    model, \" and \"))"
+          ],
+          "why": "A and B both have an R² over 0.9.",
+          "cols": [
+            "model"
+          ],
+          "rows": [
+            [
+              "A and B"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "A is always 3 off. B is right two times and 8 off once.",
+          "cols": [
+            "model",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "A",
+              "20",
+              "23"
+            ],
+            [
+              "A",
+              "30",
+              "33"
+            ],
+            [
+              "A",
+              "40",
+              "43"
+            ],
+            [
+              "B",
+              "20",
+              "20"
+            ],
+            [
+              "B",
+              "30",
+              "30"
+            ],
+            [
+              "B",
+              "40",
+              "48"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "model",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "A",
+              "20",
+              "23"
+            ],
+            [
+              "A",
+              "30",
+              "33"
+            ],
+            [
+              "A",
+              "40",
+              "43"
+            ],
+            [
+              "B",
+              "20",
+              "20"
+            ],
+            [
+              "B",
+              "30",
+              "30"
+            ],
+            [
+              "B",
+              "40",
+              "48"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": [
+            "model"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "sqrt(8² / 3) is 4.6.",
+          "cols": [
+            "model",
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "A",
+              "rmse",
+              "standard",
+              "3"
+            ],
+            [
+              "B",
+              "rmse",
+              "standard",
+              "4.62"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "model",
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "A",
+              "rmse",
+              "standard",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "side by side",
+          "code": [
+            "preds |>",
+            "  group_by(model) |>",
+            "  metric_set(rmse, mae)(",
+            "    eur, .pred) |>",
+            "  pivot_wider(names_from =",
+            "    .metric, values_from =",
+            "    .estimate) |>",
+            "  select(model, rmse, mae)"
+          ],
+          "say": "When they disagree, look at the greatest errors.",
+          "cols": [
+            "model",
+            "rmse",
+            "mae"
+          ],
+          "rows": [
+            [
+              "A",
+              "3",
+              "3"
+            ],
+            [
+              "B",
+              "4.62",
+              "2.67"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the model with the smallest mean error",
+        "why": "mae() counts every euro the same.",
+        "first": [
+          "preds |>",
+          "  group_by(model) |>"
+        ],
+        "last": [
+          "  slice_min(.estimate)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "model",
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "B",
+              "mae",
+              "standard",
+              "2.67"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "model",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "A",
+              "20",
+              "23"
+            ],
+            [
+              "A",
+              "30",
+              "33"
+            ],
+            [
+              "A",
+              "40",
+              "43"
+            ],
+            [
+              "B",
+              "20",
+              "20"
+            ],
+            [
+              "B",
+              "30",
+              "30"
+            ],
+            [
+              "B",
+              "40",
+              "48"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": [
+            "model"
+          ]
+        },
+        "lines": [
+          {
+            "code": [
+              "mae(eur, .pred)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "rmse(eur, .pred)"
+            ],
+            "why": "The one big miss of B counts too much here."
+          },
+          {
+            "code": [
+              "rsq(eur, .pred)"
+            ],
+            "why": "The smallest R² is the worst one."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "model",
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "B",
+                "mae",
+                "standard",
+                "2.67"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "model",
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "A",
+                "rmse",
+                "standard",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "model",
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "B",
+                "rsq",
+                "standard",
+                "0.97"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-090",
+      "topic": "mase()",
+      "title": "Worse than yesterday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1",
+              "50",
+              "52"
+            ],
+            [
+              "2",
+              "52",
+              "54"
+            ],
+            [
+              "3",
+              "53",
+              "55"
+            ],
+            [
+              "4",
+              "55",
+              "57"
+            ],
+            [
+              "5",
+              "56",
+              "58"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  mase(eur, .pred)"
+      ],
+      "ask": "Is the forecast worth it? What does mase() say?",
+      "right": "1.33",
+      "why": "Over 1 means: saying “the same as yesterday” would be better. A series that moves slowly is easy to predict, so a small error or a high R² proves nothing.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  mae(eur, .pred)"
+          ],
+          "why": "2 is the error in euros.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mae",
+              "standard",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3.77",
+          "code": [
+            "sales |>",
+            "  mape(eur, .pred)"
+          ],
+          "why": "3.77 is the error in percent.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mape",
+              "standard",
+              "3.77"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Every forecast is 2 euros too high. That sounds good: 4 %.",
+          "cols": [
+            "day",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1",
+              "50",
+              "52"
+            ],
+            [
+              "2",
+              "52",
+              "54"
+            ],
+            [
+              "3",
+              "53",
+              "55"
+            ],
+            [
+              "4",
+              "55",
+              "57"
+            ],
+            [
+              "5",
+              "56",
+              "58"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The error divided by the error of “the same as yesterday”, which is 1.5 here.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mase",
+              "standard",
+              "1.33"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "yesterday as a forecast",
+          "code": [
+            "sales |>",
+            "  mutate(.pred = lag(eur)) |>",
+            "  mae(eur, .pred)"
+          ],
+          "say": "This simple rule has an error of 1.5.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mae",
+              "standard",
+              "1.5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "R²",
+          "code": [
+            "sales |>",
+            "  rsq(eur, .pred)"
+          ],
+          "say": "A perfect 1, because the forecast goes up and down with the sales.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rsq",
+              "standard",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-091",
+      "topic": "a perfect predictor",
+      "title": "It explains all, says p = 1",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "dose",
+            "ill"
+          ],
+          "rows": [
+            [
+              "1",
+              "no"
+            ],
+            [
+              "2",
+              "no"
+            ],
+            [
+              "3",
+              "no"
+            ],
+            [
+              "4",
+              "yes"
+            ],
+            [
+              "5",
+              "yes"
+            ],
+            [
+              "6",
+              "yes"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "logistic_reg() |>",
+        "  fit(ill ~ dose, people) |>",
+        "  tidy() |>",
+        "  select(term, estimate, p.value)"
+      ],
+      "ask": "dose tells ill and healthy apart without a mistake. What is its p-value?",
+      "right": "1",
+      "why": "When a predictor separates the classes completely, there is no best estimate. The p-value of 1 does not mean “no effect”. Look for the warning, ask for more data, or use a penalty.",
+      "wrong": [
+        {
+          "text": "0.18",
+          "code": [
+            "people |>",
+            "  mutate(",
+            "    ill = replace(ill, 3:4,",
+            "      c(\"yes\", \"no\"))) |>",
+            "  fit(logistic_reg(), ill ~ dose,",
+            "    data = _) |>",
+            "  tidy() |>",
+            "  select(term, p.value)"
+          ],
+          "why": "0.18 is what you get when one of them is an exception.",
+          "cols": [
+            "term",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0.21"
+            ],
+            [
+              "dose",
+              "0.18"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.02",
+          "code": [
+            "t.test(dose ~ ill, people) |>",
+            "  tidy() |>",
+            "  select(statistic, p.value)"
+          ],
+          "why": "0.02 is a t-test. It asks if the mean doses differ, and that has an answer.",
+          "cols": [
+            "statistic",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "-3.67",
+              "0.02"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "All with a dose of 4 or more are ill, and nobody else.",
+          "cols": [
+            "model"
+          ],
+          "rows": [
+            [
+              "logistic_reg"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The curve wants to be a step, so the estimate grows without end, and its standard error even more.",
+          "cols": [
+            "column"
+          ],
+          "rows": [
+            [
+              "term"
+            ],
+            [
+              "estimate"
+            ],
+            [
+              "std.error"
+            ],
+            [
+              "statistic"
+            ],
+            [
+              "p.value"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-165.32",
+              "1"
+            ],
+            [
+              "dose",
+              "47.23",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": [],
+          "says": "glm.fit: fitted probabilities numerically 0 or 1 occurred"
+        }
+      ],
+      "whatif": [
+        {
+          "label": "one exception",
+          "code": [
+            "people |>",
+            "  mutate(ill = replace(ill, 3:4,",
+            "      c(\"yes\", \"no\"))) |>",
+            "  fit(logistic_reg(), ill ~ dose,",
+            "    data = _) |>",
+            "  tidy() |>",
+            "  select(term, estimate, p.value)"
+          ],
+          "say": "Now there is a best estimate. With six people it proves little.",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-4.25",
+              "0.21"
+            ],
+            [
+              "dose",
+              "1.21",
+              "0.18"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the predictions",
+          "code": [
+            "logistic_reg() |>",
+            "  fit(ill ~ dose, people) |>",
+            "  predict(people, \"prob\")"
+          ],
+          "say": "0 and 1, with nothing between. But the step could stand anywhere from 3 to 4.",
+          "cols": [
+            ".pred_no",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": [],
+          "says": "glm.fit: fitted probabilities numerically 0 or 1 occurred"
+        }
+      ]
+    },
+    {
+      "id": "tm-092",
+      "topic": "roc_auc() sees only the order",
+      "title": "Ten times too low, and the same score",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.9"
+            ],
+            [
+              "yes",
+              "0.6"
+            ],
+            [
+              "no",
+              "0.7"
+            ],
+            [
+              "no",
+              "0.2"
+            ],
+            [
+              "no",
+              "0.1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  mutate(.pred_yes =",
+        "    .pred_yes / 10) |>",
+        "  roc_auc(ill, .pred_yes)"
+      ],
+      "ask": "Before, the AUC was 0.83. What is it now?",
+      "right": "0.83",
+      "why": "The AUC asks only who stands before whom. For choosing the ten riskiest that is enough. When you use the probability itself, as in a cost, check it too: brier_class(), or predicted against real shares.",
+      "wrong": [
+        {
+          "text": "0.08",
+          "code": [
+            "tests |>",
+            "  mutate(.pred_yes =",
+            "    .pred_yes / 10) |>",
+            "  roc_auc(ill, .pred_yes) |>",
+            "  mutate(.estimate =",
+            "    .estimate / 10)"
+          ],
+          "why": "0.08 would be a tenth. But the AUC looks at the order, not at the numbers.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "roc_auc",
+              "binary",
+              "0.08"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.34",
+          "code": [
+            "tests |>",
+            "  mutate(.pred_yes =",
+            "    .pred_yes / 10) |>",
+            "  brier_class(ill, .pred_yes)"
+          ],
+          "why": "0.34 is brier_class(), which looks at the numbers themselves.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "brier_class",
+              "binary",
+              "0.34"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "ill",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.9"
+            ],
+            [
+              "yes",
+              "0.6"
+            ],
+            [
+              "no",
+              "0.7"
+            ],
+            [
+              "no",
+              "0.2"
+            ],
+            [
+              "no",
+              "0.1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "Now the model says 9 % where it said 90 %.",
+          "cols": [
+            "ill",
+            ".pred_yes"
+          ],
+          "rows": [
+            [
+              "yes",
+              "0.09"
+            ],
+            [
+              "yes",
+              "0.06"
+            ],
+            [
+              "no",
+              "0.07"
+            ],
+            [
+              "no",
+              "0.02"
+            ],
+            [
+              "no",
+              "0.01"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "Of six pairs, one ill and one healthy, five are in the right order.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "roc_auc",
+              "binary",
+              "0.83"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "brier_class()",
+          "code": [
+            "list(before = tests,",
+            "    now = mutate(tests,",
+            "      .pred_yes = .pred_yes / 10)",
+            "    ) |>",
+            "  map(\\(d) brier_class(d,",
+            "    ill, .pred_yes)) |>",
+            "  list_rbind(names_to = \"when\") |>",
+            "  select(when, .estimate)"
+          ],
+          "say": "The Brier score sees it: smaller is better.",
+          "cols": [
+            "when",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "before",
+              "0.14"
+            ],
+            [
+              "now",
+              "0.34"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "said and seen",
+          "code": [
+            "tests |>",
+            "  mutate(low = .pred_yes / 10) |>",
+            "  summarise(said = mean(low),",
+            "    seen = mean(ill == \"yes\"))"
+          ],
+          "say": "It says 5 % on average, and 40 % are ill.",
+          "cols": [
+            "said",
+            "seen"
+          ],
+          "rows": [
+            [
+              "0.05",
+              "0.4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    }
+  ]
+}

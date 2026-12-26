@@ -1,0 +1,20 @@
+{
+  "id": "tidymodels-8",
+  "lang": "tidymodels",
+  "subject": "Tidymodels",
+  "title": "Rare classes, cutoffs and errors",
+  "about": "What a score hides: a cutoff nobody chose, a class that is rare, one big miss, a table of means.",
+  "packages": [
+    "parsnip",
+    "yardstick",
+    "broom"
+  ],
+  "rules": [
+    "A class is only a probability above 0.5. Choose the cutoff yourself.",
+    "With a rare class put sens(), ppv() and average_precision() beside accuracy and roc_auc().",
+    "The share of right alarms depends on how frequent the illness is: ppv(prevalence = …).",
+    "After balancing the classes the probabilities belong to the balanced sample.",
+    "rmse() punishes one big miss, mae() counts all the same.",
+    "Compare a forecast with “the same as yesterday”: mase() under 1 is better than that."
+  ]
+}

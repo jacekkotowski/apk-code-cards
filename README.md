@@ -10,7 +10,7 @@ You choose what you study today, and the cards of the others stay away:
 | SQL | 45 | window functions in DuckDB: running totals, ranks and gaps; frames, shares and ties; joins that lose or double rows, `NULL`, `PIVOT`, `ASOF`, recursion |
 | DAX | 24 | `CALCULATE`; two fact tables of different level, such as sales by day and a budget by month |
 | ggplot2 | 28 | what is worked out before anything is drawn; what is new since 3.5 and 4.0; what a picture does to the numbers |
-| Tidymodels | 36 | recipes, metrics, splits, silent defaults, tuning |
+| Tidymodels | 75 | recipes and preparing the data (gaps, rare values, dates, leaks), splits and folds, tuning step by step, metrics, rare classes and cutoffs |
 | Statistics | 15 | what the numbers of a model say: coefficients, odds, p-values, intervals |
 | plotly | 19 | traces, colours and order; axes, labels and `ggplotly()` |
 | leaflet | 23 | maps: zoom, backgrounds and layers; points, colours, legends, clusters. The land is a plain drawing, not real tiles |

@@ -182,16 +182,28 @@
    "sha256": "bc6db7f934980575215e01d8aba40b1c9aa146fb432a11d3f5b77bb4dc459088"
   },
   {
-   "file": "tidymodels-2.json",
-   "title": "Metrics and splits",
-   "cards": 8,
-   "sha256": "ff646d88bd1e694787dd06fa5cfab6db89ed39bfbf679c67fc927aa12c4a4063"
+   "file": "tidymodels-6.json",
+   "title": "Preparing the data",
+   "cards": 16,
+   "sha256": "d5ce5b6f6da3ed304b4cebae121fb1e0e14d314edb9b217ba93907570d858310"
   },
   {
    "file": "tidymodels-3.json",
    "title": "Steps with silent defaults",
    "cards": 5,
    "sha256": "6699ed1665f6fa98ef4e971aaf13b3528bc09a3d0293c583921381fa1e850868"
+  },
+  {
+   "file": "tidymodels-2.json",
+   "title": "Metrics and splits",
+   "cards": 8,
+   "sha256": "ff646d88bd1e694787dd06fa5cfab6db89ed39bfbf679c67fc927aa12c4a4063"
+  },
+  {
+   "file": "tidymodels-8.json",
+   "title": "Rare classes, cutoffs and errors",
+   "cards": 12,
+   "sha256": "becb63420149d32bb100b9a647ff74ebec2ed29b9a03ed5677086da0f6bbb51c"
   },
   {
    "file": "tidymodels-4.json",
@@ -204,6 +216,12 @@
    "title": "Tuning",
    "cards": 9,
    "sha256": "95ef28e48dcc9024e2b971dfde8143d0e30a13efac5b09b8b31ea829ab686ebe"
+  },
+  {
+   "file": "tidymodels-7.json",
+   "title": "Tuning, step by step",
+   "cards": 11,
+   "sha256": "e18a5b1bacbd58ed7544994e1651fbcf730a17feba171f9e55e436866790b7b7"
   },
   {
    "file": "stats-1.json",

@@ -1,0 +1,5484 @@
+{
+  "format": 2,
+  "id": "tidymodels-6",
+  "lang": "tidymodels",
+  "title": "Preparing the data",
+  "subject": "Tidymodels",
+  "about": "Gaps, rare values, dates, outliers: what a step does with the rows it has not seen.",
+  "rules": [
+    "A recipe turns text into factors. as.numeric() of a factor is the place in the alphabet, not the number.",
+    "Mark the gaps first, then fill them.",
+    "A row with an unknown category becomes NA in step_dummy(): step_unknown() or step_novel() before it.",
+    "prep() learns from the rows you give it. Give it the training rows only, or let a workflow do it.",
+    "Steps that drop rows are left out for new rows.",
+    "step_nzv() looks at how rare a value is, not at how useful it is."
+  ],
+  "cards": [
+    {
+      "id": "tm-041",
+      "topic": "as.numeric() in step_mutate()",
+      "title": "Prices become 1, 2, 3",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "price"
+          ],
+          "rows": [
+            [
+              "20"
+            ],
+            [
+              "7"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ price, data = sales) |>",
+        "  step_mutate(",
+        "    price = as.numeric(price)) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "ask": "What has become of the price 7?",
+      "right": "3",
+      "why": "Inside a recipe a text is a factor, and as.numeric() of a factor gives the place of its level. There is no warning. Make numbers of the text before the recipe.",
+      "wrong": [
+        {
+          "text": "7",
+          "code": [
+            "sales |>",
+            "  mutate(price = as.numeric(",
+            "    price)) |>",
+            "  recipe(~ price, data = _) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "7 needs the numbers before the recipe.",
+          "cols": [
+            "price"
+          ],
+          "rows": [
+            [
+              "20"
+            ],
+            [
+              "7"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "recipe(~ price, data = sales) |>",
+            "  step_mutate(price = nchar(",
+            "    as.character(price))) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "1 is the number of its letters.",
+          "cols": [
+            "price"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "1"
+            ],
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "price is a text here, as after a file with one bad cell.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "A recipe makes factors of all texts. The levels are in the order of the alphabet: 20, 30, 7.",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "price"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "3"
+            ],
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "inside the recipe",
+          "code": [
+            "recipe(~ price, data = sales) |>",
+            "  step_mutate(price = as.numeric(",
+            "    as.character(price))) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "If it has to be a step: first the text, then the number.",
+          "cols": [
+            "price"
+          ],
+          "rows": [
+            [
+              "20"
+            ],
+            [
+              "7"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the real prices as numbers",
+        "why": "A factor has to be a text again before it can be a number.",
+        "first": [
+          "recipe(~ price, data = sales) |>",
+          "  step_mutate("
+        ],
+        "last": [
+          "  ) |>",
+          "  prep() |>",
+          "  bake(new_data = NULL)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "price"
+          ],
+          "rows": [
+            [
+              "20"
+            ],
+            [
+              "7"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "price = as.numeric(",
+              "  as.character(price))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "price = as.numeric(price)"
+            ],
+            "why": "This is the place of the level in the alphabet."
+          },
+          {
+            "code": [
+              "price = nlevels(price)"
+            ],
+            "why": "This is how many different prices there are."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "price"
+            ],
+            "rows": [
+              [
+                "20"
+              ],
+              [
+                "7"
+              ],
+              [
+                "30"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "price"
+            ],
+            "rows": [
+              [
+                "1"
+              ],
+              [
+                "3"
+              ],
+              [
+                "2"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "price"
+            ],
+            "rows": [
+              [
+                "3"
+              ],
+              [
+                "3"
+              ],
+              [
+                "3"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-042",
+      "topic": "step_indicate_na()",
+      "title": "No gap was ever there",
+      "data": [
+        {
+          "name": "boxes",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "5"
+            ],
+            [
+              "NA",
+              "7"
+            ],
+            [
+              "6",
+              "9"
+            ],
+            [
+              "NA",
+              "8"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ kg, data = boxes) |>",
+        "  step_impute_mean(kg) |>",
+        "  step_indicate_na(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "ask": "How many rows does na_ind_kg mark?",
+      "right": "0",
+      "why": "Each step sees what the steps before it have left. That a value is missing can be the best predictor of all, so mark the gaps first and fill them then.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "recipe(eur ~ kg, data = boxes) |>",
+            "  step_indicate_na(kg) |>",
+            "  step_impute_mean(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "2 needs step_indicate_na() first.",
+          "cols": [
+            "kg",
+            "eur",
+            "na_ind_kg"
+          ],
+          "rows": [
+            [
+              "2",
+              "5",
+              "0"
+            ],
+            [
+              "4",
+              "7",
+              "1"
+            ],
+            [
+              "6",
+              "9",
+              "0"
+            ],
+            [
+              "4",
+              "8",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "recipe(eur ~ kg, data = boxes) |>",
+            "  step_mutate(na_ind_kg =",
+            "    as.integer(is.na(kg) |",
+            "      kg > 5)) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "3 marks the heavy box as well.",
+          "cols": [
+            "kg",
+            "eur",
+            "na_ind_kg"
+          ],
+          "rows": [
+            [
+              "2",
+              "5",
+              "0"
+            ],
+            [
+              "NA",
+              "7",
+              "1"
+            ],
+            [
+              "6",
+              "9",
+              "1"
+            ],
+            [
+              "NA",
+              "8",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "This step should mark the rows where kg was missing.",
+          "words": "a recipe with 2 steps, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "a recipe with 2 steps, trained"
+        },
+        {
+          "line": 5,
+          "note": "The gaps were filled before anybody looked for them.",
+          "cols": [
+            "kg",
+            "eur",
+            "na_ind_kg"
+          ],
+          "rows": [
+            [
+              "2",
+              "5",
+              "0"
+            ],
+            [
+              "4",
+              "7",
+              "0"
+            ],
+            [
+              "6",
+              "9",
+              "0"
+            ],
+            [
+              "4",
+              "8",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_naomit()",
+          "code": [
+            "recipe(eur ~ kg, data = boxes) |>",
+            "  step_naomit(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "Half of the rows are gone. A filled value with a mark beside it keeps them.",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "5"
+            ],
+            [
+              "6",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "gaps marked and filled with the mean",
+        "why": "Mark first, fill afterwards.",
+        "first": [
+          "recipe(eur ~ kg, data = boxes) |>"
+        ],
+        "last": [
+          "  prep() |>",
+          "  bake(new_data = NULL)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "kg",
+            "eur",
+            "na_ind_kg"
+          ],
+          "rows": [
+            [
+              "2",
+              "5",
+              "0"
+            ],
+            [
+              "4",
+              "7",
+              "1"
+            ],
+            [
+              "6",
+              "9",
+              "0"
+            ],
+            [
+              "4",
+              "8",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_indicate_na(kg)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_impute_mean(kg)"
+            ],
+            "why": "After this there is no gap to mark any more."
+          },
+          {
+            "code": [
+              "step_naomit(kg)"
+            ],
+            "why": "This drops the rows with a gap."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "kg",
+              "eur",
+              "na_ind_kg"
+            ],
+            "rows": [
+              [
+                "2",
+                "5",
+                "0"
+              ],
+              [
+                "NA",
+                "7",
+                "1"
+              ],
+              [
+                "6",
+                "9",
+                "0"
+              ],
+              [
+                "NA",
+                "8",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg",
+              "eur",
+              "na_ind_kg"
+            ],
+            "rows": [
+              [
+                "2",
+                "5",
+                "0"
+              ],
+              [
+                "4",
+                "7",
+                "1"
+              ],
+              [
+                "6",
+                "9",
+                "0"
+              ],
+              [
+                "4",
+                "8",
+                "1"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg",
+              "eur",
+              "na_ind_kg"
+            ],
+            "rows": [
+              [
+                "2",
+                "5",
+                "0"
+              ],
+              [
+                "6",
+                "9",
+                "0"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2",
+                "5"
+              ],
+              [
+                "4",
+                "7"
+              ],
+              [
+                "6",
+                "9"
+              ],
+              [
+                "4",
+                "8"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2",
+                "5"
+              ],
+              [
+                "6",
+                "9"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-043",
+      "topic": "step_dummy() and a gap",
+      "title": "Nobody knows the shop",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop"
+          ],
+          "rows": [
+            [
+              "A"
+            ],
+            [
+              "NA"
+            ],
+            [
+              "B"
+            ],
+            [
+              "B"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ shop, data = sales) |>",
+        "  step_dummy(shop) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "ask": "What does shop_B say in the second row?",
+      "right": "NA",
+      "why": "A missing category makes a missing dummy. Then the model drops the row in training and answers NA in prediction. step_unknown() makes a category of its own of it.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "recipe(~ shop, data = sales) |>",
+            "  step_unknown(shop) |>",
+            "  step_dummy(shop) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "0 needs step_unknown() before it.",
+          "cols": [
+            "shop_B",
+            "shop_unknown"
+          ],
+          "rows": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "recipe(~ shop, data = sales) |>",
+            "  step_impute_mode(shop) |>",
+            "  step_dummy(shop) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "1 is what you get when the gap is filled with the most frequent shop.",
+          "cols": [
+            "shop_B"
+          ],
+          "rows": [
+            [
+              "0"
+            ],
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, trained",
+          "says": "There are new levels in `shop`: NA."
+        },
+        {
+          "line": 4,
+          "note": "The dummy of an unknown shop is unknown too. The warning is easy to miss in a long log.",
+          "cols": [
+            "shop_B"
+          ],
+          "rows": [
+            [
+              "0"
+            ],
+            [
+              "NA"
+            ],
+            [
+              "1"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": [],
+          "says": "There are new levels in `shop`: NA."
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_unknown()",
+          "code": [
+            "recipe(~ shop, data = sales) |>",
+            "  step_unknown(shop) |>",
+            "  step_dummy(shop) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "A column more. The model can learn what is special about the rows without a shop.",
+          "cols": [
+            "shop_B",
+            "shop_unknown"
+          ],
+          "rows": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "dummies with a column for “unknown”",
+        "why": "The gap becomes a level before the levels become columns.",
+        "first": [
+          "recipe(~ shop, data = sales) |>"
+        ],
+        "last": [
+          "  prep() |>",
+          "  bake(new_data = NULL)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "shop_B",
+            "shop_unknown"
+          ],
+          "rows": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_unknown(shop)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_dummy(shop)"
+            ],
+            "why": "The gap is still a gap, so its dummies are NA."
+          },
+          {
+            "code": [
+              "step_impute_mode(shop)"
+            ],
+            "why": "This hides the gap behind the most frequent shop."
+          },
+          {
+            "code": [
+              "step_novel(shop)"
+            ],
+            "why": "This is for shops that come later, not for gaps."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "shop"
+            ],
+            "rows": [
+              [
+                "A"
+              ],
+              [
+                "unknown"
+              ],
+              [
+                "B"
+              ],
+              [
+                "B"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop_B",
+              "shop_unknown"
+            ],
+            "rows": [
+              [
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "1"
+              ],
+              [
+                "1",
+                "0"
+              ],
+              [
+                "1",
+                "0"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop"
+            ],
+            "rows": [
+              [
+                "A"
+              ],
+              [
+                "unknown"
+              ],
+              [
+                "B"
+              ],
+              [
+                "B"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop"
+            ],
+            "rows": [
+              [
+                "A"
+              ],
+              [
+                "unknown"
+              ],
+              [
+                "B"
+              ],
+              [
+                "B"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop_B"
+            ],
+            "rows": [
+              [
+                "0"
+              ],
+              [
+                "NA"
+              ],
+              [
+                "1"
+              ],
+              [
+                "1"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": [],
+            "says": "There are new levels in `shop`: NA."
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop"
+            ],
+            "rows": [
+              [
+                "A"
+              ],
+              [
+                "B"
+              ],
+              [
+                "B"
+              ],
+              [
+                "B"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop"
+            ],
+            "rows": [
+              [
+                "A"
+              ],
+              [
+                "NA"
+              ],
+              [
+                "B"
+              ],
+              [
+                "B"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-044",
+      "topic": "step_other()",
+      "title": "One of six is not rare",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "shop"
+          ],
+          "rows": [
+            [
+              "A"
+            ],
+            [
+              "A"
+            ],
+            [
+              "A"
+            ],
+            [
+              "A"
+            ],
+            [
+              "B"
+            ],
+            [
+              "C"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ shop, data = sales) |>",
+        "  step_other(shop) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  count(shop)"
+      ],
+      "ask": "How many different shops are left?",
+      "right": "3",
+      "why": "threshold = 0.05 is a share of the training rows. For a number of rows write 1 or more: threshold = 2 means “at least two rows”.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "recipe(~ shop, data = sales) |>",
+            "  step_other(shop,",
+            "    threshold = 0.2) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  count(shop)"
+          ],
+          "why": "2 needs a higher threshold: 0.2.",
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "A",
+              "4"
+            ],
+            [
+              "other",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "recipe(~ shop, data = sales) |>",
+            "  step_other(shop,",
+            "    threshold = 0.2) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  filter(shop != \"other\") |>",
+            "  count(shop)"
+          ],
+          "why": "1 is A alone, without “other”.",
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "A",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "It puts rare values together as “other”. Rare is, by default, under 5 % of the rows.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "cols": [
+            "shop"
+          ],
+          "rows": [
+            [
+              "A"
+            ],
+            [
+              "A"
+            ],
+            [
+              "A"
+            ],
+            [
+              "A"
+            ],
+            [
+              "B"
+            ],
+            [
+              "C"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "B and C are 17 % each, so nothing happens.",
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "A",
+              "4"
+            ],
+            [
+              "B",
+              "1"
+            ],
+            [
+              "C",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a shop that is new",
+          "code": [
+            "recipe(~ shop, data = sales) |>",
+            "  step_other(shop,",
+            "    threshold = 2) |>",
+            "  prep() |>",
+            "  bake(new_data = tibble(",
+            "    shop = factor(c(\"A\", \"D\"))))"
+          ],
+          "say": "A shop never seen goes to “other” too, but only when there is an “other”.",
+          "cols": [
+            "shop"
+          ],
+          "rows": [
+            [
+              "A"
+            ],
+            [
+              "other"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the rows of A and of all the others",
+        "why": "A threshold of 1 or more is a number of rows.",
+        "first": [
+          "recipe(~ shop, data = sales) |>",
+          "  step_other(shop,"
+        ],
+        "last": [
+          "  ) |>",
+          "  prep() |>",
+          "  bake(new_data = NULL) |>",
+          "  count(shop)"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "shop",
+            "n"
+          ],
+          "rows": [
+            [
+              "A",
+              "4"
+            ],
+            [
+              "other",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "threshold = 2"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "threshold = 0.05"
+            ],
+            "why": "A sixth is more than 5 %."
+          },
+          {
+            "code": [
+              "threshold = 1"
+            ],
+            "why": "Every shop has at least one row."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "4"
+              ],
+              [
+                "other",
+                "2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "4"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "shop",
+              "n"
+            ],
+            "rows": [
+              [
+                "A",
+                "4"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-045",
+      "topic": "tags in one text",
+      "title": "“new, red” is one thing",
+      "data": [
+        {
+          "name": "items",
+          "cols": [
+            "is"
+          ],
+          "rows": [
+            [
+              "new, red"
+            ],
+            [
+              "red"
+            ],
+            [
+              "new, old"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ is, data = items) |>",
+        "  step_dummy(is) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "ask": "There are three different tags. How many columns do you get?",
+      "right": "2",
+      "why": "For step_dummy() “new, red” and “red” have nothing in common. step_dummy_extract() cuts the text and makes a column of each tag, and one for tags that come later.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "recipe(~ is, data = items) |>",
+            "  step_dummy_extract(is,",
+            "    sep = \", \") |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "4 is step_dummy_extract(): three tags and “other”.",
+          "cols": [
+            "is_new",
+            "is_old",
+            "is_red",
+            "is_other"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "3",
+          "code": [
+            "recipe(~ is, data = items) |>",
+            "  step_dummy(is, contrasts =",
+            "    \"contr_one_hot\") |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "3 has a column for each whole text.",
+          "cols": [
+            "is_new..red",
+            "is_red",
+            "is_NA."
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "Each whole text is a level. The first one has no column.",
+          "cols": [
+            "is_new..red",
+            "is_red"
+          ],
+          "rows": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_dummy_extract()",
+          "code": [
+            "recipe(~ is, data = items) |>",
+            "  step_dummy_extract(is,",
+            "    sep = \", \") |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "red is marked in both rows that have it.",
+          "cols": [
+            "is_new",
+            "is_old",
+            "is_red",
+            "is_other"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a column for each tag",
+        "why": "sep says where one tag ends.",
+        "first": [
+          "recipe(~ is, data = items) |>"
+        ],
+        "last": [
+          "  prep() |>",
+          "  bake(new_data = NULL)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "is_new",
+            "is_old",
+            "is_red",
+            "is_other"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_dummy_extract(is,",
+              "  sep = \", \")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_dummy(is)"
+            ],
+            "why": "This takes each text as a whole."
+          },
+          {
+            "code": [
+              "step_dummy_extract(is,",
+              "  sep = \", red\")"
+            ],
+            "why": "This cuts out red, but leaves “new, old” in one piece."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "is_new",
+              "is_old",
+              "is_red",
+              "is_other"
+            ],
+            "rows": [
+              [
+                "1",
+                "0",
+                "1",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "0"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "is_new..red",
+              "is_red"
+            ],
+            "rows": [
+              [
+                "1",
+                "0"
+              ],
+              [
+                "0",
+                "1"
+              ],
+              [
+                "0",
+                "0"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "is_new",
+              "is_new..old",
+              "is_red",
+              "is_other"
+            ],
+            "rows": [
+              [
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1",
+                "0"
+              ],
+              [
+                "0",
+                "1",
+                "0",
+                "0"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-046",
+      "topic": "step_filter()",
+      "title": "The outlier comes back",
+      "data": [
+        {
+          "name": "train",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ],
+            [
+              "900"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_filter(kg < 100) |>",
+        "  prep() |>",
+        "  bake(new_data = train)"
+      ],
+      "ask": "How many rows come out?",
+      "right": "3",
+      "why": "Steps that drop rows have skip = TRUE, because every new row needs an answer. So bake(new_data = NULL) and bake(new_data = train) are not the same.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_filter(kg < 100) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "2 are the rows that the model learns from: new_data = NULL.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_filter(kg < 100) |>",
+            "  prep() |>",
+            "  bake(new_data =",
+            "    filter(train, kg >= 100))"
+          ],
+          "why": "1 is the outlier alone.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "900"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "Here the row is dropped, and what comes after this step learns from two rows.",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "For new_data the step is skipped, even when it is the same table.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ],
+            [
+              "900"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with step_normalize()",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_filter(kg < 100) |>",
+            "  step_normalize(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = train)"
+          ],
+          "say": "Mean and sd come from the two good rows, so 900 is 634 standard deviations away.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "-0.71"
+            ],
+            [
+              "0.71"
+            ],
+            [
+              "634.27"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "skip = FALSE",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_filter(kg < 100,",
+            "    skip = FALSE) |>",
+            "  prep() |>",
+            "  bake(new_data = train)"
+          ],
+          "say": "Now a new row can vanish, and with it its prediction.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the rows from which the model learns",
+        "why": "NULL asks for the training rows as prep() has left them.",
+        "first": [
+          "recipe(~ kg, data = train) |>",
+          "  step_filter(kg < 100) |>",
+          "  prep() |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe with 1 step, trained"
+        },
+        "lines": [
+          {
+            "code": [
+              "bake(new_data = NULL)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "bake(new_data = train)"
+            ],
+            "why": "The step is skipped here, and 900 is back."
+          },
+          {
+            "code": [
+              "bake(new_data = tail(train, 2))"
+            ],
+            "why": "These are two rows too, but 900 is one of them."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "2"
+              ],
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "2"
+              ],
+              [
+                "4"
+              ],
+              [
+                "900"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "4"
+              ],
+              [
+                "900"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-047",
+      "topic": "prep() on all rows",
+      "title": "The mean knows the test",
+      "data": [
+        {
+          "name": "all",
+          "cols": [
+            "kg",
+            "part"
+          ],
+          "rows": [
+            [
+              "2",
+              "train"
+            ],
+            [
+              "NA",
+              "train"
+            ],
+            [
+              "4",
+              "train"
+            ],
+            [
+              "30",
+              "test"
+            ]
+          ],
+          "num": [
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ kg, data = all) |>",
+        "  step_impute_mean(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "ask": "What stands in the gap?",
+      "right": "12",
+      "why": "Means, standard deviations and levels are learned in prep(). When it sees the test rows, the test is no longer unknown and the score looks too good. Split first.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "recipe(~ kg, data = all) |>",
+            "  step_impute_mean(kg) |>",
+            "  prep(training = filter(all,",
+            "    part == \"train\")) |>",
+            "  bake(new_data = all)"
+          ],
+          "why": "3 needs the training rows alone: prep(training = …).",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "4",
+          "code": [
+            "recipe(~ kg, data = all) |>",
+            "  step_impute_median(kg) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "why": "4 is the median of all rows.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "4"
+            ],
+            [
+              "4"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "prep() has no rows of its own, so it takes those of recipe(): all four.",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "(2 + 4 + 30) / 3.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "12"
+            ],
+            [
+              "4"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "training =",
+          "code": [
+            "recipe(~ kg, data = all) |>",
+            "  step_impute_mean(kg) |>",
+            "  prep(training = filter(all,",
+            "    part == \"train\")) |>",
+            "  bake(new_data = all)"
+          ],
+          "say": "The mean of 2 and 4. The heavy test row has no part in it.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the gap filled from train only",
+        "why": "recipe() needs the names of the columns, prep() the rows to learn from.",
+        "first": [
+          "recipe(~ kg, data = all) |>",
+          "  step_impute_mean(kg) |>"
+        ],
+        "last": [
+          "  bake(new_data = all)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "30"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        "lines": [
+          {
+            "code": [
+              "prep(training = head(all, 3))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "prep()"
+            ],
+            "why": "This learns from the test row too."
+          },
+          {
+            "code": [
+              "prep(training = tail(all, 3))"
+            ],
+            "why": "These are the last rows, and the test is one of them."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "2"
+              ],
+              [
+                "3"
+              ],
+              [
+                "4"
+              ],
+              [
+                "30"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "2"
+              ],
+              [
+                "12"
+              ],
+              [
+                "4"
+              ],
+              [
+                "30"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg"
+            ],
+            "rows": [
+              [
+                "2"
+              ],
+              [
+                "17"
+              ],
+              [
+                "4"
+              ],
+              [
+                "30"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-048",
+      "topic": "recipe(data = ) in a workflow",
+      "title": "It learns again",
+      "data": [
+        {
+          "name": "all",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "5"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "30",
+              "60"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "train",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2",
+              "5"
+            ],
+            [
+              "4",
+              "9"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ kg, data = all) |>",
+        "  step_center(kg) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(train) |>",
+        "  extract_recipe() |>",
+        "  tidy(number = 1) |>",
+        "  select(terms, value)"
+      ],
+      "ask": "Which mean does the workflow take away?",
+      "right": "3",
+      "why": "recipe(data = …) only looks at names and types of the columns. In a workflow everything is learned from the rows of fit(), and in tuning again in each fold. So nothing leaks.",
+      "wrong": [
+        {
+          "text": "12",
+          "code": [
+            "recipe(eur ~ kg, data = all) |>",
+            "  step_center(kg) |>",
+            "  prep() |>",
+            "  tidy(number = 1) |>",
+            "  select(terms, value)"
+          ],
+          "why": "12 is what prep() learns without a workflow: it takes the rows of recipe().",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "30",
+          "code": [
+            "recipe(eur ~ kg, data = all) |>",
+            "  step_center(kg) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(filter(all, kg > 4)) |>",
+            "  extract_recipe() |>",
+            "  tidy(number = 1) |>",
+            "  select(terms, value)"
+          ],
+          "why": "30 would come from the heavy row alone.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "30"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The heavy row of all is in the recipe.",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 4,
+          "note": "fit() runs prep() again, with the rows that you give here.",
+          "words": "a workflow, fitted: the recipe and the model"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "column"
+          ],
+          "rows": [
+            [
+              "terms"
+            ],
+            [
+              "value"
+            ],
+            [
+              "id"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "The mean that is taken away.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "prep() alone",
+          "code": [
+            "recipe(eur ~ kg, data = all) |>",
+            "  step_center(kg) |>",
+            "  prep() |>",
+            "  tidy(number = 1) |>",
+            "  select(terms, value)"
+          ],
+          "say": "Without a workflow you have to take care of the rows yourself.",
+          "cols": [
+            "terms",
+            "value"
+          ],
+          "rows": [
+            [
+              "kg",
+              "12"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-049",
+      "topic": "step_lag()",
+      "title": "A new day has no yesterday",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10"
+            ],
+            [
+              "2",
+              "12"
+            ],
+            [
+              "3",
+              "14"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "4",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ ., data = sales) |>",
+        "  step_lag(eur, lag = 1) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "ask": "What is lag_1_eur for day 4?",
+      "right": "NA",
+      "why": "step_lag() learns nothing in prep(): it looks at the row above in the table that you give to bake(). Give the last known days together with the new ones.",
+      "wrong": [
+        {
+          "text": "14",
+          "code": [
+            "recipe(~ ., data = sales) |>",
+            "  step_lag(eur, lag = 1) |>",
+            "  prep() |>",
+            "  bake(bind_rows(sales, new)) |>",
+            "  slice_tail()"
+          ],
+          "why": "14 needs the last days above the new one: bind_rows(sales, new).",
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "4",
+              "NA",
+              "14"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "12",
+          "code": [
+            "recipe(~ ., data = sales) |>",
+            "  step_lag(eur, lag = 1) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  slice_tail()"
+          ],
+          "why": "12 belongs to day 3.",
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "3",
+              "14",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "It puts the value of the row before beside each row.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "new has one row. There is no row before it.",
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "4",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "with the days before",
+          "code": [
+            "recipe(~ ., data = sales) |>",
+            "  step_lag(eur, lag = 1) |>",
+            "  prep() |>",
+            "  bake(bind_rows(sales, new))"
+          ],
+          "say": "Take the last row of it for the prediction.",
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "NA"
+            ],
+            [
+              "2",
+              "12",
+              "10"
+            ],
+            [
+              "3",
+              "14",
+              "12"
+            ],
+            [
+              "4",
+              "NA",
+              "14"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "default = 0",
+          "code": [
+            "recipe(~ ., data = sales) |>",
+            "  step_lag(eur, lag = 1,",
+            "    default = 0) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "say": "This is worse than NA: the model gets a day without sales, and nobody sees it.",
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "4",
+              "NA",
+              "0"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "day 4 with the sales of day 3",
+        "why": "The rows before it have to be in the same table.",
+        "first": [
+          "recipe(~ ., data = sales) |>",
+          "  step_lag(eur, lag = 1) |>",
+          "  prep() |>"
+        ],
+        "last": [
+          "  slice_tail()"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "day",
+            "eur",
+            "lag_1_eur"
+          ],
+          "rows": [
+            [
+              "4",
+              "NA",
+              "14"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe with 1 step, trained"
+        },
+        "lines": [
+          {
+            "code": [
+              "bake(bind_rows(sales, new))"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "bake(new_data = new)"
+            ],
+            "why": "Nothing stands above day 4 here."
+          },
+          {
+            "code": [
+              "bake(new_data = NULL)"
+            ],
+            "why": "The last row of it is day 3."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "day",
+              "eur",
+              "lag_1_eur"
+            ],
+            "rows": [
+              [
+                "4",
+                "NA",
+                "14"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "lag_1_eur"
+            ],
+            "rows": [
+              [
+                "4",
+                "NA",
+                "NA"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "day",
+              "eur",
+              "lag_1_eur"
+            ],
+            "rows": [
+              [
+                "3",
+                "14",
+                "12"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-050",
+      "topic": "step_cut()",
+      "title": "Heavier than anything before",
+      "data": [
+        {
+          "name": "train",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "20"
+            ],
+            [
+              "40"
+            ],
+            [
+              "60"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "name": "new",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "25"
+            ],
+            [
+              "90"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ kg, data = train) |>",
+        "  step_cut(kg, breaks = 30) |>",
+        "  prep() |>",
+        "  bake(new_data = new)"
+      ],
+      "ask": "In which group is the box of 90 kg?",
+      "right": "NA",
+      "why": "The groups end where the training data end. A new value outside them is NA, and then its dummies and its prediction are NA. include_outside_range = TRUE opens both ends.",
+      "wrong": [
+        {
+          "text": "(30,max]",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_cut(kg, breaks = 30,",
+            "    include_outside_range =",
+            "      TRUE) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "why": "(30,max] needs include_outside_range = TRUE.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "[min,30]"
+            ],
+            [
+              "(30,max]"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "(30,60]",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_mutate(kg =",
+            "    pmin(kg, 60)) |>",
+            "  step_cut(kg, breaks = 30) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "why": "(30,60] would first pull it down to 60.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "[20,30]"
+            ],
+            [
+              "(30,60]"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "The smallest and the largest value of train become the outer edges: 20 and 60.",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "90 is above 60, so it is in no group.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "[20,30]"
+            ],
+            [
+              "NA"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "open ends",
+          "code": [
+            "recipe(~ kg, data = train) |>",
+            "  step_cut(kg, breaks = 30,",
+            "    include_outside_range =",
+            "      TRUE) |>",
+            "  prep() |>",
+            "  bake(new_data = new)"
+          ],
+          "say": "Every new weight finds a group.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "[min,30]"
+            ],
+            [
+              "(30,max]"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-051",
+      "topic": "step_nzv()",
+      "title": "Rare, and the best of all",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "vip",
+            "app",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "900",
+              "3"
+            ],
+            [
+              "0",
+              "1",
+              "20",
+              "97"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  uncount(n) |>",
+        "  recipe(eur ~ ., data = _) |>",
+        "  step_nzv(all_predictors()) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  distinct()"
+      ],
+      "ask": "Which columns are left?",
+      "right": "eur",
+      "why": "step_nzv() drops a column when the most frequent value is more than 19 times as frequent as the next one. It does not ask the outcome. step_zv() drops only what is the same in all rows.",
+      "wrong": [
+        {
+          "text": "vip, eur",
+          "code": [
+            "sales |>",
+            "  uncount(n) |>",
+            "  recipe(eur ~ ., data = _) |>",
+            "  step_zv(all_predictors()) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  distinct()"
+          ],
+          "why": "vip, eur needs step_zv().",
+          "cols": [
+            "vip",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "900"
+            ],
+            [
+              "0",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "vip, app, eur",
+          "code": [
+            "sales |>",
+            "  uncount(n) |>",
+            "  recipe(eur ~ ., data = _) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  distinct()"
+          ],
+          "why": "vip, app, eur is the table without the step.",
+          "cols": [
+            "vip",
+            "app",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "900"
+            ],
+            [
+              "0",
+              "1",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "vip",
+            "app",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "900",
+              "3"
+            ],
+            [
+              "0",
+              "1",
+              "20",
+              "97"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Three of 100 customers are vip and pay 900 euros. All have the app.",
+          "cols": [
+            "vip",
+            "app",
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "20",
+              "97"
+            ],
+            [
+              "1",
+              "1",
+              "900",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 4,
+          "note": "nzv is “near zero variance”: nearly all rows have the same value.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 6,
+          "note": "",
+          "cols": [
+            "eur",
+            "n"
+          ],
+          "rows": [
+            [
+              "20",
+              "97"
+            ],
+            [
+              "900",
+              "3"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "",
+          "cols": [
+            "eur"
+          ],
+          "rows": [
+            [
+              "900"
+            ],
+            [
+              "20"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "freq_cut",
+          "code": [
+            "sales |>",
+            "  uncount(n) |>",
+            "  recipe(eur ~ ., data = _) |>",
+            "  step_nzv(all_predictors(),",
+            "    freq_cut = 99 / 1) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  distinct()"
+          ],
+          "say": "The limit is yours: here a value may be 99 times as frequent as the next.",
+          "cols": [
+            "vip",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "900"
+            ],
+            [
+              "0",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "without the column that is always the same",
+        "why": "Zero variance: one value in all rows.",
+        "first": [
+          "sales |>",
+          "  uncount(n) |>",
+          "  recipe(eur ~ ., data = _) |>"
+        ],
+        "last": [
+          "  prep() |>",
+          "  bake(new_data = NULL) |>",
+          "  distinct()"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "vip",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "900"
+            ],
+            [
+              "0",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_zv(all_predictors())"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_nzv(all_predictors())"
+            ],
+            "why": "vip goes as well, only because it is rare."
+          },
+          {
+            "code": [
+              "step_corr(all_predictors())"
+            ],
+            "why": "This looks for columns that say the same as another."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "vip",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "900"
+              ],
+              [
+                "0",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "eur"
+            ],
+            "rows": [
+              [
+                "900"
+              ],
+              [
+                "20"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "vip",
+              "app",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "1",
+                "900"
+              ],
+              [
+                "0",
+                "1",
+                "20"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": [],
+            "says": "the standard deviation is zero"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-052",
+      "topic": "step_date() and dummies",
+      "title": "Two days, eleven columns",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2026-05-30",
+              "5"
+            ],
+            [
+              "2026-06-02",
+              "8"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(eur ~ day, data = sales) |>",
+        "  step_date(day,",
+        "    features = \"month\") |>",
+        "  step_dummy(day_month) |>",
+        "  prep() |>",
+        "  bake(NULL, contains(\"month\")) |>",
+        "  summarise(columns =",
+        "    ncol(pick(everything())))"
+      ],
+      "ask": "There are two dates. How many columns does the month make?",
+      "right": "11",
+      "why": "A factor brings its levels along, also those that no row has. Columns full of zeros slow the model down and give NA as coefficients. step_zv() after step_dummy() drops them.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "recipe(eur ~ day, data = sales) |>",
+            "  step_date(day,",
+            "    features = \"month\") |>",
+            "  step_dummy(day_month) |>",
+            "  step_zv(all_predictors()) |>",
+            "  prep() |>",
+            "  bake(NULL, contains(\"month\")) |>",
+            "  summarise(columns =",
+            "    ncol(pick(everything())))"
+          ],
+          "why": "2 needs step_zv() after it.",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "recipe(eur ~ day, data = sales) |>",
+            "  step_date(day, label = FALSE,",
+            "    features = \"month\") |>",
+            "  prep() |>",
+            "  bake(NULL, contains(\"month\")) |>",
+            "  summarise(columns =",
+            "    ncol(pick(everything())))"
+          ],
+          "why": "1 is the month as a number: label = FALSE.",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "1"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 3,
+          "note": "The month becomes a factor with all twelve levels.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "a recipe with 2 steps, not trained yet"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "words": "a recipe with 2 steps, trained"
+        },
+        {
+          "line": 6,
+          "note": "The first four of the names. January is the first level and has no column.",
+          "cols": [
+            "column"
+          ],
+          "rows": [
+            [
+              "day_month_Feb"
+            ],
+            [
+              "day_month_Mar"
+            ],
+            [
+              "day_month_Apr"
+            ],
+            [
+              "day_month_May"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 8,
+          "note": "",
+          "cols": [
+            "columns"
+          ],
+          "rows": [
+            [
+              "11"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_zv()",
+          "code": [
+            "recipe(eur ~ day, data = sales) |>",
+            "  step_date(day,",
+            "    features = \"month\") |>",
+            "  step_dummy(day_month) |>",
+            "  step_zv(all_predictors()) |>",
+            "  prep() |>",
+            "  bake(NULL, contains(\"month\"))"
+          ],
+          "say": "Only the months that are there.",
+          "cols": [
+            "day_month_May",
+            "day_month_Jun"
+          ],
+          "rows": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "the month as a number",
+          "code": [
+            "recipe(eur ~ day, data = sales) |>",
+            "  step_date(day, label = FALSE,",
+            "    features = \"month\") |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "One column, but for the model December is then twelve times January.",
+          "cols": [
+            "day",
+            "eur",
+            "day_month"
+          ],
+          "rows": [
+            [
+              "2026-05-30",
+              "5",
+              "5"
+            ],
+            [
+              "2026-06-02",
+              "8",
+              "6"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-053",
+      "topic": "step_relevel()",
+      "title": "Compared with whom?",
+      "data": [
+        {
+          "name": "flats",
+          "cols": [
+            "city",
+            "rent"
+          ],
+          "rows": [
+            [
+              "Bern",
+              "12"
+            ],
+            [
+              "Oslo",
+              "7"
+            ],
+            [
+              "Rome",
+              "9"
+            ],
+            [
+              "Rome",
+              "11"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(rent ~ city, flats) |>",
+        "  step_dummy(city) |>",
+        "  workflow(linear_reg()) |>",
+        "  fit(flats) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "Rents are 12, 7 and 10 on average. What is the estimate of Rome?",
+      "right": "-2",
+      "why": "An estimate of a dummy is a difference from the first level, and the alphabet chooses it. step_relevel() before step_dummy() makes the city that you care about the base.",
+      "wrong": [
+        {
+          "text": "3",
+          "code": [
+            "recipe(rent ~ city, flats) |>",
+            "  step_relevel(city,",
+            "    ref_level = \"Oslo\") |>",
+            "  step_dummy(city) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(flats) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "why": "3 is the distance from Oslo: ref_level = \"Oslo\".",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "7"
+            ],
+            [
+              "city_Bern",
+              "5"
+            ],
+            [
+              "city_Rome",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "10",
+          "code": [
+            "flats |>",
+            "  summarise(estimate = mean(rent),",
+            "    .by = city) |>",
+            "  mutate(term = str_c(\"city_\",",
+            "    city))"
+          ],
+          "why": "10 is the mean of Rome itself.",
+          "cols": [
+            "city",
+            "estimate",
+            "term"
+          ],
+          "rows": [
+            [
+              "Bern",
+              "12",
+              "city_Bern"
+            ],
+            [
+              "Oslo",
+              "7",
+              "city_Oslo"
+            ],
+            [
+              "Rome",
+              "10",
+              "city_Rome"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "The first level by the alphabet, Bern, gets no column.",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a workflow, not fitted yet: the recipe and the model"
+        },
+        {
+          "line": 4,
+          "note": "",
+          "words": "a workflow, fitted: the recipe and the model"
+        },
+        {
+          "line": 5,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate",
+            "p.value"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "12",
+              "0.07"
+            ],
+            [
+              "city_Oslo",
+              "-5",
+              "0.24"
+            ],
+            [
+              "city_Rome",
+              "-2",
+              "0.45"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "The intercept is Bern, the others are their distance from it.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "12"
+            ],
+            [
+              "city_Oslo",
+              "-5"
+            ],
+            [
+              "city_Rome",
+              "-2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "ref_level = \"Rome\"",
+          "code": [
+            "recipe(rent ~ city, flats) |>",
+            "  step_relevel(city,",
+            "    ref_level = \"Rome\") |>",
+            "  step_dummy(city) |>",
+            "  workflow(linear_reg()) |>",
+            "  fit(flats) |>",
+            "  tidy() |>",
+            "  select(term, estimate)"
+          ],
+          "say": "The intercept is Rome now. The predictions stay the same.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "10"
+            ],
+            [
+              "city_Bern",
+              "2"
+            ],
+            [
+              "city_Oslo",
+              "-3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "every city compared with Oslo",
+        "why": "The base has to be chosen before the columns are made.",
+        "first": [
+          "recipe(rent ~ city, flats) |>"
+        ],
+        "last": [
+          "  workflow(linear_reg()) |>",
+          "  fit(flats) |>",
+          "  tidy() |>",
+          "  select(term, estimate)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "7"
+            ],
+            [
+              "city_Bern",
+              "5"
+            ],
+            [
+              "city_Rome",
+              "3"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_relevel(city,",
+              "  ref_level = \"Oslo\")"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_dummy(city)"
+            ],
+            "why": "Bern is still the first level."
+          },
+          {
+            "code": [
+              "step_novel(city)"
+            ],
+            "why": "This adds a level for cities that come later. Bern stays the base."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "7"
+              ],
+              [
+                "cityBern",
+                "5"
+              ],
+              [
+                "cityRome",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "7"
+              ],
+              [
+                "city_Bern",
+                "5"
+              ],
+              [
+                "city_Rome",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "7"
+              ],
+              [
+                "cityBern",
+                "5"
+              ],
+              [
+                "cityRome",
+                "3"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "12"
+              ],
+              [
+                "city_Oslo",
+                "-5"
+              ],
+              [
+                "city_Rome",
+                "-2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "term",
+              "estimate"
+            ],
+            "rows": [
+              [
+                "(Intercept)",
+                "12"
+              ],
+              [
+                "cityOslo",
+                "-5"
+              ],
+              [
+                "cityRome",
+                "-2"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-054",
+      "topic": "step_dummy() of an ordered factor",
+      "title": "S is minus 0.71",
+      "data": [
+        {
+          "name": "shirts",
+          "cols": [
+            "size"
+          ],
+          "rows": [
+            [
+              "S"
+            ],
+            [
+              "M"
+            ],
+            [
+              "L"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ size, data = shirts) |>",
+        "  step_dummy(size) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL)"
+      ],
+      "ask": "What does size_1 say for S?",
+      "right": "-0.71",
+      "why": "An ordered factor does not become 0 and 1, but a line, a curve and so on. That treats the steps from S to M and from M to L as equal. For plain dummies take the order away.",
+      "wrong": [
+        {
+          "text": "1",
+          "code": [
+            "recipe(~ size, data = shirts) |>",
+            "  step_ordinalscore(size) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  rename(size_1 = size)"
+          ],
+          "why": "1 is step_ordinalscore(): 1, 2, 3 in one column.",
+          "cols": [
+            "size_1"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "recipe(~ size, data = shirts) |>",
+            "  step_mutate(size = factor(size,",
+            "    ordered = FALSE)) |>",
+            "  step_dummy(size) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL) |>",
+            "  rename(size_1 = 1)"
+          ],
+          "why": "0 needs a factor without an order.",
+          "cols": [
+            "size_1",
+            "size_L"
+          ],
+          "rows": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "size_1 is a straight line through the sizes, size_2 a curve.",
+          "cols": [
+            "size_1",
+            "size_2"
+          ],
+          "rows": [
+            [
+              "-0.71",
+              "0.41"
+            ],
+            [
+              "0",
+              "-0.82"
+            ],
+            [
+              "0.71",
+              "0.41"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "a plain factor",
+          "code": [
+            "recipe(~ size, data = shirts) |>",
+            "  step_mutate(size = factor(size,",
+            "    ordered = FALSE)) |>",
+            "  step_dummy(size) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "S is the base, and M and L have a column each.",
+          "cols": [
+            "size_M",
+            "size_L"
+          ],
+          "rows": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "step_ordinalscore()",
+          "code": [
+            "recipe(~ size, data = shirts) |>",
+            "  step_ordinalscore(size) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "One column: 1, 2, 3. It says too that all steps are equal, but you can see it.",
+          "cols": [
+            "size"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the sizes as 1, 2, 3",
+        "why": "One number for the place in the order.",
+        "first": [
+          "recipe(~ size, data = shirts) |>"
+        ],
+        "last": [
+          "  prep() |>",
+          "  bake(new_data = NULL)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "size"
+          ],
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_ordinalscore(size)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_dummy(size)"
+            ],
+            "why": "This makes a line and a curve of it."
+          },
+          {
+            "code": [
+              "step_unorder(size)"
+            ],
+            "why": "This only takes the order away. S, M, L stay names."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "size"
+            ],
+            "rows": [
+              [
+                "1"
+              ],
+              [
+                "2"
+              ],
+              [
+                "3"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size_1",
+              "size_2"
+            ],
+            "rows": [
+              [
+                "-0.71",
+                "0.41"
+              ],
+              [
+                "0",
+                "-0.82"
+              ],
+              [
+                "0.71",
+                "0.41"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "size"
+            ],
+            "rows": [
+              [
+                "S"
+              ],
+              [
+                "M"
+              ],
+              [
+                "L"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-055",
+      "topic": "step_impute_mean()",
+      "title": "Everybody is average",
+      "data": [
+        {
+          "name": "people",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "50"
+            ],
+            [
+              "60"
+            ],
+            [
+              "NA"
+            ],
+            [
+              "NA"
+            ],
+            [
+              "80"
+            ],
+            [
+              "90"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "recipe(~ kg, data = people) |>",
+        "  step_impute_mean(kg) |>",
+        "  prep() |>",
+        "  bake(new_data = NULL) |>",
+        "  summarise(sd = sd(kg))"
+      ],
+      "ask": "The four known weights have an sd of 18.26. What is it after filling?",
+      "right": "14.14",
+      "why": "Each filled value sits in the middle, so spread and correlations get too small. With few gaps it does no harm. With many, mark them and fill from other columns: step_impute_knn().",
+      "wrong": [
+        {
+          "text": "18.26",
+          "code": [
+            "people |>",
+            "  summarise(sd = sd(kg,",
+            "    na.rm = TRUE))"
+          ],
+          "why": "18.26 is the sd without filling.",
+          "cols": [
+            "sd"
+          ],
+          "rows": [
+            [
+              "18.26"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "38.82",
+          "code": [
+            "people |>",
+            "  mutate(kg = coalesce(kg, 0)) |>",
+            "  summarise(sd = sd(kg))"
+          ],
+          "why": "38.82 is what a gap filled with 0 would do.",
+          "cols": [
+            "sd"
+          ],
+          "rows": [
+            [
+              "38.82"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "words": "a recipe without steps"
+        },
+        {
+          "line": 2,
+          "note": "",
+          "words": "a recipe with 1 step, not trained yet"
+        },
+        {
+          "line": 3,
+          "note": "",
+          "words": "a recipe with 1 step, trained"
+        },
+        {
+          "line": 4,
+          "note": "Two people of exactly 70 kg.",
+          "cols": [
+            "kg"
+          ],
+          "rows": [
+            [
+              "50"
+            ],
+            [
+              "60"
+            ],
+            [
+              "70"
+            ],
+            [
+              "70"
+            ],
+            [
+              "80"
+            ],
+            [
+              "90"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "The spread shrinks, because the filled rows have none.",
+          "cols": [
+            "sd"
+          ],
+          "rows": [
+            [
+              "14.14"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "how many are filled?",
+          "code": [
+            "people |>",
+            "  summarise(gaps = sum(is.na(kg)),",
+            "    share = mean(is.na(kg)))"
+          ],
+          "say": "A third of the rows. Look at this number before you choose how to fill.",
+          "cols": [
+            "gaps",
+            "share"
+          ],
+          "rows": [
+            [
+              "2",
+              "0.33"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-056",
+      "topic": "two columns that say the same",
+      "title": "The pounds get nothing",
+      "data": [
+        {
+          "name": "boxes",
+          "cols": [
+            "kg",
+            "lb",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "2.2",
+              "1"
+            ],
+            [
+              "2",
+              "4.4",
+              "2"
+            ],
+            [
+              "3",
+              "6.6",
+              "4"
+            ],
+            [
+              "4",
+              "8.8",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "linear_reg() |>",
+        "  fit(eur ~ ., boxes) |>",
+        "  tidy() |>",
+        "  select(term, estimate)"
+      ],
+      "ask": "What is the estimate of lb?",
+      "right": "NA",
+      "why": "NA is no small effect: the column was not used. The predictions are fine, but do not read it as “lb does not matter”. step_lincomb() finds such columns before the model.",
+      "wrong": [
+        {
+          "text": "0.64",
+          "code": [
+            "linear_reg() |>",
+            "  fit(eur ~ lb, boxes) |>",
+            "  tidy() |>",
+            "  select(term, estimate) |>",
+            "  mutate(estimate = round(",
+            "    estimate, 2))"
+          ],
+          "why": "0.64 is lb alone, without kg.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-0.5"
+            ],
+            [
+              "lb",
+              "0.64"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "1.4",
+          "code": [
+            "linear_reg() |>",
+            "  fit(eur ~ ., boxes) |>",
+            "  tidy() |>",
+            "  select(term, estimate) |>",
+            "  mutate(term = replace(term, 2,",
+            "    \"lb\")) |>",
+            "  slice(1:2)"
+          ],
+          "why": "1.4 is the estimate of kg.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-0.5"
+            ],
+            [
+              "lb",
+              "1.4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "",
+          "cols": [
+            "model"
+          ],
+          "rows": [
+            [
+              "linear_reg"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "lb is kg times 2.2. A model cannot say which of them does it.",
+          "cols": [
+            "rows"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "",
+          "cols": [
+            "term",
+            "estimate",
+            "std.error"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-0.5",
+              "0.39"
+            ],
+            [
+              "kg",
+              "1.4",
+              "0.14"
+            ],
+            [
+              "lb",
+              "NA",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "lm() keeps the first and leaves the other one out, without a word.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "-0.5"
+            ],
+            [
+              "kg",
+              "1.4"
+            ],
+            [
+              "lb",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "step_lincomb()",
+          "code": [
+            "recipe(eur ~ ., data = boxes) |>",
+            "  step_lincomb(",
+            "    all_numeric_predictors()) |>",
+            "  prep() |>",
+            "  bake(new_data = NULL)"
+          ],
+          "say": "It drops the column that can be made from the others.",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "only one of the two weights, and eur",
+        "why": "lb is a linear combination of kg.",
+        "first": [
+          "recipe(eur ~ ., data = boxes) |>"
+        ],
+        "last": [
+          "  prep() |>",
+          "  bake(new_data = NULL)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "4"
+            ],
+            [
+              "4",
+              "5"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "words": "a recipe without steps"
+        },
+        "lines": [
+          {
+            "code": [
+              "step_lincomb(all_predictors())"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "step_zv(all_predictors())"
+            ],
+            "why": "Both columns have different values, so both stay."
+          },
+          {
+            "code": [
+              "step_normalize(all_predictors())"
+            ],
+            "why": "Now both columns are exactly the same, and both are still there."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "kg",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "1"
+              ],
+              [
+                "2",
+                "2"
+              ],
+              [
+                "3",
+                "4"
+              ],
+              [
+                "4",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg",
+              "lb",
+              "eur"
+            ],
+            "rows": [
+              [
+                "1",
+                "2.2",
+                "1"
+              ],
+              [
+                "2",
+                "4.4",
+                "2"
+              ],
+              [
+                "3",
+                "6.6",
+                "4"
+              ],
+              [
+                "4",
+                "8.8",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "kg",
+              "lb",
+              "eur"
+            ],
+            "rows": [
+              [
+                "-1.16",
+                "-1.16",
+                "1"
+              ],
+              [
+                "-0.39",
+                "-0.39",
+                "2"
+              ],
+              [
+                "0.39",
+                "0.39",
+                "4"
+              ],
+              [
+                "1.16",
+                "1.16",
+                "5"
+              ]
+            ],
+            "num": [
+              true,
+              true,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

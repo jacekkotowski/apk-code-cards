@@ -4,7 +4,7 @@ A card is only as good as its results, so a language is added when its code can 
 
 | Subject | Where it runs | How | Time |
 |---|---|---|---|
-| Tidyverse, ggplot2, Tidymodels, Statistics | here and on `ubuntu-24.04` | the R of `cards/r-lock.txt` (R 4.6.2, 271 packages, exact files from conda-forge), installed by `cards/r.sh` | 16 s to install, all 35 packs in about a minute |
+| Tidyverse, ggplot2, Tidymodels, Statistics | here and on `ubuntu-24.04` | the R of `cards/r-lock.txt` (R 4.6.2, 271 packages, exact files from conda-forge), installed by `cards/r.sh` | 16 s to install, all 38 packs in about a minute |
 | plotly | the same | plotly 4.12.1 (plotly.js 2.25.2) drawn by Kaleido 0.2.1, a browser of 194 MB from conda-forge that is in the lock file too | 1 s to start, 0.1 s a chart |
 | leaflet | the same | leaflet 2.2.3 (Leaflet 1.3.1) with R's own binding, in the same browser; `cards/leaflet.js` turns the page into an SVG of 9 to 11 KB | as plotly |
 | SQL | the same | DuckDB 2.0.1 inside that R (`DBI`, one thread) | under 5 s |
@@ -52,6 +52,14 @@ Measured on 2026-12-26: `step_pca()` neither centers nor scales. `step_range()` 
 **Functions in dplyr** (measured): inside `filter()` an argument with the name of a column loses, `.env$x` asks for it. `{{ x }}` with a text is a constant: `count({{ x }})` gives one row. `count({{ cols }})` with `c(a, b)` stops, `count(pick({{ cols }}))` does not. A default such as `n = nrow(d)` is worked out at its first use.
 
 **Tuning: dials 1.4.5, glmnet 5.0, ranger 0.18** (measured): the range of `penalty()` is in powers of 10. The penalty of glmnet is in the unit of the outcome, the unit of a predictor plays no part. `finalize(mtry(), data)` counts the outcome too. `vfold_cv(v = nrow(data))` is refused. `decision_tree()` does not split under 20 rows. `kknn` and `lme4` are not in the lock file (`lme4` brings Python along).
+
+**Preparing the data: recipes 1.4.0** (measured): texts become factors in the recipe, so `step_mutate(as.numeric(price))` gives the place of the level, without a warning. `step_indicate_na()` after a step that fills marks nothing. `step_dummy()` of `NA` is `NA`, with a warning. `step_filter()` is skipped for `new_data`. `step_lag()` looks at the rows given to `bake()`, not at the training rows. `step_cut()` gives `NA` outside the training range. `step_date("month")` brings all twelve levels. In a workflow `recipe(data =)` is only a template: `fit()` and every fold learn again. The ids of steps (`center_cqEyh`) are random: do not show them.
+
+**Tuning: tune 2.1.0, rsample 1.3.2** (measured): `grid = 10` for `degree()` tries 3 (range 1 to 3). `select_by_one_std_err(desc(degree))` takes the most complicated model. `last_fit()` of a three-way split learns from the training part only, `add_validation_set = TRUE` adds the other. `min_grid()` tells how many models are really fitted. `vfold_cv(v = nrow(data))` is refused: `loo_cv()`. `workflowsets`, `finetune` (racing), `themis` and `probably` are not in the lock file.
+
+**Metrics: yardstick 1.5.0** (measured): `pr_auc()` draws straight lines between the points, so with few different predictions it is far too kind (0.53, where `average_precision()` gives 0.14). `conf_mat()` has the guess in the rows. `ppv(prevalence =)`, `mae(case_weights =)` and `mase()` as in their cards.
+
+A card without a table of its own may use `mtcars` in the code; the setup is then only `set.seed()`, and `look` shows line 1 as `tibble(cars = nrow(out))`.
 
 **Power Query M** (measured on 2026-12-26 with SDK 2.160.2): `null <> "Rome"` is true, `null > 1` is null, `if null` is an error of the cell, a filter drops a row with null. `Table.Distinct()` and `Table.Group()` after `Table.Sort()` take the rows in the old order; `Table.Buffer()`, `Table.StopFolding()` or an index column in between keeps the new one. `try` around a step does not see an error in a cell. A filter, a sort or a distinct on a column with an error stops the query; `Table.RowCount()` does not. The type in `Table.AddColumn()` is a label. `Number.Round()` sends a half to the even number. `??` comes after `+`. `text & null` is null, `Text.Combine()` skips null. A join matches null with null, and never "1" with 1. `Table.NestedJoin()` puts the rows in another order. `Table.UnpivotOtherColumns()` drops null. `Table.Pivot()` without a function gives an error for two values. `list{-1}?` is an error, `list{99}?` is null. In "de-DE" the text "1.5" is 15. `List.Count()` counts null, `List.NonNullCount()` does not. `Date.AddMonths()` twice is not the same as by two.
 

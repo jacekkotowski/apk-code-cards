@@ -1,0 +1,26 @@
+{
+  "id": "tidymodels-7",
+  "lang": "tidymodels",
+  "subject": "Tidymodels",
+  "title": "Tuning, step by step",
+  "about": "What is tried, which candidate wins, on which rows the last model learns, and how much of a score is luck.",
+  "packages": [
+    "recipes",
+    "parsnip",
+    "workflows",
+    "rsample",
+    "yardstick",
+    "tune",
+    "dials",
+    "broom",
+    "tibble"
+  ],
+  "rules": [
+    "grid = 10 is a wish: whole numbers in a short range give fewer candidates.",
+    "In select_by_one_std_err() the simplest model comes first: degree, but desc(penalty).",
+    "The models of the folds are thrown away. fit_best() learns once more from all training rows.",
+    "The best of many scores is partly luck. Report the score of the test set.",
+    "Compare models on the same folds, and with a model that always says the mean.",
+    "With dates the training rows have to be older than the test rows: sliding_period(), rolling_origin()."
+  ]
+}

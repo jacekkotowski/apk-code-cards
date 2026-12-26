@@ -1,0 +1,22 @@
+{
+  "id": "tidymodels-6",
+  "lang": "tidymodels",
+  "subject": "Tidymodels",
+  "title": "Preparing the data",
+  "about": "Gaps, rare values, dates, outliers: what a step does with the rows it has not seen.",
+  "packages": [
+    "recipes",
+    "parsnip",
+    "workflows",
+    "broom",
+    "tibble"
+  ],
+  "rules": [
+    "A recipe turns text into factors. as.numeric() of a factor is the place in the alphabet, not the number.",
+    "Mark the gaps first, then fill them.",
+    "A row with an unknown category becomes NA in step_dummy(): step_unknown() or step_novel() before it.",
+    "prep() learns from the rows you give it. Give it the training rows only, or let a workflow do it.",
+    "Steps that drop rows are left out for new rows.",
+    "step_nzv() looks at how rare a value is, not at how useful it is."
+  ]
+}
