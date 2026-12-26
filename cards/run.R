@@ -169,14 +169,14 @@ build <- function(file) {
   whole <- show(value); if (is.null(whole$cols) && is.null(whole$svg)) { bad(id, "the code must give a table"); return(NULL) }
   # What there is after every line that ends a step of the pipeline; `look` is R code that shows what is inside a value that is no table. SQL and DAX are not worked out from top to bottom: there the card names the lines
   # of each step, in the order in which they are worked out, and the code that shows what there is after it.
-  steps <- list(); cut <- if (nzchar(E$sep)) steps_of(code) else c0$steps
+  steps <- list(); cut <- if (nzchar(E$sep)) steps_of(code) else if (!is.null(E$steps)) E$steps(code) else c0$steps
   if (!length(cut)) { bad(id, "needs steps"); return(NULL) }
   for (i in seq_along(cut)) {
     given <- !nzchar(E$sep); k <- if (given) cut[[i]]$lines[[2]] else as.integer(names(cut)[i])
     v <- try_run(id, paste("step", i), c0, if (!given) join(cut[seq_len(i)]) else unlist(cut[[i]]$run %||% code)); if (is.null(v)) return(NULL)
     if (!is.null(l <- c0$look[[as.character(k)]])) v <- tryCatch(suppressWarnings(eval(parse(text = l), list(out = v), globalenv())), error = function(e) { bad(id, "the look after line ", k, " failed: ", conditionMessage(e)); v })
     t <- show(v); if (!is.null(t$cols)) fits(id, paste0("the table after line ", k), t)
-    steps <- c(steps, list(c(list(line = k), if (given) list(from = cut[[i]]$lines[[1]]), list(note = (if (given) cut[[i]]$note else c0$notes[[as.character(k)]]) %||% ""), t)))
+    steps <- c(steps, list(c(list(line = k), if (given && is.null(E$steps)) list(from = cut[[i]]$lines[[1]]), list(note = (if (given && is.null(E$steps)) cut[[i]]$note else c0$notes[[as.character(k)]]) %||% ""), t)))
   }
   if (!identical(t, whole)) bad(id, "the last step does not give what the code gives")
   right <- answer(id, "answer", value, c0$answer)

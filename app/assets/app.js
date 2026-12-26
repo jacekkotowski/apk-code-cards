@@ -17,7 +17,7 @@
   /** What is studied now: the subject chosen last. Cards of another one never come by themselves. */
   const study = () => { const all = L.subjects(cards); return all.includes(progress.study) ? progress.study : all[0]; };
   const mine = () => cards.filter(c => c.subject === study()), inPack = id => cards.filter(c => c.pack.id === id);
-  const who = c => ({ SQL: 'DuckDB', DAX: 'DAX' }[c.lang] || 'R'); // who ran the code
+  const who = c => ({ SQL: 'DuckDB', DAX: 'DAX', M: 'Power Query' }[c.lang] || 'R'); // who ran the code
   const load = () => A ? A.loadProgress() : (localStorage.getItem('progress') || '');
   function save(p) {
     const ok = A ? A.saveProgress(JSON.stringify(p)) : (localStorage.setItem('progress', JSON.stringify(p)), true);

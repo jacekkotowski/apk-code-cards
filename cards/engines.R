@@ -6,7 +6,8 @@
 #   plain(message)    the reason to stop in a few words    unfinished   what the message says when only something at the end is missing yet
 #   na, logical       how a missing value and TRUE are written
 #   slow              TRUE when the cards should be built side by side
-#   format            of the pack: 1 is shown by every version of the app, 2 only since 0.5
+#   format            of the pack: 1 is shown by every version of the app, 2 only since 0.5, 3 (Power Query) only since 0.6
+#   steps(lines)      the steps of the code, where neither `sep` nor the card names them
 in_words <- function(m) { s <- sub("[.!]?\\s*$", "", strsplit(m, "\n")[[1]][1]); if (grepl("^[A-Z][A-Z]", s)) s else paste0(tolower(substr(s, 1, 1)), substring(s, 2)) }
 has <- function(m, pattern) regmatches(m, regexec(pattern, m))[[1]][2]
 balanced <- function(p) { s <- gsub('"[^"]*"|\'[^\']*\'', "", paste(p, collapse = "\n")); n <- function(x) nchar(gsub(paste0("[^", x, "]"), "", s)); n("(") == n(")") && n("{") == n("}") }
@@ -70,6 +71,59 @@ engines$ggplot2 <- local({
       attr(p, "shown") <- c(list(svg = svg), if (length(said)) list(says = said[1])); known[[k]] <<- p; p
     },
     show = function(v) attr(v, "shown"))
+})
+
+# Power Query M. Its engine runs only on Windows, so as with DAX every result comes from a file, here results.json with one line for each query: ["the query", {what it gave}].
+# cards/m.ps1 fills it on GitHub's Windows machine. A step of a let is a step of the card; what there is after it is the same let with "in" and the name of that step.
+engines$M <- local({
+  file <- NULL; at <- list(); used <- character(); new <- 0; quoted <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE))
+  value <- function(x) ifelse(is.na(x), "null", if (is.character(x)) paste0('"', gsub('"', '""', gsub("#(", "#(#)(", x, fixed = TRUE), fixed = TRUE), '"') else if (inherits(x, "Date")) format(x, "#date(%Y, %-m, %-d)") else if (is.logical(x)) tolower(x) else format(x, digits = 15, trim = TRUE, scientific = FALSE))
+  type <- function(x) paste0(if (anyNA(x)) "nullable ", if (is.character(x)) "text" else if (inherits(x, "Date")) "date" else if (is.logical(x)) "logical" else "number")
+  a_table <- function(n, d) paste0("  ", n, " = #table(type table [", paste(names(d), "=", vapply(d, type, ""), collapse = ", "), "], {", paste0("{", do.call(paste, c(lapply(d, vapply, value, ""), sep = ", ")), "}", collapse = ", "), "})")
+  names_at <- function(l) grep("^  [A-Za-z]\\w* = ", l); name <- function(x) sub("^  (\\w+) = .*$", "\\1", x); is_let <- function(l) identical(l[1], "let")
+  # While a card is written the last step may not be there yet: then the last one that is there is the result, or the table when there is none.
+  whole_let <- function(l, table) {
+    if (!is_let(l)) return(l); k <- names_at(l); n <- length(l); if (!length(k)) return(table); if (!grepl("^in \\w+$", l[n])) return(l)
+    l[n - 1] <- sub(",\\s*$", "", l[n - 1]); if (!sub("^in ", "", l[n]) %in% name(l[k])) l[n] <- paste("in", name(l[k[length(k)]])); l
+  }
+  # One cell: a value, or what Power Query shows in its place. A list and a record are written as M writes them.
+  text <- function(v) if (is.null(v)) "null" else if (!is.list(v)) fmt(v) else if (is.null(v$k)) stop("a cell of an unknown kind") else switch(v$k, error = "Error", date = format(as.Date(v$v), "%-d %b %Y"), table = paste0("Table (", v$n, if (v$n == 1) " row)" else " rows)"),
+    list = paste0("{", paste(vapply(v$v, text, ""), collapse = ", "), "}"), record = paste0("[", paste0(unlist(v$n), " = ", vapply(v$v, text, ""), collapse = ", "), "]"), as.character(v$v))
+  column <- function(v) {
+    kind <- unique(unlist(lapply(v, function(x) if (is.null(x)) NULL else if (is.list(x)) x$k else class(x)[1]))); one <- function(f, empty) vapply(v, function(x) if (is.null(x)) empty else f(x), empty)
+    if (all(kind %in% c("integer", "numeric", "number"))) one(function(x) as.numeric(if (is.list(x)) sub("Infinity", "Inf", x$v) else x), NA_real_)
+    else if (identical(kind, "date")) as.Date(one(function(x) x$v, NA_character_)) else if (identical(kind, "logical")) one(identity, NA) else one(text, NA_character_)
+  }
+  list(format = 3, na = "null", logical = function(x) tolower(as.character(x)), date = "%-d %b %Y", sep = "", arg = ",", whole = balanced, args = identity,
+    begin = function(first, last) c(first, last),
+    steps = function(l) {
+      if (!is_let(l)) return(list(list(lines = c(1, length(l))))); k <- names_at(l); n <- length(l)
+      lapply(seq_along(k), function(i) { b <- if (i < length(k)) k[i + 1] - 1 else n - 1; list(lines = c(k[i], b), run = c(l[seq_len(b)], paste("in", name(l[k[i]])))) })
+    },
+    start = function(dir) {
+      file <<- file.path(dir, "results.json"); if (!file.exists(file)) return()
+      for (l in grep('^\\["', readLines(file, encoding = "UTF-8"), value = TRUE)) { l <- sub(",$", "", l); q <- jsonlite::fromJSON(l, simplifyVector = FALSE); at[[q[[1]]]] <<- list(line = l, r = if (length(q) > 1) q[[2]]) }
+    },
+    run = function(card, lines) {
+      env <- tables_of(unlist(card$setup)); t <- ls(env); lines <- whole_let(lines, t[1]); q <- paste(c("let", paste0(vapply(t, function(n) a_table(n, get(n, env)), ""), c(rep(",", length(t) - 1), "")), "in", lines), collapse = "\n")
+      used <<- c(used, q); if (is.null(at[[q]])) at[[q]] <<- list(line = paste0("[", quoted(q), "]")); r <- at[[q]]$r
+      if (is.null(r)) return(tibble(new = (new <<- new + 1)))
+      if (!is.null(r$stop)) stop(r$stop); if (is.null(r$cols)) stop("the code gives no table")
+      as_tibble(setNames(lapply(seq_along(r$cols), function(j) column(lapply(r$rows, `[[`, j))), unlist(r$cols)))
+    },
+    show = function(v) stop("the result is not a table"),
+    end = function(good) {
+      old <- if (good) !names(at) %in% used; if (!new && !any(old)) return(NULL); if (any(old)) at <<- at[!old]
+      writeLines(c("[", paste0(vapply(at, `[[`, "", "line"), c(rep(",", length(at) - 1), "")), "]"), file, useBytes = TRUE)
+      if (new) paste(new, "times a query has no result yet. They are now in", file, "- cards/dax.sh m gets the results") else paste(sum(old), "results are used by no card any more. They are no longer in", file, "- run it again")
+    },
+    plain = function(m) {
+      m <- sub("^\\[[0-9, -]+\\] ", "", m)
+      if (!is.na(x <- has(m, "^The (?:column|field) '([^']+)' of the (?:table|record) wasn't found"))) return(paste("there is no column", x))
+      if (!is.na(x <- has(m, "^The field '([^']+)' already exists in the record"))) return(paste("two columns would be called", x))
+      if (!is.na(x <- has(m, "^The name '([^']+)' (?:doesn't exist|wasn't recognized)"))) return(paste("there is no", x))
+      in_words(m)
+    })
 })
 
 # plotly. R makes the chart as it would in RStudio, and plotly.js, the version inside the R package, draws it 328 px wide, every text 15 px high. That needs a browser: Kaleido,
