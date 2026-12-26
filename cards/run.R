@@ -16,11 +16,12 @@ bad <- function(id, ...) problems <<- unique(c(problems, paste0(id, ": ", gsub("
 
 fmt <- function(x) {
   if (is.numeric(x)) ifelse(is.nan(x), "NaN", ifelse(is.na(x), E$na, format(round(x, 2), trim = TRUE, drop0trailing = TRUE, scientific = FALSE, nsmall = 0)))
+  else if (inherits(x, "POSIXct")) { part <- function(f) any(format(x[!is.na(x)], f) != gsub("%.", "00", f)); ifelse(is.na(x), E$na, format(x, paste0("%Y-%m-%d", if (part("%H:%M:%S")) " %H:%M", if (part("%S")) ":%S"))) }   # only as much of the time as the column needs
   else ifelse(is.na(x), E$na, if (is.logical(x)) E$logical(x) else if (inherits(x, "Date") && !is.null(E$date)) format(x, E$date) else as.character(x))
 }
 # One cell. In a list-column the reader has to see the values, so a short one is written out, [10, 20], and a table or a model by its kind, <tibble [3 x 2]>.
 cell <- function(col, i) {
-  x <- col[[i]]; if (!is.list(col)) return(fmt(x))
+  x <- col[[i]]; if (!is.list(col)) return(if (inherits(col, "POSIXct")) fmt(col)[[i]] else fmt(x))
   if (is.null(x)) "NULL" else if (is.data.frame(x) || is.object(x) && !is.factor(x) || length(x) > 4) paste0("<", pillar::obj_sum(x), ">") else {
     v <- vapply(seq_along(x), function(j) if (is.list(x)) cell(x, j) else fmt(x[[j]]), ""); n <- names(x); paste0("[", paste0(if (length(n)) paste0(n, ": "), v, collapse = ", "), "]")
   }
@@ -44,7 +45,7 @@ fits <- function(id, what, t) for (r in too_big(t)) bad(id, what, r)
 # A fresh copy of the card's tables. The setup is R in every language. A warning counts as a failure: the reader would see it too.
 tables_of <- function(setup) {
   env <- new.env(parent = globalenv()); old <- options(warn = 2); on.exit(options(old))
-  for (e in parse(text = setup)) eval(e, env)      # a table may be written over several lines
+  for (e in parse(text = as.character(setup))) eval(e, env)    # a table may be written over several lines
   env
 }
 try_run <- function(id, what, card, lines) tryCatch(E$run(card, lines), error = function(e) { bad(id, what, " failed: ", conditionMessage(e)); NULL })

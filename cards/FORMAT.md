@@ -26,12 +26,13 @@ Refused by `run.R`: code that fails or warns, a setup that makes something else 
 
 | `lang` | The code is | What differs |
 |---|---|---|
-| `R` | one pipeline, `\|>` at the line's end | |
+| `R` | one pipeline, `\|>` at the line's end; before it may stand the functions that it uses (`top <- function(d, n) {…}`) | the lines of a function and the first line of the pipeline are one step |
 | `SQL` | one query, run by DuckDB | needs `steps` and `order` |
 | `DAX` | one measure, `Name = …`, run by the engine of Power BI | needs `steps`; `relations`, `measures`, `visual` |
 | `M` | one `let … in …` of Power Query, run by the engine of its SDK | the steps are found by themselves |
 | `ggplot2` | one plot, `+` at the line's end | the result is a picture; a warning is shown under it |
 | `plotly` | one chart: `plot_ly()` with `\|>` at the line's end, `subplot()` or `ggplotly()` | the result is a picture; `touch` |
+| `leaflet` | one map: `leaflet()` with `\|>` at the line's end | the result is a picture; `touch` |
 | `tidymodels` | one pipeline | a recipe, a workflow or a split is shown in words; a warning is shown under the result |
 
 A pack in any other language than `R` has format 2, and only version 0.5 or later of the app shows it; `M` has format 3 and needs 0.6. Older versions pass over them.
@@ -55,6 +56,8 @@ The results cannot be made here: only the engine inside Power BI Desktop runs DA
 **ggplot2**: `out` is the plot, so an answer is read from it: `get_layer_data(out)$ymax[1]`, `legend_at(out)` ("right", "inside", "nowhere"), `legend_shows(out, "Rome")` ("name and colour", "only its name", "nothing"). Pictures are 328 by 190, all texts 15 px, as on a phone; `high` makes them higher.
 
 **plotly**: the picture is what plotly.js draws, 328 by 220 (`high` changes it), all texts 15 px. `touch` names the points under the finger, `[[trace, point], ...]` counted from 0, or `[{"x": 2}]` for `hovermode = "x unified"`; their labels are in the picture. A wrong choice, a what if or a goal may have its own. An answer is read from what was drawn: `hover(out)` (the label), `trace(out, 1)` (`$type`, `$name`, `$points`, `$pieces`, `$bars`, `$box`), `axis(out, "y")` (`$type`, `$range`, `$ticks`), `colour(out)`, `facts(out)$legend`. Very dark colours get a thin grey edge, for the dark theme.
+
+**leaflet**: the picture is what Leaflet draws from R's map, 328 by 220 (`high` changes it). There is no network, so the background is a plain drawing of the land (`cards/world.json`, Natural Earth) in the colours of the named provider: never ask about something that only real tiles show, such as streets. `touch` is what the reader does, one after the other: `[{"zoom": 6}]`, `{"click": 0}` and `{"hover": 0}` (the pins first, then the shapes, from 0), `{"open": 1}` opens the control of the layers, `{"tap": "Shops"}` taps a box in it. An answer is read from `facts(out)`: `$zoom`, `$lat`, `$lng`, `$least`, `$most`, `$markers`, `$seen` (pins inside the picture), `$clusters`, `$popups`, `$labels`, `$legend`, `$boxes`, `$tiles`, `$credits`, and from `shape(out, 1)`: `$type`, `$colour`, `$fill`, `$opacity`, `$pixels`, `$seen`. No colour in the picture is a pure grey, because the app turns greys round in the dark theme.
 
 **Random numbers**: `set.seed()` in the setup, or each run gives another result and the card is refused.
 

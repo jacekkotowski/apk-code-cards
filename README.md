@@ -6,12 +6,14 @@ You choose what you study today, and the cards of the others stay away:
 
 | Subject | Cards | About |
 |---|---|---|
-| Tidyverse | 76 | dplyr, tidyr, stringr, joins, window functions, moving windows (slider), factors (forcats), lists (purrr) |
-| SQL | 29 | window functions in DuckDB: running totals, ranks and gaps; frames, shares and ties |
+| Tidyverse | 97 | dplyr, tidyr, stringr, joins, window functions, moving windows (slider), factors (forcats), lists (purrr), dates and times (lubridate), your own functions (`{{ }}`, `...`) |
+| SQL | 45 | window functions in DuckDB: running totals, ranks and gaps; frames, shares and ties; joins that lose or double rows, `NULL`, `PIVOT`, `ASOF`, recursion |
 | DAX | 24 | `CALCULATE`; two fact tables of different level, such as sales by day and a budget by month |
 | ggplot2 | 28 | what is worked out before anything is drawn; what is new since 3.5 and 4.0; what a picture does to the numbers |
-| Tidymodels | 27 | recipes, metrics, splits, silent defaults |
+| Tidymodels | 36 | recipes, metrics, splits, silent defaults, tuning |
+| Statistics | 15 | what the numbers of a model say: coefficients, odds, p-values, intervals |
 | plotly | 19 | traces, colours and order; axes, labels and `ggplotly()` |
+| leaflet | 23 | maps: zoom, backgrounds and layers; points, colours, legends, clusters. The land is a plain drawing, not real tiles |
 | Power Query | 25 | M: `null`, types and errors; order, groups and joins (needs app 0.6) |
 
 They are about what surprises somebody who already uses these languages. Every result shown, including the wrong choices and every wrong line, comes from running the code: in R, in DuckDB, and in the engines of Power BI and Power Query. How: [docs/languages.md](docs/languages.md).

@@ -21,9 +21,10 @@ engines$R <- list(
   whole = function(p) !inherits(try(parse(text = gsub("= _\\b", "= x", p)), silent = TRUE), "try-error"), args = function(p) c("f(", p, ")"),
  
   run = function(card, lines) {
-    env <- tables_of(unlist(card$setup)); e <- parse(text = lines)
-    if (length(e) != 1) stop("the code must be one expression (one pipeline), not ", length(e))
-    old <- options(warn = 2, dplyr.summarise.inform = FALSE); on.exit(options(old)); eval(e[[1]], env)
+    env <- tables_of(unlist(card$setup)); e <- parse(text = as.character(lines))   # NULL would read on in run.R itself
+    own <- vapply(e[-length(e)], function(x) is.call(x) && identical(x[[1]], as.name("<-")) && is.call(x[[3]]) && identical(x[[3]][[1]], as.name("function")), NA)
+    if (!length(e) || !all(own)) stop("the code must be one expression (one pipeline), and before it only the functions that it uses")
+    old <- options(warn = 2, dplyr.summarise.inform = FALSE); on.exit(options(old)); for (x in e) v <- eval(x, env); v
   },
   show = function(v) stop("the result is not a table"),
   plain = function(m) {
@@ -126,18 +127,16 @@ engines$M <- local({
     })
 })
 
-# plotly. R makes the chart as it would in RStudio, and plotly.js, the version inside the R package, draws it 328 px wide, every text 15 px high. That needs a browser: Kaleido,
-# plotly's own exporter, comes with R's environment, so the pictures are the same on every machine. plotly.js in this folder makes the picture small and tells what is in it.
-# `touch` of a card names the points under the finger, [[trace, point], ...] counted from 0; their labels are in the picture.
-engines$plotly <- local({
-  known <- list(); worker <- list()
-  # One Kaleido for each process of R: it is started once and then draws a chart in a few hundredths of a second. Seen on 2026-12-26: when several start at once, one of them
-  # may never load its page. So nothing is waited for without an end: the one that says nothing is stopped and another one started.
+# Kaleido, plotly's own exporter, is a Chromium that draws what the script `js()` gives as Plotly.toImage(). Used for plotly and for leaflet.
+# One of it for each process of R: it is started once and then draws a picture in a few hundredths of a second. Seen on 2026-12-26: when several start at once, one of them
+# may never load its page. So nothing is waited for without an end: the one that says nothing is stopped and another one started.
+kaleido <- function(js_lines) {
+  worker <- list()
   answer <- function(w, sec) { end <- Sys.time() + sec; while (Sys.time() < end) { if (length(r <- readLines(w$b, 1, warn = FALSE))) return(r); Sys.sleep(0.005) }; NULL }
   stop_it <- function(w) { try(system(paste0("kill -9 -", readLines(w$pid, 1)), ignore.stderr = TRUE), silent = TRUE); close(w$a); close(w$b); NULL }
   start <- function() {
     d <- tempfile("kaleido"); dir.create(d); js <- file.path(d, "plotly.js"); io <- file.path(d, c("in", "out")); for (f in io) system2("mkfifo", f)
-    writeLines(c(readLines(system.file("htmlwidgets/lib/plotlyjs/plotly-latest.min.js", package = "plotly"), warn = FALSE), readLines("cards/plotly.js")), js)
+    writeLines(js_lines(), js)
     # It may see one font only, the one of the ggplot2 cards: widths, and with them the margins, would else be those of the machine.
     e <- dirname(dirname(R.home())); f <- file.path(d, "fonts"); dir.create(f); file.copy(file.path(e, "fonts", c("Ubuntu-R.ttf", "Ubuntu-B.ttf")), f); conf <- file.path(d, "fonts.conf"); pid <- file.path(d, "pid")
     writeLines(paste0("<?xml version='1.0'?><!DOCTYPE fontconfig SYSTEM 'fonts.dtd'><fontconfig><dir>", f, "</dir><cachedir>", d, "</cachedir></fontconfig>"), conf)
@@ -145,15 +144,22 @@ engines$plotly <- local({
     b <- fifo(io[2], "r", blocking = FALSE); system(paste0("setsid sh -c ", shQuote(run), " < ", io[1], " > ", io[2], " 2> /dev/null"), wait = FALSE); w <- list(a = fifo(io[1], "w", blocking = TRUE), b = b, pid = pid)
     if (is.null(answer(w, 10))) stop_it(w) else w                             # the first line says that it is ready
   }
-  draw <- function(json) {
+  function(json) {
     pid <- as.character(Sys.getpid()); r <- NULL
     for (i in 1:5) {
       if (is.null(worker[[pid]])) worker[[pid]] <<- start(); w <- worker[[pid]]; if (is.null(w)) next
       writeLines(json, w$a); flush(w$a); if (!is.null(r <- answer(w, 15))) break; worker[[pid]] <<- stop_it(w)
     }
-    if (is.null(r)) stop("Kaleido does not answer"); r <- fromJSON(r, simplifyVector = FALSE); if (r$code != 0) stop("plotly.js: ", r$message)
+    if (is.null(r)) stop("Kaleido does not answer"); r <- fromJSON(r, simplifyVector = FALSE); if (r$code != 0) stop("the picture: ", r$message)
     fromJSON(utils::URLdecode(sub("^[^,]*,", "", r$result)), simplifyVector = FALSE)
   }
+}
+
+# plotly. R makes the chart as it would in RStudio, and plotly.js, the version inside the R package, draws it 328 px wide, every text 15 px high. That needs a browser: Kaleido,
+# plotly's own exporter, comes with R's environment, so the pictures are the same on every machine. plotly.js in this folder makes the picture small and tells what is in it.
+# `touch` of a card names the points under the finger, [[trace, point], ...] counted from 0; their labels are in the picture.
+engines$plotly <- local({
+  known <- list(); draw <- kaleido(function() c(readLines(system.file("htmlwidgets/lib/plotlyjs/plotly-latest.min.js", package = "plotly"), warn = FALSE), readLines("cards/plotly.js")))
   look <- list(font = list(size = 15), title = list(font = list(size = 17), x = 0.02), xaxis = list(title = list(font = list(size = 15), standoff = 6), automargin = TRUE), yaxis = list(title = list(font = list(size = 15), standoff = 6), automargin = TRUE),
     hoverlabel = list(bgcolor = "#ffffff", bordercolor = "#444444", font = list(size = 15)))
   list(format = 2, na = "NA", logical = as.character, sep = " |>", arg = ",", whole = function(p) engines$R$whole(p), args = engines$R$args, slow = TRUE,
@@ -184,20 +190,52 @@ engines$plotly <- local({
     show = function(v) attr(v, "shown") %||% stop("the result is no chart"))
 })
 
+# leaflet: the real Leaflet with R's own binding, in the same Chromium. No tiles are fetched: a plain drawing of the land stands for them (leaflet.js).
+engines$leaflet <- local({
+  known <- list(); of <- function(p, ...) paste(readLines(system.file(..., package = p, mustWork = TRUE), warn = FALSE), collapse = "\n"); h <- "htmlwidgets"
+  draw <- kaleido(function() {
+    css <- c(of("leaflet", h, "lib/leaflet/leaflet.css"), of("leaflet", h, "lib/leafletfix/leafletfix.css"), of("leaflet", h, "lib/rstudio_leaflet/rstudio_leaflet.css"), of("leaflet", h, "plugins/Leaflet.markercluster/MarkerCluster.css"), of("leaflet", h, "plugins/Leaflet.markercluster/MarkerCluster.Default.css"))
+    c("(function () { var define, module, exports;", of("jquerylib", "lib/3.6.0/jquery-3.6.0.min.js"), "})();", "window.HTMLWidgets = { shinyMode: false, widgets: [], widget: function (d) { window.CARD_WIDGET = d; }, dataframeToD3: function (d) { var k = Object.keys(d); return k.length ? d[k[0]].map(function (x, i) { var o = {}; k.forEach(function (n) { o[n] = d[n][i]; }); return o; }) : []; } };",
+      vapply(c("lib/leaflet/leaflet.js", "plugins/Leaflet.markercluster/leaflet.markercluster.js", "plugins/Leaflet.markercluster/leaflet.markercluster.freezable.js", "plugins/Leaflet.markercluster/leaflet.markercluster.layersupport.js", "plugins/Leaflet.awesome-markers/leaflet.awesome-markers.min.js"), function(f) of("leaflet", h, f), ""),
+      of("leaflet.providers", "leaflet-providers/leaflet-providers.js"), of("leaflet", h, "assets/leaflet.js"), of("leaflet", h, "plugins/leaflet-providers-plugin/leaflet-providers-plugin.js"),
+      paste0("window.CARD_CSS = ", toJSON(paste(css, collapse = "\n"), auto_unbox = TRUE), "; window.CARD_WORLD = ", readLines("cards/world.json"), ";"), readLines("cards/leaflet.js"))
+  })
+  list(format = 2, na = "NA", logical = as.character, sep = " |>", arg = ",", whole = function(p) engines$R$whole(p), args = engines$R$args, slow = TRUE,
+    plain = function(m) if (!is.na(x <- has(m, "no applicable method for '([^']+)' applied to"))) paste0(x, "() does not take a map") else engines$R$plain(cli::ansi_strip(m)),
+    start = function(dir) {
+      # For the answers of the cards: facts(out)$zoom, shape(out, 1)$fill, facts(out)$popups.
+      f <- function(p) attr(p, "facts"); g <- globalenv(); assign("facts", f, g); assign("shape", function(p, i = 1) f(p)$shapes[[i]], g)
+    },
+    run = function(card, lines) {
+      touch <- card$touch; k <- paste(c(unlist(card$setup), "\r", lines, card$high, unlist(touch)), collapse = "\n"); if (!is.null(known[[k]])) return(known[[k]])
+      e <- parse(text = lines); if (length(e) != 1) stop("the code must be one expression (one map), not ", length(e))
+      said <- character(); note <- function(w) { said <<- c(said, sub("\\s*\\n.*$", "", cli::ansi_strip(conditionMessage(w)))); invokeRestart("muffleWarning") }
+      p <- withCallingHandlers(eval(e[[1]], tables_of(unlist(card$setup))), warning = note, message = function(m) invokeRestart("muffleMessage"))
+      if (inherits(p, "leaflet")) {
+        map <- withCallingHandlers(as.character(htmlwidgets:::toJSON(htmlwidgets:::createPayload(p))), warning = note, message = function(m) invokeRestart("muffleMessage"))
+        r <- draw(gsub("\n", " ", paste0('{"format":"svg","width":328,"height":', card$high %||% 220, ',"scale":1,"data":{"data":[],"layout":{"map":', map, ',"touch":', toJSON(touch %||% list(), auto_unbox = TRUE), "}}}")))
+        attr(p, "facts") <- r$facts; attr(p, "shown") <- c(list(svg = r$svg), if (length(said)) list(says = said[1]))
+      }
+      known[[k]] <<- p; p
+    },
+    show = function(v) attr(v, "shown") %||% stop("the result is no map"))
+})
+
 # tidymodels: R code whose steps are often no tables, but a recipe, a workflow or a split. A warning stands under the result, as with ggplot2.
 engines$tidymodels <- local({
   n_of <- function(n, one) paste0(n, " ", one, if (n == 1) "" else "s")
-  kind <- function(class) { k <- c(split = "a split", model_fit = "a fitted model", workflow = "a workflow", recipe = "a recipe", data.frame = "a table"); c(k[vapply(names(k), grepl, NA, class, fixed = TRUE)], "this")[[1]] }
+  kind <- function(class) { k <- c(split = "a split", model_fit = "a fitted model", "\"lm\"" = "a fitted model", workflow = "a workflow", recipe = "a recipe", data.frame = "a table"); c(k[vapply(names(k), grepl, NA, class, fixed = TRUE)], "this")[[1]] }
   list(slow = TRUE, format = 2, na = "NA", logical = as.character, sep = " |>", arg = ",", whole = function(p) engines$R$whole(p), args = engines$R$args,
     run = function(card, lines) {
-      env <- tables_of(unlist(card$setup)); e <- parse(text = lines); if (length(e) != 1) stop("the code must be one expression (one pipeline), not ", length(e))
+      env <- tables_of(unlist(card$setup)); e <- parse(text = as.character(lines)); if (length(e) != 1) stop("the code must be one expression (one pipeline), not ", length(e))
       said <- NULL; v <- withCallingHandlers(eval(e[[1]], env), warning = function(w) { if (is.null(said)) said <<- sub("^! ", "", sub("\\s*\\n.*$", "", sub("(?s)^.*Caused by warning[^\\n]*\\n", "", cli::ansi_strip(conditionMessage(w)), perl = TRUE))); invokeRestart("muffleWarning") })   # dplyr puts the real one below its own
       if (!is.null(said)) attr(v, "says") <- said; v
     },
     show = function(v) list(words =
       if (inherits(v, "recipe")) if (!length(v$steps)) "a recipe without steps" else paste0("a recipe with ", n_of(length(v$steps), "step"), if (all(vapply(v$steps, `[[`, NA, "trained"))) ", trained" else ", not trained yet")
       else if (inherits(v, "workflow")) if (v$trained) "a workflow, fitted: the recipe and the model" else "a workflow, not fitted yet: the recipe and the model"
-      else if (inherits(v, "model_fit")) "a fitted model"
+      else if (inherits(v, "model_fit") || inherits(v, "lm")) "a fitted model"
+      else if (inherits(v, "htest")) "the result of a test"
       else if (inherits(v, "rsplit")) paste("a split:", n_of(nrow(rsample::training(v)), "row"), "to train,", n_of(nrow(rsample::testing(v)), "row"), "to test")
       else stop("the result is not a table")),
     start = function(dir) options(cli.width = 1000, device = function(...) grDevices::pdf(NULL)),                          # cli breaks no line of a warning then

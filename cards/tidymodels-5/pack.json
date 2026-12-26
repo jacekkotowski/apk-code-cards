@@ -1,0 +1,23 @@
+{
+  "id": "tidymodels-5",
+  "lang": "tidymodels",
+  "subject": "Tidymodels",
+  "title": "Tuning",
+  "about": "Penalties, grids, folds, and choosing among results that are nearly the same.",
+  "packages": [
+    "parsnip",
+    "tune",
+    "dials",
+    "rsample",
+    "broom"
+  ],
+  "rules": [
+    "mixture = 1 drops columns, mixture = 0 only makes them small.",
+    "The range of penalty() takes powers of 10.",
+    "levels = 3 with two parameters are 9 candidates, times the folds.",
+    "finalize(mtry(), predictors only).",
+    "One metric at a time: show_best(metric = \"rmse\").",
+    "Nearly as good and simpler: select_by_one_std_err(desc(penalty)).",
+    "No tree predicts beyond what it has seen."
+  ]
+}
