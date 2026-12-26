@@ -38,16 +38,52 @@
    "sha256": "d5c9fe4d07faa67084c25e8124bea8199a890793656b834b3139cefa1d1e5b23"
   },
   {
+   "file": "forcats-2.json",
+   "title": "Factors in real tables",
+   "cards": 11,
+   "sha256": "cab3b88111d1db3939594abb7ad9f76b10a7e7ff0193dc76109ae25023183cf5"
+  },
+  {
    "file": "purrr.json",
    "title": "Lists in a table",
    "cards": 9,
    "sha256": "ae15b7c26924029cba644687ac4aabe26c638fc500e43de1cf54d9753c68315f"
   },
   {
+   "file": "purrr-2.json",
+   "title": "Lists: files, answers, models",
+   "cards": 13,
+   "sha256": "bf2c2655b5a91ff3b9f04629b6f695b178010c8bf3afef59e994ebb6526120c7"
+  },
+  {
    "file": "dates.json",
    "title": "Dates and times",
    "cards": 11,
    "sha256": "c0f2a46c67b018e996b40fd7686926fb717ee6e301761239c5fa24ada93d6528"
+  },
+  {
+   "file": "dates-2.json",
+   "title": "Dates: read them right",
+   "cards": 9,
+   "sha256": "5f95b5849bf0a2c5c558aca6597bfaf66bad255a1154f2f61b3b9bb9eb45927b"
+  },
+  {
+   "file": "dates-3.json",
+   "title": "Dates: gaps, stays, sessions",
+   "cards": 8,
+   "sha256": "d2001a4614ac36b9d25ab020700361126c11dcd050e7886fd67144f5f663087b"
+  },
+  {
+   "file": "text-1.json",
+   "title": "Text: clean it first",
+   "cards": 12,
+   "sha256": "bfdbe49cbdb75ad6db6d9d51f6ef7f0b21517a48a0ce51c86c484c13687f4a0c"
+  },
+  {
+   "file": "text-2.json",
+   "title": "Text: patterns",
+   "cards": 13,
+   "sha256": "1bc497e6e1ce9bd4fca121cd280b85d8071d4125d11a16875b0453d8fec43e85"
   },
   {
    "file": "functions.json",

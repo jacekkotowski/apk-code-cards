@@ -4,7 +4,7 @@ A card is only as good as its results, so a language is added when its code can 
 
 | Subject | Where it runs | How | Time |
 |---|---|---|---|
-| Tidyverse, ggplot2, Tidymodels, Statistics | here and on `ubuntu-24.04` | the R of `cards/r-lock.txt` (R 4.6.2, 271 packages, exact files from conda-forge), installed by `cards/r.sh` | 16 s to install, all 29 packs in 57 s |
+| Tidyverse, ggplot2, Tidymodels, Statistics | here and on `ubuntu-24.04` | the R of `cards/r-lock.txt` (R 4.6.2, 271 packages, exact files from conda-forge), installed by `cards/r.sh` | 16 s to install, all 35 packs in about a minute |
 | plotly | the same | plotly 4.12.1 (plotly.js 2.25.2) drawn by Kaleido 0.2.1, a browser of 194 MB from conda-forge that is in the lock file too | 1 s to start, 0.1 s a chart |
 | leaflet | the same | leaflet 2.2.3 (Leaflet 1.3.1) with R's own binding, in the same browser; `cards/leaflet.js` turns the page into an SVG of 9 to 11 KB | as plotly |
 | SQL | the same | DuckDB 2.0.1 inside that R (`DBI`, one thread) | under 5 s |
@@ -43,7 +43,11 @@ Measured on 2026-12-26: `step_pca()` neither centers nor scales. `step_range()` 
 
 **leaflet 2.2.3** (measured on 2026-12-26): `lng` stands before `lat`, and nothing warns when they are changed over. `setView()` and `fitBounds()` remove each other, the last call wins. Without a limit of its own the map stops at the `maxZoom` of its deepest background. `hideGroup()` hides, the rows stay in the page. The first name of `baseGroups` is chosen, whatever was added first. `addCircles()` counts metres, `addCircleMarkers()` pixels. The same `layerId` replaces the older layer. A `label` shows the tags of HTML, a `popup` reads them. `colorBin(bins = 4)` may give five classes (`pretty = TRUE`); `colorNumeric()` is grey outside its domain. A cluster counts pins, not a column.
 
-**dates, lubridate 1.9.5** (measured): `+ months(1)` is `NA` where the day does not exist, `%m+%` is not. The unit of `end - start` depends on the other rows. `floor_date("week")` starts on Sunday. `ceiling_date("month")` of a first of the month goes on to the next one. `%within%` counts both ends.
+**dates, lubridate 1.9.5** (measured): `+ months(1)` is `NA` where the day does not exist, `%m+%` is not. The unit of `end - start` depends on the other rows. `floor_date("week")` starts on Sunday. `ceiling_date("month")` of a first of the month goes on to the next one. `%within%` counts both ends. `as.Date("01/05/2026")` is a day of the year 1, without a warning. `seq(by = "month")` from 31 January gives 3 March, `%m+% months(0:3)` does not. `quarter(fiscal_start = 4)` names the year by its end. `int_overlaps()` counts both ends. `pmax()` of a date and a text works, `max()` of them does not.
+
+**Text, stringr 1.6.0** (measured): `str_replace_all()` with named pairs works through them one after another, so A → B and B → C makes C of A; `replace_values()` of dplyr 1.2 does not. `str_detect(x, c("a", "b"))` with two rows pairs them silently, with three it stops. `arrange()` sorts text as in the C locale (capitals first, Ł after z) unless `.locale` is given.
+
+**Lists and factors, purrr 1.2.2, forcats 1.0.1** (measured): `compact()` keeps a table without rows. `map_dbl()` of dates gives numbers, `map_vec()` dates. `enframe()` is in tibble, which `run.R` does not load by itself: `"packages": ["tibble"]`. A join of a factor with a text gives a text, silently. `other_level` does not take `NA`. A line of "Write it" needs at least three lines to choose from (`tests/logic_test.js`).
 
 **Functions in dplyr** (measured): inside `filter()` an argument with the name of a column loses, `.env$x` asks for it. `{{ x }}` with a text is a constant: `count({{ x }})` gives one row. `count({{ cols }})` with `c(a, b)` stops, `count(pick({{ cols }}))` does not. A default such as `n = nrow(d)` is worked out at its first use.
 
