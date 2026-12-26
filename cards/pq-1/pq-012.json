@@ -75,12 +75,6 @@
     "wrong": [
       {
         "code": [
-          "Full = Table.FillUp(Gaps, {\"shop\"})"
-        ],
-        "why": "This takes the shop from below."
-      },
-      {
-        "code": [
           "Full = Table.SelectRows(Gaps,",
           "  each [shop] <> null)"
         ],

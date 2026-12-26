@@ -3,13 +3,13 @@
   "topic": "one Error and a sum",
   "title": "Counted, but not added",
   "setup": [
-    "price <- tibble(item = c(\"tea\", \"jam\", \"milk\"), eur = c(\"4\", \"n/a\", \"1.5\"))"
+    "menu <- tibble(item = c(\"tea\", \"jam\", \"milk\"), eur = c(\"4\", \"n/a\", \"1.5\"))"
   ],
   "code": [
     "let",
     "  Typed =",
     "    Table.TransformColumnTypes(",
-    "      price, {\"eur\", type number}),",
+    "      menu, {\"eur\", type number}),",
     "  All = Table.Group(Typed, {}, {",
     "    {\"n\", Table.RowCount}, {\"sum\",",
     "      each List.Sum([eur])}})",
@@ -28,7 +28,7 @@
         "let",
         "  Typed =",
         "    Table.TransformColumnTypes(",
-        "      price, {\"eur\", type number}),",
+        "      menu, {\"eur\", type number}),",
         "  Ok = Table.RemoveRowsWithErrors(",
         "    Typed),",
         "  All = Table.Group(Ok, {}, {",
@@ -43,7 +43,7 @@
         "let",
         "  Typed =",
         "    Table.TransformColumnTypes(",
-        "      price, {\"eur\", type number}),",
+        "      menu, {\"eur\", type number}),",
         "  Ok = Table.ReplaceErrorValues(",
         "    Typed, {\"eur\", null}),",
         "  All = Table.Group(Ok, {}, {",
@@ -61,7 +61,7 @@
         "let",
         "  Typed =",
         "    Table.TransformColumnTypes(",
-        "      price, {\"eur\", type number}),",
+        "      menu, {\"eur\", type number}),",
         "  Dear = Table.SelectRows(Typed,",
         "    each [eur] > 2)",
         "in Dear"

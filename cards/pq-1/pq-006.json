@@ -3,14 +3,14 @@
   "topic": "try around a step",
   "title": "try catches nothing",
   "setup": [
-    "price <- tibble(item = c(\"tea\", \"jam\"), eur = c(\"4\", \"n/a\"))"
+    "menu <- tibble(item = c(\"tea\", \"jam\"), eur = c(\"4\", \"n/a\"))"
   ],
   "code": [
     "let",
     "  Typed = try",
     "    Table.TransformColumnTypes(",
-    "      price, {\"eur\", type number})",
-    "    otherwise price",
+    "      menu, {\"eur\", type number})",
+    "    otherwise menu",
     "in Typed"
   ],
   "notes": {
@@ -25,7 +25,7 @@
         "let",
         "  Typed =",
         "    Table.TransformColumnTypes(",
-        "      price, {\"eur\", type number}),",
+        "      menu, {\"eur\", type number}),",
         "  Safe = Table.ReplaceErrorValues(",
         "    Typed, {\"eur\", 0})",
         "in Safe"
@@ -37,7 +37,7 @@
         "let",
         "  Typed =",
         "    Table.TransformColumnTypes(",
-        "      price, {\"item\", type text})",
+        "      menu, {\"item\", type text})",
         "in Typed"
       ],
       "why": "n/a is the text as it was: here eur is not converted at all."
@@ -48,7 +48,7 @@
       "label": "try in each cell",
       "code": [
         "let",
-        "  Typed = Table.AddColumn(price,",
+        "  Typed = Table.AddColumn(menu,",
         "    \"n\", each try",
         "      Number.From([eur])",
         "      otherwise null)",
@@ -64,7 +64,7 @@
       "let",
       "  Typed =",
       "    Table.TransformColumnTypes(",
-      "      price, {\"eur\", type number}),",
+      "      menu, {\"eur\", type number}),",
       "  Safe = Table.ReplaceErrorValues(",
       "    Typed, {\"eur\", null})",
       "in Safe"

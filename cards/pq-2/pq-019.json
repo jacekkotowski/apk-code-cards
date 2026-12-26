@@ -61,34 +61,5 @@
       ],
       "say": "Pivoted again the gap comes back. A shop with nothing but gaps would not."
     }
-  ],
-  "write": {
-    "goal": "a row for each shop and month",
-    "why": "What is filled before cannot be dropped.",
-    "code": [
-      "let",
-      "  Full = Table.ReplaceValue(",
-      "    plan, null, 0,",
-      "    Replacer.ReplaceValue,",
-      "    {\"Jan\", \"Feb\"}),",
-      "  Long =",
-      "    Table.UnpivotOtherColumns(",
-      "      Full, {\"shop\"},",
-      "      \"month\", \"eur\")",
-      "in Long"
-    ],
-    "lines": [
-      2,
-      5
-    ],
-    "wrong": [
-      {
-        "code": [
-          "Full = Table.FillDown(plan,",
-          "  {\"Feb\"})"
-        ],
-        "why": "Oslo is the first row, nothing stands above it."
-      }
-    ]
-  }
+  ]
 }

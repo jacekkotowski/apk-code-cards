@@ -53,9 +53,9 @@
         "    Table.TransformColumnTypes(",
         "      runs, {\"day\", type date},",
         "      \"en-US\"),",
-        "  Good = Table.RemoveRowsWithErrors(",
+        "  Ok = Table.RemoveRowsWithErrors(",
         "    Typed)",
-        "in Good"
+        "in Ok"
       ],
       "say": "The worst way: the Error is gone, and the wrong date stays."
     }
@@ -73,7 +73,7 @@
     ],
     "lines": [
       2,
-      4
+      5
     ],
     "wrong": [
       {
