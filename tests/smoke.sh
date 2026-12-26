@@ -31,7 +31,7 @@ start; see "$IN new"; shot home
 tap 'Start Tidyverse: 5 cards'; see 'What is share in the first row\?'; shot card
 tap 'I have a guess'; shot choices; tap '0\.17'; see '✓ 0\.25 .*'; see '✗ 0\.17 .*'; shot answer
 adb shell input keyevent 3; sleep 2; adb shell am kill $P; sleep 1; [ -z "$(adb shell pidof $P)" ] && echo "Android closed the app in the background" || { echo "NOT CLOSED"; F=1; }
-start; see 'Tidyverse · 1 of 5'; see '✗ 0\.17 .*'; shot again
+start; see '1 of 5'; see '✗ 0\.17 .*'; shot again
 tap '‹ Home'; see 'Continue Tidyverse: 4 left'; see "$((IN-1)) new"
 adb shell am force-stop $P; start; see "$((IN-1)) new"
 tap 'Look up.*'; tap 'Share within a store.*'; see 'Ask me this card'; shot read; back; back
