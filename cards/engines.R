@@ -228,7 +228,8 @@ engines$tidymodels <- local({
   list(slow = TRUE, format = 2, na = "NA", logical = as.character, sep = " |>", arg = ",", whole = function(p) engines$R$whole(p), args = engines$R$args,
     run = function(card, lines) {
       env <- tables_of(unlist(card$setup)); e <- parse(text = as.character(lines)); if (length(e) != 1) stop("the code must be one expression (one pipeline), not ", length(e))
-      said <- NULL; v <- withCallingHandlers(eval(e[[1]], env), warning = function(w) { if (is.null(said)) said <<- sub("^! ", "", sub("\\s*\\n.*$", "", sub("(?s)^.*Caused by warning[^\\n]*\\n", "", cli::ansi_strip(conditionMessage(w)), perl = TRUE))); invokeRestart("muffleWarning") })   # dplyr puts the real one below its own
+      said <- NULL; v <- withCallingHandlers(eval(e[[1]], env), warning = function(w) { if (inherits(w, "lifecycle_warning_deprecated") && grepl("likely used in the", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")  # an old function inside a package, said once a session: not the card's doing
+        if (is.null(said)) said <<- sub("^! ", "", sub("\\s*\\n.*$", "", sub("(?s)^.*Caused by warning[^\\n]*\\n", "", cli::ansi_strip(conditionMessage(w)), perl = TRUE))); invokeRestart("muffleWarning") })   # dplyr puts the real one below its own
       if (!is.null(said)) attr(v, "says") <- said; v
     },
     show = function(v) list(words =

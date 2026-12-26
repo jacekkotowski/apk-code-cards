@@ -209,6 +209,11 @@ build <- function(file) {
 
 files <- sort(setdiff(list.files(dir, "\\.json$", full.names = TRUE), file.path(dir, c("pack.json", "results.json"))))
 if (!length(files)) { cat("No cards in", dir, "\n"); quit(status = 1) }
+if (length(pack$order)) {   # a study path: the cards in the order of the list, not by their number
+  ids <- sub("\\.json$", "", basename(files)); path <- unlist(pack$order)
+  if (!setequal(ids, path) || anyDuplicated(path)) { cat("REFUSED\n  pack.json: order has to name each card of the folder once:", union(setdiff(ids, path), setdiff(path, ids)), path[duplicated(path)], "\n"); quit(status = 1) }
+  files <- files[match(path, ids)]
+}
 # Pictures take a while, so the cards of such a pack are built side by side.
 one <- function(f) { problems <<- character(); c <- build(f); list(card = c, problems = problems) }
 done <- if (isTRUE(E$slow)) parallel::mclapply(files, one, mc.cores = parallel::detectCores()) else lapply(files, one)

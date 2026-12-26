@@ -2,21 +2,37 @@
   "id": "tidymodels-6",
   "lang": "tidymodels",
   "subject": "Tidymodels",
-  "title": "Preparing the data",
-  "about": "Gaps, rare values, dates, outliers: what a step does with the rows it has not seen.",
+  "title": "6 · Dates and time",
+  "about": "timetk and the steps for dates: missing days, lags, moving means, seasons, the future.",
   "packages": [
     "recipes",
     "parsnip",
     "workflows",
+    "rsample",
+    "yardstick",
+    "timetk",
     "broom",
     "tibble"
   ],
+  "order": [
+    "tm-052",
+    "tm-137",
+    "tm-138",
+    "tm-131",
+    "tm-132",
+    "tm-049",
+    "tm-134",
+    "tm-133",
+    "tm-135",
+    "tm-136",
+    "tm-139"
+  ],
   "rules": [
-    "A recipe turns text into factors. as.numeric() of a factor is the place in the alphabet, not the number.",
-    "Mark the gaps first, then fill them.",
-    "A row with an unknown category becomes NA in step_dummy(): step_unknown() or step_novel() before it.",
-    "prep() learns from the rows you give it. Give it the training rows only, or let a workflow do it.",
-    "Steps that drop rows are left out for new rows.",
-    "step_nzv() looks at how rare a value is, not at how useful it is."
+    "pad_by_time() first: a lag counts rows, not days.",
+    "group_by() before every function of timetk, or one shop gets the yesterday of another.",
+    "A moving mean is centred by default and knows tomorrow. As a predictor: .align = \"right\".",
+    "time_series_cv() begins with the newest slice, rsample with the oldest.",
+    "Weeks begin on Sunday unless you say .week_start = 1.",
+    "Take the season away before you look for outliers."
   ]
 }

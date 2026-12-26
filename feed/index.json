@@ -177,51 +177,81 @@
   },
   {
    "file": "tidymodels-1.json",
-   "title": "Recipes",
-   "cards": 8,
-   "sha256": "bc6db7f934980575215e01d8aba40b1c9aa146fb432a11d3f5b77bb4dc459088"
-  },
-  {
-   "file": "tidymodels-6.json",
-   "title": "Preparing the data",
-   "cards": 16,
-   "sha256": "d5ce5b6f6da3ed304b4cebae121fb1e0e14d314edb9b217ba93907570d858310"
-  },
-  {
-   "file": "tidymodels-3.json",
-   "title": "Steps with silent defaults",
-   "cards": 5,
-   "sha256": "6699ed1665f6fa98ef4e971aaf13b3528bc09a3d0293c583921381fa1e850868"
+   "title": "1 · Split before you look",
+   "cards": 6,
+   "sha256": "ed9c5cfe4fc90430c6be4ba2b0984ce94a892af8ac438365d7259bb805bdd761"
   },
   {
    "file": "tidymodels-2.json",
-   "title": "Metrics and splits",
-   "cards": 8,
-   "sha256": "ff646d88bd1e694787dd06fa5cfab6db89ed39bfbf679c67fc927aa12c4a4063"
+   "title": "2 · What a recipe learns",
+   "cards": 12,
+   "sha256": "0de91197757d9388c94b7a9492d9ce4f7579febbced5793e31e81c4ae7340fd9"
   },
   {
-   "file": "tidymodels-8.json",
-   "title": "Rare classes, cutoffs and errors",
-   "cards": 12,
-   "sha256": "becb63420149d32bb100b9a647ff74ebec2ed29b9a03ed5677086da0f6bbb51c"
+   "file": "tidymodels-3.json",
+   "title": "3 · Gaps and odd values",
+   "cards": 9,
+   "sha256": "023e330eff7dfadb156247c1cc37b14808feb2b70707163d5dfb49d59d153969"
   },
   {
    "file": "tidymodels-4.json",
-   "title": "Scores that look too good",
-   "cards": 6,
-   "sha256": "0db0e67f939631678b13b1a9410402a4dc78d59ba6db6edecb69c263d3d5a9d7"
+   "title": "4 · Numbers: bins, curves and units",
+   "cards": 9,
+   "sha256": "44e74909455eaf1b6a04456eda6f68a1794c7d9ab5a22668de95fa9bfbb33edd"
   },
   {
    "file": "tidymodels-5.json",
-   "title": "Tuning",
-   "cards": 9,
-   "sha256": "95ef28e48dcc9024e2b971dfde8143d0e30a13efac5b09b8b31ea829ab686ebe"
+   "title": "5 · Categories, and too many of them",
+   "cards": 14,
+   "sha256": "645e76a7930b29f6584ae8f1ceace35c0ea66480d23787bc1d2d62e221f98559"
+  },
+  {
+   "file": "tidymodels-6.json",
+   "title": "6 · Dates and time",
+   "cards": 11,
+   "sha256": "5daaf40d52ba0983240fc67f184e7c801e5988e163a120b0f45a86a02ed37572"
   },
   {
    "file": "tidymodels-7.json",
-   "title": "Tuning, step by step",
+   "title": "7 · Tuning: what is tried",
+   "cards": 9,
+   "sha256": "030ef5c95253641ca50dc9996f74104e8a965ac70fdc958851dc9cd0effb69af"
+  },
+  {
+   "file": "tidymodels-8.json",
+   "title": "8 · Choosing, and the last model",
    "cards": 11,
-   "sha256": "e18a5b1bacbd58ed7544994e1651fbcf730a17feba171f9e55e436866790b7b7"
+   "sha256": "18d5e5870b4202020192ddedcd81ad96fa6a10d6d63ac629144aab1495af7ff0"
+  },
+  {
+   "file": "tidymodels-9.json",
+   "title": "9 · Many models at once",
+   "cards": 5,
+   "sha256": "02cfa0bd7dce541ad3c40cc279d6a8454f613e5cfd8882de67254b2cc2f557d5"
+  },
+  {
+   "file": "tidymodels-10.json",
+   "title": "10 · Rare classes",
+   "cards": 11,
+   "sha256": "1f3830f35821328b95fdccfc616bb2c1f0d3926e41bf385b9604eae3a2b65421"
+  },
+  {
+   "file": "tidymodels-11.json",
+   "title": "11 · Evaluation: numbers",
+   "cards": 11,
+   "sha256": "e03cdf9f5eb2f541e481d8481143868980731af40339d5e13a73590999b4699a"
+  },
+  {
+   "file": "tidymodels-12.json",
+   "title": "12 · Evaluation: classes and chances",
+   "cards": 12,
+   "sha256": "6608500ba4cf8a5d21c122573d5f3b9bb7a87d2bbdc57ef49a89cbf936fc8f0e"
+  },
+  {
+   "file": "tidymodels-13.json",
+   "title": "13 · Explain a model: DALEX",
+   "cards": 9,
+   "sha256": "6ad90780ce11a027da5d8b45ad4fad271bd87c6af0f16ef4b76de5298a73d130"
   },
   {
    "file": "stats-1.json",

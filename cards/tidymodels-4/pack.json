@@ -2,22 +2,34 @@
   "id": "tidymodels-4",
   "lang": "tidymodels",
   "subject": "Tidymodels",
-  "title": "Scores that look too good",
-  "about": "Known people in the test, rows that do not count, and which mean you get.",
+  "title": "4 · Numbers: bins, curves and units",
+  "about": "step_discretize() and its friends, splines, interactions, and columns in different units.",
   "packages": [
-    "rsample",
+    "recipes",
     "parsnip",
     "workflows",
-    "tune",
     "yardstick",
-    "broom"
+    "embed",
+    "broom",
+    "tibble"
+  ],
+  "order": [
+    "tm-050",
+    "tm-101",
+    "tm-102",
+    "tm-103",
+    "tm-104",
+    "tm-105",
+    "tm-106",
+    "tm-019",
+    "tm-023"
   ],
   "rules": [
-    "Several rows of one person belong to one side: group_initial_split().",
-    "The model of last_fit() has seen only the training rows. Fit once more on all.",
-    "Repeats give several predictions for each row.",
-    "A metric drops missing predictions without a word.",
-    "mape() breaks at zero.",
-    "With three classes a metric is a mean over classes, unless you say \"micro\"."
+    "step_discretize() cuts at quantiles: the same number of rows in each bin, not the same width.",
+    "Its min_unique is 10. With fewer different values nothing is cut, and there is only a warning.",
+    "Bins throw away what is inside them. A spline keeps the order and the bend.",
+    "A polynomial goes wild outside of the training rows. step_ns() goes on as a line.",
+    "step_interact() comes after step_dummy() and names the dummies: starts_with(\"shop_\").",
+    "step_pca() does not normalize. The column with the largest numbers wins."
   ]
 }

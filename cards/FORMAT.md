@@ -22,7 +22,7 @@ Refused by `run.R`: code that fails or warns, a setup that makes something else 
 
 ## The pack
 
-`pack.json` stands beside the cards: `id` (the folder's name), `lang` (which engine runs the code, `cards/engines.R`), `subject` (what the reader chooses on the first screen; `Tidyverse` when it is missing), `title`, `about` (one line on what the topic is about), `rules` (three to six sentences, "In short"), and `packages` (R packages to load besides the ones above). The setup is R in every language.
+`pack.json` stands beside the cards: `id` (the folder's name), `lang` (which engine runs the code, `cards/engines.R`), `subject` (what the reader chooses on the first screen; `Tidyverse` when it is missing), `title`, `about` (one line on what the topic is about), `rules` (three to six sentences, "In short"), `packages` (R packages to load besides the ones above), and `order` when the cards do not follow their numbers (every id of the folder once; a study path). The setup is R in every language.
 
 | `lang` | The code is | What differs |
 |---|---|---|

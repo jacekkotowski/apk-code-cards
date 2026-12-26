@@ -2,19 +2,37 @@
   "id": "tidymodels-2",
   "lang": "tidymodels",
   "subject": "Tidymodels",
-  "title": "Metrics and splits",
-  "about": "Which class is the event, what an error over folds means, and who is in the test set.",
+  "title": "2 · What a recipe learns",
+  "about": "prep() learns, bake() uses. What happens to new rows, to the outcome and to an id.",
   "packages": [
-    "rsample",
+    "recipes",
     "parsnip",
+    "workflows",
     "yardstick",
-    "broom"
+    "embed",
+    "broom",
+    "tibble"
+  ],
+  "order": [
+    "tm-001",
+    "tm-006",
+    "tm-004",
+    "tm-008",
+    "tm-007",
+    "tm-002",
+    "tm-046",
+    "tm-047",
+    "tm-048",
+    "tm-110",
+    "tm-020",
+    "tm-109"
   ],
   "rules": [
-    "yardstick: the event is the first level. A logistic model describes the second one.",
-    "An AUC clearly under 0.5 nearly always means a turned class, not a bad model.",
-    "rsq() is a correlation. Look at an error in the unit of the outcome too.",
-    "A mean over folds is not the error of all rows.",
-    "Splits look at rows, not at dates. A class under 10 % is not kept apart unless pool is smaller."
+    "prep() learns from the training rows, bake() uses what was learned.",
+    "step_mutate() learns nothing: its formula is worked out again for the new rows.",
+    "Steps run in the order they stand, and each one sees what the steps before it have made.",
+    "Steps that drop rows are left out for new rows (skip = TRUE).",
+    "eur ~ . takes the id too. Give it a role of its own.",
+    "Predict with the whole workflow. The model alone does not know the recipe."
   ]
 }

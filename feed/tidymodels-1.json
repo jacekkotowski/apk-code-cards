@@ -2,519 +2,106 @@
   "format": 2,
   "id": "tidymodels-1",
   "lang": "tidymodels",
-  "title": "Recipes",
+  "title": "1 · Split before you look",
   "subject": "Tidymodels",
-  "about": "What is learned from the training rows, when, and what happens to new rows.",
+  "about": "Who goes into the test: days, people, rare classes. Everything after this step stands on it.",
   "rules": [
-    "prep() learns from the training rows, bake() uses what was learned.",
-    "step_mutate() learns nothing: its formula is worked out again for the new rows.",
-    "Steps run in the order they stand, and each one sees what the steps before it have made.",
-    "skip = TRUE: only for the training rows. step_naomit() has it by itself.",
-    "Predict with the whole workflow. The model alone does not know the recipe."
+    "Several rows of one person belong to one side: group_initial_split(), group_vfold_cv().",
+    "With dates the test is later than the training: initial_time_split(), sliding_period(). Sort by date first.",
+    "A class under 10 % is not kept apart unless you make pool smaller.",
+    "The test set is opened once, at the very end."
   ],
   "cards": [
     {
-      "id": "tm-001",
-      "topic": "step_mutate()",
-      "title": "A formula learns nothing",
+      "id": "tm-015",
+      "topic": "initial_time_split()",
+      "title": "The last row, not the last day",
       "data": [
         {
-          "name": "train",
+          "name": "sales",
           "cols": [
-            "kg"
+            "day",
+            "eur"
           ],
           "rows": [
             [
-              "2"
-            ],
-            [
+              "2025-01-04",
               "4"
             ],
             [
-              "6"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "name": "new",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "10"
+              "2025-01-01",
+              "1"
             ],
             [
-              "12"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "recipe(~ kg, data = train) |>",
-        "  step_mutate(",
-        "    kg = kg - mean(kg)) |>",
-        "  prep() |>",
-        "  bake(new_data = new)"
-      ],
-      "ask": "What is the first kg of the new rows?",
-      "right": "-1",
-      "why": "step_mutate() keeps the formula, not a number. So mean(kg) is the mean of the new rows, 11, and 10 - 11 is -1.",
-      "wrong": [
-        {
-          "text": "6",
-          "code": [
-            "recipe(~ kg, data = train) |>",
-            "  step_center(kg) |>",
-            "  prep() |>",
-            "  bake(new_data = new)"
-          ],
-          "why": "6 is 10 minus 4, the mean of train. step_center() learns this number in prep() and keeps it for all new rows.",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "6"
+              "2025-01-03",
+              "3"
             ],
             [
-              "8"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "10",
-          "code": [
-            "recipe(~ kg, data = train) |>",
-            "  step_mutate(",
-            "    kg = kg - mean(kg),",
-            "    skip = TRUE) |>",
-            "  prep() |>",
-            "  bake(new_data = new)"
-          ],
-          "why": "10 is what skip = TRUE gives: the step is only for the training rows, and new rows pass untouched.",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "10"
-            ],
-            [
-              "12"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "A recipe is a plan. Nothing is worked out yet.",
-          "words": "a recipe without steps"
-        },
-        {
-          "line": 3,
-          "note": "One step in the plan.",
-          "words": "a recipe with 1 step, not trained yet"
-        },
-        {
-          "line": 4,
-          "note": "prep() trains the steps on train. What this one keeps is its formula, not a number.",
-          "cols": [
-            "terms",
-            "value"
-          ],
-          "rows": [
-            [
-              "kg",
-              "kg - mean(kg)"
+              "2025-01-02",
+              "2"
             ]
           ],
           "num": [
             false,
-            false
-          ],
-          "groups": []
-        },
-        {
-          "line": 5,
-          "note": "The formula is worked out again, with the mean of the new rows: 11.",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "-1"
-            ],
-            [
-              "1"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "one new row",
-          "code": [
-            "recipe(~ kg, data = train) |>",
-            "  step_mutate(",
-            "    kg = kg - mean(kg)) |>",
-            "  prep() |>",
-            "  bake(new_data = head(new, 1))"
-          ],
-          "say": "A row that comes alone is its own mean, so it always gives 0. Such a model looks good in the test and fails in daily use.",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "0"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "label": "step_center()",
-          "code": [
-            "recipe(~ kg, data = train) |>",
-            "  step_center(kg) |>",
-            "  prep() |>",
-            "  bake(new_data = new)"
-          ],
-          "say": "The mean of train, 4, is taken from every new row, one row or many.",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "6"
-            ],
-            [
-              "8"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "write": {
-        "goal": "the new rows minus the mean of train",
-        "why": "step_center() learns the mean in prep(), from the rows of train.",
-        "first": [
-          "recipe(~ kg, data = train) |>"
-        ],
-        "last": [
-          "  bake(new_data = new)"
-        ],
-        "indent": "  ",
-        "sep": " |>",
-        "end": " |>",
-        "steps": 2,
-        "result": {
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "6"
-            ],
-            [
-              "8"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        "now": {
-          "words": "a recipe without steps"
-        },
-        "lines": [
-          {
-            "code": [
-              "step_center(kg)"
-            ],
-            "why": ""
-          },
-          {
-            "code": [
-              "prep()"
-            ],
-            "why": "prep() trains the steps that are there, and there is none yet."
-          },
-          {
-            "code": [
-              "step_mutate(kg = kg - mean(kg))"
-            ],
-            "why": "This keeps the formula, and mean(kg) is then the mean of the new rows."
-          },
-          {
-            "code": [
-              "prep(training = new)"
-            ],
-            "why": "Then the mean is learned from the new rows."
-          }
-        ],
-        "tries": [
-          {
-            "built": [],
-            "line": 0,
-            "ok": true,
-            "done": false,
-            "words": "not whole yet",
-            "part": true
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 1,
-            "ok": true,
-            "done": true,
-            "cols": [
-              "kg"
-            ],
-            "rows": [
-              [
-                "6"
-              ],
-              [
-                "8"
-              ]
-            ],
-            "num": [
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "words": "not whole yet",
-            "part": true
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 3,
-            "ok": false,
-            "done": false,
-            "cols": [
-              "kg"
-            ],
-            "rows": [
-              [
-                "-1"
-              ],
-              [
-                "1"
-              ]
-            ],
-            "num": [
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 1,
-            "ok": false,
-            "done": false,
-            "cols": [
-              "kg"
-            ],
-            "rows": [
-              [
-                "10"
-              ],
-              [
-                "12"
-              ]
-            ],
-            "num": [
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "words": "not whole yet",
-            "part": true
-          },
-          {
-            "built": [],
-            "line": 3,
-            "ok": false,
-            "done": false,
-            "cols": [
-              "kg"
-            ],
-            "rows": [
-              [
-                "10"
-              ],
-              [
-                "12"
-              ]
-            ],
-            "num": [
-              true
-            ],
-            "groups": []
-          }
-        ]
-      }
-    },
-    {
-      "id": "tm-002",
-      "topic": "step_naomit()",
-      "title": "New rows are not dropped",
-      "data": [
-        {
-          "name": "train",
-          "cols": [
-            "kg",
-            "eur"
-          ],
-          "rows": [
-            [
-              "1",
-              "5"
-            ],
-            [
-              "NA",
-              "6"
-            ],
-            [
-              "3",
-              "7"
-            ],
-            [
-              "5",
-              "9"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "name": "new",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "NA"
-            ],
-            [
-              "4"
-            ]
-          ],
-          "num": [
             true
           ],
           "groups": []
         }
       ],
       "code": [
-        "recipe(eur ~ kg, data = train) |>",
-        "  step_naomit(kg) |>",
-        "  prep() |>",
-        "  bake(new_data = new)"
+        "sales |>",
+        "  initial_time_split() |>",
+        "  testing()"
       ],
-      "ask": "How many rows come out?",
-      "right": "2",
-      "why": "step_naomit() has skip = TRUE by itself: it drops rows only in the training. New rows all stay, because each of them waits for a prediction.",
+      "ask": "Which day is kept for the test?",
+      "right": "2025-01-02",
+      "why": "initial_time_split() takes the last rows as they stand. It does not look at the dates, and these rows are not sorted.",
       "wrong": [
         {
-          "text": "1",
+          "text": "2025-01-04",
           "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_naomit(kg,",
-            "    skip = FALSE) |>",
-            "  prep() |>",
-            "  bake(new_data = new)"
+            "sales |>",
+            "  arrange(day) |>",
+            "  initial_time_split() |>",
+            "  testing()"
           ],
-          "why": "1 needs skip = FALSE. Then you get fewer predictions than new rows, and nothing says which one is missing.",
+          "why": "4 January is the last day. For that the rows have to be sorted first.",
           "cols": [
-            "kg"
+            "day",
+            "eur"
           ],
           "rows": [
             [
+              "2025-01-04",
               "4"
             ]
           ],
           "num": [
+            false,
             true
           ],
           "groups": []
         },
         {
-          "text": "3",
+          "text": "2025-01-01",
           "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_naomit(kg) |>",
-            "  prep() |>",
-            "  bake(new_data = NULL)"
+            "sales |>",
+            "  initial_split() |>",
+            "  testing()"
           ],
-          "why": "3 is bake(new_data = NULL): the rows of train as prep() left them.",
+          "why": "1 January was drawn by chance. That is what initial_split() does, and then the model learns from later days.",
           "cols": [
-            "kg",
+            "day",
             "eur"
           ],
           "rows": [
             [
-              "1",
-              "5"
-            ],
-            [
-              "3",
-              "7"
-            ],
-            [
-              "5",
-              "9"
+              "2025-01-01",
+              "1"
             ]
           ],
           "num": [
-            true,
+            false,
             true
           ],
           "groups": []
@@ -523,56 +110,77 @@
       "steps": [
         {
           "line": 1,
-          "note": "eur is the outcome, kg is there to predict it.",
-          "words": "a recipe without steps"
-        },
-        {
-          "line": 2,
-          "note": "One step in the plan.",
-          "words": "a recipe with 1 step, not trained yet"
-        },
-        {
-          "line": 3,
-          "note": "In prep() the row without kg is dropped. These rows train the model.",
+          "note": "Four days, not in order.",
           "cols": [
-            "kg",
+            "day",
             "eur"
           ],
           "rows": [
             [
-              "1",
-              "5"
+              "2025-01-04",
+              "4"
             ],
             [
-              "3",
-              "7"
+              "2025-01-01",
+              "1"
             ],
             [
-              "5",
-              "9"
+              "2025-01-03",
+              "3"
+            ],
+            [
+              "2025-01-02",
+              "2"
             ]
           ],
           "num": [
-            true,
+            false,
             true
           ],
           "groups": []
         },
         {
-          "line": 4,
-          "note": "Both new rows are still there.",
+          "line": 2,
+          "note": "By default three quarters are for the training: the first three rows. The last day of all, 4 January, is among them.",
           "cols": [
-            "kg"
+            "day",
+            "eur"
           ],
           "rows": [
             [
-              "NA"
+              "2025-01-04",
+              "4"
             ],
             [
-              "4"
+              "2025-01-01",
+              "1"
+            ],
+            [
+              "2025-01-03",
+              "3"
             ]
           ],
           "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "The model is tested on a day before the last one that it has seen.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
             true
           ],
           "groups": []
@@ -580,62 +188,65 @@
       ],
       "whatif": [
         {
-          "label": "the predictions",
+          "label": "arrange(day) first",
           "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_naomit(kg) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(new)"
+            "sales |>",
+            "  arrange(day) |>",
+            "  initial_time_split() |>",
+            "  testing()"
           ],
-          "say": "The row without kg is not lost, but its prediction is NA.",
+          "say": "Now the test is the future: the model learns from 1 to 3 January.",
           "cols": [
-            ".pred"
+            "day",
+            "eur"
           ],
           "rows": [
             [
-              "NA"
-            ],
-            [
-              "8"
+              "2025-01-04",
+              "4"
             ]
           ],
           "num": [
+            false,
             true
           ],
           "groups": []
         },
         {
-          "label": "step_impute_mean()",
+          "label": "prop = 1/2",
           "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_impute_mean(kg) |>",
-            "  prep() |>",
-            "  bake(new_data = new)"
+            "sales |>",
+            "  initial_time_split(",
+            "    prop = 1/2) |>",
+            "  testing()"
           ],
-          "say": "The gap gets 3, the mean of 1, 3 and 5 in train. Now every new row can have a prediction.",
+          "say": "Half and half. The training has 4 January and the test 2 and 3 January, so the model knows the future.",
           "cols": [
-            "kg"
+            "day",
+            "eur"
           ],
           "rows": [
             [
+              "2025-01-03",
               "3"
             ],
             [
-              "4"
+              "2025-01-02",
+              "2"
             ]
           ],
           "num": [
+            false,
             true
           ],
           "groups": []
         }
       ],
       "write": {
-        "goal": "both new rows, the gap filled from train",
-        "why": "step_impute_mean() keeps the mean of train and puts it into every gap, in new rows too.",
+        "goal": "the last day as the test",
+        "why": "The rows are sorted, so the last quarter of them is the latest day.",
         "first": [
-          "recipe(eur ~ kg, data = train) |>"
+          "sales |>"
         ],
         "last": [],
         "indent": "  ",
@@ -644,48 +255,74 @@
         "steps": 3,
         "result": {
           "cols": [
-            "kg"
+            "day",
+            "eur"
           ],
           "rows": [
             [
-              "3"
-            ],
-            [
+              "2025-01-04",
               "4"
             ]
           ],
           "num": [
+            false,
             true
           ],
           "groups": []
         },
         "now": {
-          "words": "a recipe without steps"
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "2025-01-04",
+              "4"
+            ],
+            [
+              "2025-01-01",
+              "1"
+            ],
+            [
+              "2025-01-03",
+              "3"
+            ],
+            [
+              "2025-01-02",
+              "2"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
         },
         "lines": [
           {
             "code": [
-              "step_impute_mean(kg)"
+              "arrange(day)"
             ],
             "why": ""
           },
           {
             "code": [
-              "prep()"
+              "initial_time_split()"
             ],
-            "why": "prep() trains the steps that are there, and there is none yet."
+            "why": "It takes the last row as it stands, so the rows have to be sorted before."
           },
           {
             "code": [
-              "bake(new_data = new)"
+              "testing()"
             ],
-            "why": "bake() uses what was learned, and nothing was learned yet."
+            "why": "There is no split yet."
           },
           {
             "code": [
-              "step_naomit(kg)"
+              "arrange(desc(day))"
             ],
-            "why": "This drops rows in the training only. The gap in the new row stays."
+            "why": "This puts the last day first, but the test is taken from the end."
           }
         ],
         "tries": [
@@ -694,7 +331,33 @@
             "line": 0,
             "ok": true,
             "done": false,
-            "words": "a recipe with 1 step, not trained yet"
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-01",
+                "1"
+              ],
+              [
+                "2025-01-02",
+                "2"
+              ],
+              [
+                "2025-01-03",
+                "3"
+              ],
+              [
+                "2025-01-04",
+                "4"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
           },
           {
             "built": [
@@ -703,7 +366,7 @@
             "line": 1,
             "ok": true,
             "done": false,
-            "words": "a recipe with 1 step, trained"
+            "words": "a split: 3 rows to train, 1 row to test"
           },
           {
             "built": [
@@ -714,17 +377,17 @@
             "ok": true,
             "done": true,
             "cols": [
-              "kg"
+              "day",
+              "eur"
             ],
             "rows": [
               [
-                "3"
-              ],
-              [
+                "2025-01-04",
                 "4"
               ]
             ],
             "num": [
+              false,
               true
             ],
             "groups": []
@@ -737,7 +400,7 @@
             "line": 3,
             "ok": false,
             "done": false,
-            "words": "a recipe with 2 steps, not trained yet"
+            "stop": "arrange() does not take a split"
           },
           {
             "built": [
@@ -746,7 +409,7 @@
             "line": 2,
             "ok": false,
             "done": false,
-            "stop": "at least one step has not been trained"
+            "stop": "this function does not take a table"
           },
           {
             "built": [
@@ -755,154 +418,582 @@
             "line": 3,
             "ok": false,
             "done": false,
-            "words": "a recipe with 2 steps, not trained yet"
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-04",
+                "4"
+              ],
+              [
+                "2025-01-03",
+                "3"
+              ],
+              [
+                "2025-01-02",
+                "2"
+              ],
+              [
+                "2025-01-01",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
           },
           {
             "built": [],
             "line": 1,
             "ok": false,
             "done": false,
-            "words": "a recipe without steps"
+            "words": "a split: 3 rows to train, 1 row to test"
           },
           {
             "built": [],
             "line": 2,
             "ok": false,
             "done": false,
-            "stop": "at least one step has not been trained"
+            "stop": "this function does not take a table"
           },
           {
             "built": [],
             "line": 3,
             "ok": false,
             "done": false,
-            "words": "a recipe with 1 step, not trained yet"
+            "cols": [
+              "day",
+              "eur"
+            ],
+            "rows": [
+              [
+                "2025-01-04",
+                "4"
+              ],
+              [
+                "2025-01-03",
+                "3"
+              ],
+              [
+                "2025-01-02",
+                "2"
+              ],
+              [
+                "2025-01-01",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
           }
         ]
       }
     },
     {
-      "id": "tm-003",
-      "topic": "step_dummy() and step_normalize()",
-      "title": "Dummies are numbers too",
+      "id": "tm-024",
+      "topic": "group_initial_split()",
+      "title": "The test knows these people already",
       "data": [
         {
-          "name": "train",
+          "name": "visits",
           "cols": [
-            "kg",
-            "shop"
+            "who"
           ],
           "rows": [
             [
-              "2",
-              "Oslo"
+              "Ada"
             ],
             [
-              "4",
-              "Oslo"
+              "Ada"
             ],
             [
-              "6",
-              "Rome"
+              "Ben"
             ],
             [
-              "8",
-              "Rome"
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ],
+            [
+              "Dora"
             ]
           ],
           "num": [
-            true,
             false
           ],
           "groups": []
         }
       ],
       "code": [
-        "recipe(~ ., data = train) |>",
-        "  step_dummy(shop) |>",
-        "  step_normalize(",
-        "    all_numeric_predictors()) |>",
-        "  prep() |>",
-        "  bake(new_data = NULL)"
+        "visits |>",
+        "  initial_split() |>",
+        "  testing()"
       ],
-      "ask": "What does shop_Rome say for a row of Rome?",
-      "right": "0.87",
-      "why": "shop_Rome is a number, and it was there before step_normalize() chose its columns. 1 minus the mean 0.5, divided by 0.58, is 0.87.",
+      "ask": "Each person has two visits. How many people in the test set are in the training too?",
+      "right": "2",
+      "why": "initial_split() draws rows, not people. The model has seen these people and only has to remember them, so the test looks better than daily life.",
       "wrong": [
         {
-          "text": "1",
+          "text": "0",
           "code": [
-            "recipe(~ ., data = train) |>",
-            "  step_normalize(",
-            "    all_numeric_predictors()) |>",
-            "  step_dummy(shop) |>",
-            "  prep() |>",
-            "  bake(new_data = NULL)"
+            "visits |>",
+            "  group_initial_split(who) |>",
+            "  testing()"
           ],
-          "why": "1 needs the other order: normalize while shop is still a text, then make the dummies.",
+          "why": "0 needs group_initial_split(who): all visits of a person go to the same side.",
           "cols": [
-            "kg",
-            "shop_Rome"
+            "who"
           ],
           "rows": [
             [
-              "-1.16",
-              "0"
+              "Ben"
             ],
             [
-              "-0.39",
-              "0"
-            ],
-            [
-              "0.39",
-              "1"
-            ],
-            [
-              "1.16",
-              "1"
+              "Ben"
             ]
           ],
           "num": [
-            true,
-            true
+            false
           ],
           "groups": []
         },
         {
-          "text": "0.5",
+          "text": "1",
           "code": [
-            "recipe(~ ., data = train) |>",
-            "  step_dummy(shop) |>",
-            "  step_center(",
-            "    all_numeric_predictors()) |>",
-            "  prep() |>",
-            "  bake(new_data = NULL)"
+            "visits |>",
+            "  initial_split(prop = 7 / 8) |>",
+            "  testing()"
           ],
-          "why": "0.5 is only 1 minus the mean. That is step_center().",
+          "why": "1 comes with only one row in the test. A smaller test set does not cure the leak.",
           "cols": [
-            "kg",
-            "shop_Rome"
+            "who"
           ],
           "rows": [
             [
-              "-3",
-              "-0.5"
-            ],
-            [
-              "-1",
-              "-0.5"
-            ],
-            [
-              "1",
-              "0.5"
-            ],
-            [
-              "3",
-              "0.5"
+              "Cem"
             ]
           ],
           "num": [
-            true,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Four people with two visits each.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Rows are drawn by chance, whoever they belong to.",
+          "words": "a split: 6 rows to train, 2 rows to test"
+        },
+        {
+          "line": 3,
+          "note": "Two people, and the other visit of each is in the training.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "group_initial_split()",
+          "code": [
+            "visits |>",
+            "  group_initial_split(who) |>",
+            "  testing()"
+          ],
+          "say": "One person with both visits. The model has never met them. For folds there is group_vfold_cv().",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "strata = who",
+          "code": [
+            "visits |>",
+            "  initial_split(strata = who) |>",
+            "  testing()"
+          ],
+          "say": "strata does the opposite: one visit of everybody on each side. Now the test knows all four.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a test set with new people only",
+        "why": "group_initial_split() deals out whole people, not visits.",
+        "first": [
+          "visits |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "group_initial_split(who)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "testing()"
+            ],
+            "why": "There is no split yet."
+          },
+          {
+            "code": [
+              "initial_split(strata = who)"
+            ],
+            "why": "strata spreads each group over both sides, which is the leak itself."
+          },
+          {
+            "code": [
+              "distinct(who)"
+            ],
+            "why": "This throws away the second visit of everybody."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "a split: 6 rows to train, 2 rows to test"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "who"
+            ],
+            "rows": [
+              [
+                "Ben"
+              ],
+              [
+                "Ben"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "can't select columns with `who`"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "distinct() does not take a split"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "this function does not take a table"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "words": "a split: 4 rows to train, 4 rows to test"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "who"
+            ],
+            "rows": [
+              [
+                "Ada"
+              ],
+              [
+                "Ben"
+              ],
+              [
+                "Cem"
+              ],
+              [
+                "Dora"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-017",
+      "topic": "strata",
+      "title": "A rare class is not kept apart",
+      "data": [
+        {
+          "name": "tests",
+          "cols": [
+            "ill",
+            "n"
+          ],
+          "rows": [
+            [
+              "yes",
+              "4"
+            ],
+            [
+              "no",
+              "76"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "tests |>",
+        "  uncount(n) |>",
+        "  count(strata = make_strata(ill))"
+      ],
+      "ask": "initial_split(strata = ill) groups the rows like this. How many groups are there?",
+      "right": "1",
+      "why": "A class with less than 10 % of the rows gets no group of its own (pool = 0.1), its rows are mixed into the others. ill has 5 %, so one group is left, the split is pure chance, and R does not warn.",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  count(strata = make_strata(ill,",
+            "    pool = 0.05))"
+          ],
+          "why": "2 needs a smaller pool. Then R warns that it may be risky, but only then the rare class is kept apart.",
+          "cols": [
+            "strata",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "76"
+            ],
+            [
+              "yes",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": [],
+          "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+        },
+        {
+          "text": "4",
+          "code": [
+            "tests |>",
+            "  uncount(n) |>",
+            "  mutate(age = row_number()) |>",
+            "  count(strata = make_strata(age))"
+          ],
+          "why": "4 is what a number gets: it is cut into 4 parts of the same size.",
+          "cols": [
+            "strata",
+            "n"
+          ],
+          "rows": [
+            [
+              "[1,20.8]",
+              "20"
+            ],
+            [
+              "(20.8,40.5]",
+              "20"
+            ],
+            [
+              "(40.5,60.2]",
+              "20"
+            ],
+            [
+              "(60.2,80]",
+              "20"
+            ]
+          ],
+          "num": [
+            false,
             true
           ],
           "groups": []
@@ -911,83 +1002,65 @@
       "steps": [
         {
           "line": 1,
-          "note": "~ . takes every column.",
-          "words": "a recipe without steps"
-        },
-        {
-          "line": 2,
-          "note": "shop will become shop_Rome: 1 for Rome, 0 for Oslo.",
-          "words": "a recipe with 1 step, not trained yet"
-        },
-        {
-          "line": 4,
-          "note": "Which columns are numeric is not decided here but in prep().",
-          "words": "a recipe with 2 steps, not trained yet"
-        },
-        {
-          "line": 5,
-          "note": "After step_dummy() there are two numeric columns, so a mean and a standard deviation (sd) were learned for both.",
+          "note": "80 people in two rows.",
           "cols": [
-            "terms",
-            "statistic",
-            "value"
+            "ill",
+            "n"
           ],
           "rows": [
             [
-              "kg",
-              "mean",
-              "5"
+              "yes",
+              "4"
             ],
             [
-              "shop_Rome",
-              "mean",
-              "0.5"
-            ],
-            [
-              "kg",
-              "sd",
-              "2.58"
-            ],
-            [
-              "shop_Rome",
-              "sd",
-              "0.58"
+              "no",
+              "76"
             ]
           ],
           "num": [
-            false,
             false,
             true
           ],
           "groups": []
         },
         {
-          "line": 6,
-          "note": "NULL stands for the rows of train.",
+          "line": 2,
+          "note": "One row for each person: 80 rows, 5 % of them ill.",
           "cols": [
-            "kg",
-            "shop_Rome"
+            "ill",
+            "n"
           ],
           "rows": [
             [
-              "-1.16",
-              "-0.87"
+              "no",
+              "76"
             ],
             [
-              "-0.39",
-              "-0.87"
-            ],
-            [
-              "0.39",
-              "0.87"
-            ],
-            [
-              "1.16",
-              "0.87"
+              "yes",
+              "4"
             ]
           ],
           "num": [
-            true,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "make_strata() is what strata = ill uses inside initial_split() and vfold_cv().",
+          "cols": [
+            "strata",
+            "n"
+          ],
+          "rows": [
+            [
+              "no",
+              "80"
+            ]
+          ],
+          "num": [
+            false,
             true
           ],
           "groups": []
@@ -995,150 +1068,130 @@
       ],
       "whatif": [
         {
-          "label": "step_normalize() first",
+          "label": "the test set",
           "code": [
-            "recipe(~ ., data = train) |>",
-            "  step_normalize(",
-            "    all_numeric_predictors()) |>",
-            "  step_dummy(shop) |>",
-            "  prep() |>",
-            "  bake(new_data = NULL)"
+            "tests |>",
+            "  uncount(n) |>",
+            "  initial_split(strata = ill) |>",
+            "  testing() |>",
+            "  count(ill)"
           ],
-          "say": "Only kg is normalized. shop_Rome stays 0 or 1, and its coefficient is Rome against Oslo.",
+          "say": "With this seed none of the 4 ill is in the test set, although strata = ill is there.",
           "cols": [
-            "kg",
-            "shop_Rome"
+            "ill",
+            "n"
           ],
           "rows": [
             [
-              "-1.16",
-              "0"
-            ],
-            [
-              "-0.39",
-              "0"
-            ],
-            [
-              "0.39",
-              "1"
-            ],
-            [
-              "1.16",
-              "1"
+              "no",
+              "20"
             ]
           ],
           "num": [
-            true,
+            false,
             true
           ],
           "groups": []
         },
         {
-          "label": "stop_at = 1",
+          "label": "pool = 0.05",
           "code": [
-            "recipe(~ ., data = train) |>",
-            "  step_dummy(shop) |>",
-            "  step_normalize(",
-            "    all_numeric_predictors()) |>",
-            "  prep() |>",
-            "  bake(new_data = train,",
-            "    stop_at = 1)"
+            "tests |>",
+            "  uncount(n) |>",
+            "  initial_split(strata = ill,",
+            "    pool = 0.05) |>",
+            "  testing() |>",
+            "  count(ill)"
           ],
-          "say": "New in recipes 1.4: the data after the first step only, to look inside. It needs new_data = train, not NULL.",
+          "say": "Now it is 1 of 4 with every seed. The warning is about how small the group is, not about the split.",
           "cols": [
-            "kg",
-            "shop_Rome"
+            "ill",
+            "n"
           ],
           "rows": [
             [
-              "2",
-              "0"
+              "no",
+              "19"
             ],
             [
-              "4",
-              "0"
-            ],
-            [
-              "6",
-              "1"
-            ],
-            [
-              "8",
+              "yes",
               "1"
             ]
           ],
           "num": [
-            true,
+            false,
             true
           ],
-          "groups": []
+          "groups": [],
+          "says": "Stratifying groups that make up 5% of the data may be statistically risky."
         }
       ],
       "write": {
-        "goal": "kg normalized, shop_Rome 0 or 1",
-        "why": "The columns are chosen when the step runs, and at that moment kg is the only number.",
+        "goal": "a quarter of each class, the rare one too",
+        "why": "pool has to be as small as the share of the rare class, 5 %.",
         "first": [
-          "recipe(~ ., data = train) |>"
+          "tests |>",
+          "  uncount(n) |>",
+          "  initial_split("
         ],
         "last": [
-          "  prep() |>",
-          "  bake(new_data = NULL)"
+          "  ) |>",
+          "  testing() |>",
+          "  count(ill)"
         ],
-        "indent": "  ",
-        "sep": " |>",
-        "end": " |>",
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
         "steps": 2,
         "result": {
           "cols": [
-            "kg",
-            "shop_Rome"
+            "ill",
+            "n"
           ],
           "rows": [
             [
-              "-1.16",
-              "0"
+              "no",
+              "19"
             ],
             [
-              "-0.39",
-              "0"
-            ],
-            [
-              "0.39",
-              "1"
-            ],
-            [
-              "1.16",
+              "yes",
               "1"
             ]
           ],
           "num": [
-            true,
+            false,
             true
           ],
-          "groups": []
+          "groups": [],
+          "says": "Stratifying groups that make up 5% of the data may be statistically risky."
         },
         "now": {
-          "words": "a recipe without steps"
+          "words": "a table with 80 rows"
         },
         "lines": [
           {
             "code": [
-              "step_normalize(",
-              "  all_numeric_predictors())"
+              "strata = ill"
             ],
             "why": ""
           },
           {
             "code": [
-              "step_dummy(shop)"
+              "pool = 0.05"
             ],
-            "why": "Dummies are numbers, so the next step would normalize them too."
+            "why": ""
           },
           {
             "code": [
-              "step_normalize(all_predictors())"
+              "pool = 0.1"
             ],
-            "why": "all_predictors() takes shop too, and that is a text."
+            "why": "This is the default. 5 % is less, so the ill are mixed into the others."
+          },
+          {
+            "code": [
+              "breaks = 2"
+            ],
+            "why": "breaks is for numbers, which are cut into parts."
           }
         ],
         "tries": [
@@ -1148,29 +1201,624 @@
             "ok": true,
             "done": false,
             "cols": [
-              "kg",
-              "shop"
+              "ill",
+              "n"
             ],
             "rows": [
               [
-                "-1.16",
-                "Oslo"
-              ],
-              [
-                "-0.39",
-                "Oslo"
-              ],
-              [
-                "0.39",
-                "Rome"
-              ],
-              [
-                "1.16",
-                "Rome"
+                "no",
+                "20"
               ]
             ],
             "num": [
-              true,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "19"
+              ],
+              [
+                "yes",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [],
+            "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "19"
+              ],
+              [
+                "yes",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": [],
+            "says": "Stratifying groups that make up 5% of the data may be statistically risky."
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "pool is given twice"
+          },
+          {
+            "built": [
+              1
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "ill",
+              "n"
+            ],
+            "rows": [
+              [
+                "no",
+                "20"
+              ]
+            ],
+            "num": [
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-016",
+      "topic": "sliding_window()",
+      "title": "lookback = 2 makes three rows",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "5",
+              "8"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "sales |>",
+        "  sliding_window(lookback = 2)"
+      ],
+      "ask": "How many rows does the first slice learn from?",
+      "right": "3",
+      "why": "lookback counts the rows before the current one. With the row itself that makes 3, as with .before in slide_dbl().",
+      "wrong": [
+        {
+          "text": "2",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 1)"
+          ],
+          "why": "2 is lookback = 1: one row before and the row itself.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [2/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice3"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice4"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 2,",
+            "    complete = FALSE)"
+          ],
+          "why": "1 needs complete = FALSE. Then the first window is already there when only one row is.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [1/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice4"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice5"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Six days in order.",
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "5",
+              "8"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "[3/1] means: 3 rows to learn from, 1 row to test on. The next row is the test.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "complete = FALSE",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 2,",
+            "    complete = FALSE)"
+          ],
+          "say": "Two more slices at the start, which learn from 1 and from 2 rows.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [1/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [2/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice4"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice5"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "a gap of one day",
+          "code": [
+            "sales |>",
+            "  sliding_window(lookback = 2,",
+            "    assess_start = 2,",
+            "    assess_stop = 2)"
+          ],
+          "say": "The test is two rows after the last one learned from, as when you forecast tomorrow and know only yesterday.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice2"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "learn from all days so far, 3 or more",
+        "why": "lookback = Inf lets the window grow, and skip leaves out the first two slices.",
+        "first": [
+          "sales |>",
+          "  sliding_window("
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [3/1]>",
+              "Slice1"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "7"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "9"
+            ],
+            [
+              "5",
+              "8"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "lookback = Inf"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "skip = 2"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "lookback = 2"
+            ],
+            "why": "This window has always 3 rows. It moves on, but it does not grow."
+          },
+          {
+            "code": [
+              "complete = FALSE"
+            ],
+            "why": "This adds windows that are not full, and those are at the start."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "cols": [
+              "splits",
+              "id"
+            ],
+            "rows": [
+              [
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [2/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice3"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice4"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice5"
+              ]
+            ],
+            "num": [
+              false,
               false
             ],
             "groups": []
@@ -1183,30 +1831,26 @@
             "ok": true,
             "done": true,
             "cols": [
-              "kg",
-              "shop_Rome"
+              "splits",
+              "id"
             ],
             "rows": [
               [
-                "-1.16",
-                "0"
+                "<split [3/1]>",
+                "Slice1"
               ],
               [
-                "-0.39",
-                "0"
+                "<split [4/1]>",
+                "Slice2"
               ],
               [
-                "0.39",
-                "1"
-              ],
-              [
-                "1.16",
-                "1"
+                "<split [5/1]>",
+                "Slice3"
               ]
             ],
             "num": [
-              true,
-              true
+              false,
+              false
             ],
             "groups": []
           },
@@ -1217,403 +1861,158 @@
             "line": 2,
             "ok": false,
             "done": false,
-            "stop": "all columns selected for the step should be double or integer"
+            "stop": "lookback is given twice"
           },
           {
-            "built": [],
-            "line": 1,
+            "built": [
+              0
+            ],
+            "line": 3,
             "ok": false,
             "done": false,
             "cols": [
-              "kg",
-              "shop_Rome"
+              "splits",
+              "id"
             ],
             "rows": [
               [
-                "2",
-                "0"
+                "<split [1/1]>",
+                "Slice1"
               ],
               [
-                "4",
-                "0"
+                "<split [2/1]>",
+                "Slice2"
               ],
               [
-                "6",
-                "1"
+                "<split [3/1]>",
+                "Slice3"
               ],
               [
-                "8",
-                "1"
+                "<split [4/1]>",
+                "Slice4"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice5"
               ]
             ],
             "num": [
-              true,
-              true
+              false,
+              false
             ],
             "groups": []
           },
           {
             "built": [],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "stop": "all columns selected for the step should be double or integer"
-          }
-        ]
-      }
-    },
-    {
-      "id": "tm-004",
-      "topic": "the order of steps",
-      "title": "The mean of the logs",
-      "data": [
-        {
-          "name": "train",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "10"
-            ],
-            [
-              "10"
-            ],
-            [
-              "10000"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "name": "new",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "NA"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "recipe(~ kg, data = train) |>",
-        "  step_log(kg, base = 10) |>",
-        "  step_impute_mean(kg) |>",
-        "  prep() |>",
-        "  bake(new_data = new)"
-      ],
-      "ask": "What does the new row get for its missing kg?",
-      "right": "2",
-      "why": "A step learns from what the steps before it have made. The logs are 1, 1 and 4, and their mean is 2.",
-      "wrong": [
-        {
-          "text": "3.52",
-          "code": [
-            "recipe(~ kg, data = train) |>",
-            "  step_impute_mean(kg) |>",
-            "  step_log(kg, base = 10) |>",
-            "  prep() |>",
-            "  bake(new_data = new)"
-          ],
-          "why": "3.52 is the log of 3340, the mean of the raw numbers. For that the gaps have to be filled first.",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "3.52"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "1",
-          "code": [
-            "recipe(~ kg, data = train) |>",
-            "  step_log(kg, base = 10) |>",
-            "  step_impute_median(kg) |>",
-            "  prep() |>",
-            "  bake(new_data = new)"
-          ],
-          "why": "1 is the median of the logs. One very large row does not move it.",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "1"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "A plan for one column.",
-          "words": "a recipe without steps"
-        },
-        {
-          "line": 2,
-          "note": "First the logs: 1, 1 and 4.",
-          "words": "a recipe with 1 step, not trained yet"
-        },
-        {
-          "line": 3,
-          "note": "Then the gaps, with a mean.",
-          "words": "a recipe with 2 steps, not trained yet"
-        },
-        {
-          "line": 4,
-          "note": "prep() runs the steps in this order, so the second one learns the mean of the logs.",
-          "cols": [
-            "terms",
-            "value"
-          ],
-          "rows": [
-            [
-              "kg",
-              "2"
-            ]
-          ],
-          "num": [
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 5,
-          "note": "The gap in new gets this mean.",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "2"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "step_impute_mean() first",
-          "code": [
-            "recipe(~ kg, data = train) |>",
-            "  step_impute_mean(kg) |>",
-            "  step_log(kg, base = 10) |>",
-            "  prep() |>",
-            "  bake(new_data = new)"
-          ],
-          "say": "The large row pulls the mean up to 3340, far from the usual 10.",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "3.52"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "label": "back to kg",
-          "code": [
-            "recipe(~ kg, data = train) |>",
-            "  step_log(kg, base = 10) |>",
-            "  step_impute_mean(kg) |>",
-            "  prep() |>",
-            "  bake(new_data = new) |>",
-            "  mutate(kg = 10^kg)"
-          ],
-          "say": "A log of 2 is 100 kg, not 3340. This is the geometric mean of train.",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "100"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "write": {
-        "goal": "the mean of train in the gap, then its log10",
-        "why": "The gap is filled with 3340 first, and then its log is taken.",
-        "first": [
-          "recipe(~ kg, data = train) |>"
-        ],
-        "last": [
-          "  prep() |>",
-          "  bake(new_data = new)"
-        ],
-        "indent": "  ",
-        "sep": " |>",
-        "end": " |>",
-        "steps": 2,
-        "result": {
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "3.52"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        "now": {
-          "words": "a recipe without steps"
-        },
-        "lines": [
-          {
-            "code": [
-              "step_impute_mean(kg)"
-            ],
-            "why": ""
-          },
-          {
-            "code": [
-              "step_log(kg, base = 10)"
-            ],
-            "why": "Then the mean would be learned from the logs."
-          },
-          {
-            "code": [
-              "step_impute_median(kg)"
-            ],
-            "why": "The median of train is 10, not 3340."
-          },
-          {
-            "code": [
-              "step_log(kg)"
-            ],
-            "why": "Without base this is the natural log."
-          }
-        ],
-        "tries": [
-          {
-            "built": [],
-            "line": 0,
+            "line": 1,
             "ok": true,
             "done": false,
             "cols": [
-              "kg"
+              "splits",
+              "id"
             ],
             "rows": [
               [
-                "3340"
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice3"
               ]
             ],
             "num": [
-              true
+              false,
+              false
             ],
             "groups": []
           },
           {
             "built": [
-              0
+              1
             ],
-            "line": 1,
+            "line": 0,
             "ok": true,
             "done": true,
             "cols": [
-              "kg"
+              "splits",
+              "id"
             ],
             "rows": [
               [
-                "3.52"
+                "<split [3/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice3"
               ]
             ],
             "num": [
-              true
+              false,
+              false
             ],
             "groups": []
           },
           {
             "built": [
-              0
+              1
             ],
             "line": 2,
             "ok": false,
             "done": false,
             "cols": [
-              "kg"
+              "splits",
+              "id"
             ],
             "rows": [
               [
-                "3340"
+                "<split [3/1]>",
+                "Slice1"
               ]
             ],
             "num": [
-              true
+              false,
+              false
             ],
             "groups": []
           },
           {
             "built": [
-              0
+              1
             ],
             "line": 3,
             "ok": false,
             "done": false,
             "cols": [
-              "kg"
+              "splits",
+              "id"
             ],
             "rows": [
               [
-                "8.11"
-              ]
-            ],
-            "num": [
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 1,
-            "ok": false,
-            "done": false,
-            "cols": [
-              "kg"
-            ],
-            "rows": [
+                "<split [1/1]>",
+                "Slice1"
+              ],
               [
-                "NA"
+                "<split [1/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice3"
               ]
             ],
             "num": [
-              true
+              false,
+              false
             ],
             "groups": []
           },
@@ -1623,15 +2022,26 @@
             "ok": false,
             "done": false,
             "cols": [
-              "kg"
+              "splits",
+              "id"
             ],
             "rows": [
               [
-                "10"
+                "<split [3/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [3/1]>",
+                "Slice3"
               ]
             ],
             "num": [
-              true
+              false,
+              false
             ],
             "groups": []
           },
@@ -1641,15 +2051,34 @@
             "ok": false,
             "done": false,
             "cols": [
-              "kg"
+              "splits",
+              "id"
             ],
             "rows": [
               [
-                "NA"
+                "<split [1/1]>",
+                "Slice1"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice2"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice3"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice4"
+              ],
+              [
+                "<split [1/1]>",
+                "Slice5"
               ]
             ],
             "num": [
-              true
+              false,
+              false
             ],
             "groups": []
           }
@@ -1657,113 +2086,142 @@
       }
     },
     {
-      "id": "tm-005",
-      "topic": "step_novel()",
-      "title": "A shop never seen becomes Oslo",
+      "id": "tm-066",
+      "topic": "vfold_cv() and days",
+      "title": "It has seen the future",
       "data": [
         {
-          "name": "train",
+          "name": "sales",
           "cols": [
-            "shop",
+            "day",
             "eur"
           ],
           "rows": [
             [
-              "Oslo",
-              "10"
+              "1",
+              "3"
             ],
             [
-              "Oslo",
-              "20"
+              "2",
+              "4"
             ],
             [
-              "Rome",
-              "40"
+              "3",
+              "6"
             ],
             [
-              "Turin",
-              "60"
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ],
+            [
+              "6",
+              "12"
             ]
           ],
           "num": [
-            false,
+            true,
             true
-          ],
-          "groups": []
-        },
-        {
-          "name": "new",
-          "cols": [
-            "shop"
-          ],
-          "rows": [
-            [
-              "Vienna"
-            ]
-          ],
-          "num": [
-            false
           ],
           "groups": []
         }
       ],
       "code": [
-        "recipe(eur ~ ., data = train) |>",
-        "  step_novel(shop) |>",
-        "  step_dummy(shop) |>",
-        "  workflow(linear_reg()) |>",
-        "  fit(train) |>",
-        "  predict(new)"
+        "sales |>",
+        "  vfold_cv(v = 3) |>",
+        "  mutate(test = map_int(splits,",
+        "    \\(s) min(assessment(s)$day)),",
+        "    last = map_int(splits,",
+        "    \\(s) max(analysis(s)$day)))"
       ],
-      "ask": "What is predicted for Vienna, a shop that train does not have?",
-      "right": "15",
-      "why": "step_novel() gives Vienna a column of its own, but no row of train had it, so nothing was learned for it. What is left is the intercept, the mean of Oslo.",
+      "ask": "In how many of the folds does the model learn from days after the first test day?",
+      "right": "3",
+      "why": "Folds by chance mix the days, and the model learns from tomorrow to predict today. In real life it cannot, so the score is too good. rolling_origin() and sliding_period() keep the order.",
       "wrong": [
         {
-          "text": "NA",
+          "text": "0",
           "code": [
-            "recipe(eur ~ ., data = train) |>",
-            "  step_dummy(shop) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(new)"
+            "sales |>",
+            "  rolling_origin(initial = 3,",
+            "    assess = 1) |>",
+            "  mutate(test = map_int(splits,",
+            "    \\(s) min(assessment(s)$day)),",
+            "    last = map_int(splits,",
+            "    \\(s) max(analysis(s)$day)))"
           ],
-          "why": "NA is what comes without step_novel(): step_dummy() does not know Vienna.",
+          "why": "0 needs folds in the order of time, such as rolling_origin().",
           "cols": [
-            ".pred"
+            "splits",
+            "id",
+            "test",
+            "last"
           ],
           "rows": [
             [
-              "NA"
+              "<split [3/1]>",
+              "Slice1",
+              "4",
+              "3"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2",
+              "5",
+              "4"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3",
+              "6",
+              "5"
             ]
           ],
           "num": [
+            false,
+            false,
+            true,
             true
           ],
-          "groups": [],
-          "says": "There are new levels in `shop`: \"Vienna\"."
+          "groups": []
         },
         {
-          "text": "50",
+          "text": "2",
           "code": [
-            "recipe(eur ~ ., data = train) |>",
-            "  step_other(shop,",
-            "    threshold = 2) |>",
-            "  step_dummy(shop) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(new)"
+            "sales |>",
+            "  vfold_cv(v = 2) |>",
+            "  mutate(test = map_int(splits,",
+            "    \\(s) min(assessment(s)$day)),",
+            "    last = map_int(splits,",
+            "    \\(s) max(analysis(s)$day)))"
           ],
-          "why": "50 is the mean of Rome and Turin. step_other() puts rare shops together, and a new shop joins them.",
+          "why": "2 would be all of two folds.",
           "cols": [
-            ".pred"
+            "splits",
+            "id",
+            "test",
+            "last"
           ],
           "rows": [
             [
-              "50"
+              "<split [3/3]>",
+              "Fold1",
+              "1",
+              "5"
+            ],
+            [
+              "<split [3/3]>",
+              "Fold2",
+              "3",
+              "6"
             ]
           ],
           "num": [
+            false,
+            false,
+            true,
             true
           ],
           "groups": []
@@ -1772,135 +2230,207 @@
       "steps": [
         {
           "line": 1,
-          "note": "eur is the outcome, shop is there to predict it.",
-          "words": "a recipe without steps"
-        },
-        {
-          "line": 2,
-          "note": "This adds a level called new, for shops that train does not have.",
-          "words": "a recipe with 1 step, not trained yet"
-        },
-        {
-          "line": 3,
-          "note": "Oslo is the first level and gets no column: for it all dummies are 0.",
-          "words": "a recipe with 2 steps, not trained yet"
-        },
-        {
-          "line": 4,
-          "note": "A workflow keeps the recipe and the model together.",
-          "words": "a workflow, not fitted yet: the recipe and the model"
-        },
-        {
-          "line": 5,
-          "note": "shop_new was 0 in every row of train, so it has no estimate.",
+          "note": "",
           "cols": [
-            "term",
-            "estimate"
+            "day",
+            "eur"
           ],
           "rows": [
             [
-              "(Intercept)",
-              "15"
+              "1",
+              "3"
             ],
             [
-              "shop_Rome",
-              "25"
+              "2",
+              "4"
             ],
             [
-              "shop_Turin",
-              "45"
+              "3",
+              "6"
             ],
             [
-              "shop_new",
-              "NA"
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Rows are put into folds by chance.",
+          "cols": [
+            "splits",
+            "id"
+          ],
+          "rows": [
+            [
+              "<split [4/2]>",
+              "Fold1"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold2"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold3"
             ]
           ],
           "num": [
             false,
-            true
+            false
           ],
           "groups": []
         },
         {
           "line": 6,
-          "note": "Only the intercept is left: 15, the mean of Oslo.",
+          "note": "test is the first day that has to be predicted, last the newest day that the model has learned from.",
           "cols": [
-            ".pred"
+            "splits",
+            "id",
+            "test",
+            "last"
           ],
           "rows": [
             [
-              "15"
+              "<split [4/2]>",
+              "Fold1",
+              "2",
+              "6"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold2",
+              "1",
+              "6"
+            ],
+            [
+              "<split [4/2]>",
+              "Fold3",
+              "3",
+              "5"
             ]
           ],
           "num": [
+            false,
+            false,
+            true,
             true
           ],
-          "groups": [],
-          "says": "prediction from rank-deficient fit; consider predict(., rankdeficient=\"NA\")"
+          "groups": []
         }
       ],
       "whatif": [
         {
-          "label": "step_other()",
+          "label": "rolling_origin()",
           "code": [
-            "recipe(eur ~ ., data = train) |>",
-            "  step_other(shop,",
-            "    threshold = 2) |>",
-            "  step_dummy(shop) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(new)"
+            "sales |>",
+            "  rolling_origin(initial = 3,",
+            "    assess = 1) |>",
+            "  mutate(test = map_int(splits,",
+            "    \\(s) min(assessment(s)$day)),",
+            "    last = map_int(splits,",
+            "    \\(s) max(analysis(s)$day)))"
           ],
-          "say": "Shops with fewer than 2 rows become one level, other. Vienna joins it, and for this level something was learned.",
+          "say": "It learns from day 1 to 3 and predicts day 4, then from 1 to 4 and predicts 5.",
           "cols": [
-            ".pred"
+            "splits",
+            "id",
+            "test",
+            "last"
           ],
           "rows": [
             [
-              "50"
+              "<split [3/1]>",
+              "Slice1",
+              "4",
+              "3"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2",
+              "5",
+              "4"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3",
+              "6",
+              "5"
             ]
           ],
           "num": [
+            false,
+            false,
+            true,
             true
           ],
           "groups": []
         },
         {
-          "label": "without step_novel()",
+          "label": "cumulative = FALSE",
           "code": [
-            "recipe(eur ~ ., data = train) |>",
-            "  step_dummy(shop) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(new)"
+            "sales |>",
+            "  rolling_origin(initial = 3,",
+            "    assess = 1,",
+            "    cumulative = FALSE) |>",
+            "  mutate(from = map_int(splits,",
+            "    \\(s) min(analysis(s)$day)))"
           ],
-          "say": "No number at all. This is at least easy to see.",
+          "say": "The window moves on: old days are forgotten, always three to learn from.",
           "cols": [
-            ".pred"
+            "splits",
+            "id",
+            "from"
           ],
           "rows": [
             [
-              "NA"
+              "<split [3/1]>",
+              "Slice1",
+              "1"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice2",
+              "2"
+            ],
+            [
+              "<split [3/1]>",
+              "Slice3",
+              "3"
             ]
           ],
           "num": [
+            false,
+            false,
             true
           ],
-          "groups": [],
-          "says": "There are new levels in `shop`: \"Vienna\"."
+          "groups": []
         }
       ],
       "write": {
-        "goal": "Vienna like the other small shops",
-        "why": "step_other() makes one level of the small shops, and every new shop falls into it.",
+        "goal": "test days that come after all learned days",
+        "why": "rolling_origin() goes through the rows in their order.",
         "first": [
-          "recipe(eur ~ ., data = train) |>"
+          "sales |>"
         ],
         "last": [
-          "  step_dummy(shop) |>",
-          "  workflow(linear_reg()) |>",
-          "  fit(train) |>",
-          "  predict(new)"
+          "  mutate(test = map_int(splits,",
+          "    \\(s) min(assessment(s)$day)),",
+          "    last = map_int(splits,",
+          "    \\(s) max(analysis(s)$day)))"
         ],
         "indent": "  ",
         "sep": " |>",
@@ -1908,39 +2438,95 @@
         "steps": 1,
         "result": {
           "cols": [
-            ".pred"
+            "splits",
+            "id",
+            "test",
+            "last"
           ],
           "rows": [
             [
-              "50"
+              "<split [3/1]>",
+              "Slice1",
+              "4",
+              "3"
+            ],
+            [
+              "<split [4/1]>",
+              "Slice2",
+              "5",
+              "4"
+            ],
+            [
+              "<split [5/1]>",
+              "Slice3",
+              "6",
+              "5"
             ]
           ],
           "num": [
+            false,
+            false,
+            true,
             true
           ],
           "groups": []
         },
         "now": {
-          "words": "a recipe without steps"
+          "cols": [
+            "day",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "9"
+            ],
+            [
+              "6",
+              "12"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
         },
         "lines": [
           {
             "code": [
-              "step_other(shop, threshold = 2)"
+              "rolling_origin(initial = 3,",
+              "  assess = 1)"
             ],
             "why": ""
           },
           {
             "code": [
-              "step_novel(shop)"
+              "vfold_cv(v = 3)"
             ],
-            "why": "This gives Vienna a level that no row of train has, so the prediction is the one of Oslo."
+            "why": "Chance mixes the days."
           },
           {
             "code": [
-              "step_unknown(shop)"
+              "mc_cv(prop = 0.5, times = 3)"
             ],
-            "why": "This is for missing values. A new name is not missing."
+            "why": "This draws the test days by chance as well."
           }
         ],
         "tries": [
@@ -1950,14 +2536,35 @@
             "ok": true,
             "done": true,
             "cols": [
-              ".pred"
+              "splits",
+              "id",
+              "test",
+              "last"
             ],
             "rows": [
               [
-                "50"
+                "<split [3/1]>",
+                "Slice1",
+                "4",
+                "3"
+              ],
+              [
+                "<split [4/1]>",
+                "Slice2",
+                "5",
+                "4"
+              ],
+              [
+                "<split [5/1]>",
+                "Slice3",
+                "6",
+                "5"
               ]
             ],
             "num": [
+              false,
+              false,
+              true,
               true
             ],
             "groups": []
@@ -1968,18 +2575,38 @@
             "ok": false,
             "done": false,
             "cols": [
-              ".pred"
+              "splits",
+              "id",
+              "test",
+              "last"
             ],
             "rows": [
               [
-                "15"
+                "<split [4/2]>",
+                "Fold1",
+                "2",
+                "6"
+              ],
+              [
+                "<split [4/2]>",
+                "Fold2",
+                "1",
+                "6"
+              ],
+              [
+                "<split [4/2]>",
+                "Fold3",
+                "3",
+                "5"
               ]
             ],
             "num": [
+              false,
+              false,
+              true,
               true
             ],
-            "groups": [],
-            "says": "prediction from rank-deficient fit; consider predict(., rankdeficient=\"NA\")"
+            "groups": []
           },
           {
             "built": [],
@@ -1987,127 +2614,132 @@
             "ok": false,
             "done": false,
             "cols": [
-              ".pred"
+              "splits",
+              "id",
+              "test",
+              "last"
             ],
             "rows": [
               [
-                "NA"
+                "<split [3/3]>",
+                "Resample1",
+                "2",
+                "6"
+              ],
+              [
+                "<split [3/3]>",
+                "Resample2",
+                "2",
+                "6"
+              ],
+              [
+                "<split [3/3]>",
+                "Resample3",
+                "4",
+                "3"
               ]
             ],
             "num": [
+              false,
+              false,
+              true,
               true
             ],
-            "groups": [],
-            "says": "There are new levels in `shop`: \"Vienna\"."
+            "groups": []
           }
         ]
       }
     },
     {
-      "id": "tm-006",
-      "topic": "all_numeric()",
-      "title": "The outcome is a number too",
-      "data": [
-        {
-          "name": "train",
-          "cols": [
-            "kg",
-            "eur"
-          ],
-          "rows": [
-            [
-              "2",
-              "10"
-            ],
-            [
-              "4",
-              "20"
-            ],
-            [
-              "6",
-              "30"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
+      "id": "tm-067",
+      "topic": "bootstraps()",
+      "title": "As many rows, but not all",
+      "data": [],
       "code": [
-        "recipe(eur ~ kg, data = train) |>",
-        "  step_normalize(all_numeric()) |>",
-        "  prep() |>",
-        "  bake(new_data = NULL)"
+        "tibble(id = 1:1000) |>",
+        "  bootstraps(times = 3) |>",
+        "  mutate(different = map_int(",
+        "    splits, \\(s) n_distinct(",
+        "      analysis(s)$id)))"
       ],
-      "ask": "What is eur in the first row?",
-      "right": "-1",
-      "why": "all_numeric() takes every number, the outcome too. eur has the mean 20 and the standard deviation 10, so 10 becomes -1.",
+      "ask": "A bootstrap sample draws 1000 rows of 1000. How many different ones are in the first?",
+      "right": "630",
+      "why": "About 63 % of the rows are in each sample. The other 37 % are the test rows of that sample. Repeated rows hide how little data there really is, for example to a nearest neighbour.",
       "wrong": [
         {
-          "text": "10",
+          "text": "1000",
           "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_normalize(",
-            "    all_numeric_predictors()) |>",
-            "  prep() |>",
-            "  bake(new_data = NULL)"
+            "tibble(id = 1:1000) |>",
+            "  bootstraps(times = 3) |>",
+            "  mutate(different = map_int(",
+            "    splits, \\(s) nrow(",
+            "      analysis(s))))"
           ],
-          "why": "10 needs all_numeric_predictors(). Then eur is left alone.",
+          "why": "1000 is the number of rows, with those that come twice.",
           "cols": [
-            "kg",
-            "eur"
+            "splits",
+            "id",
+            "different"
           ],
           "rows": [
             [
-              "-1",
-              "10"
+              "<split [1000/370]>",
+              "Bootstrap1",
+              "1000"
             ],
             [
-              "0",
-              "20"
+              "<split [1000/364]>",
+              "Bootstrap2",
+              "1000"
             ],
             [
-              "1",
-              "30"
+              "<split [1000/356]>",
+              "Bootstrap3",
+              "1000"
             ]
           ],
           "num": [
-            true,
+            false,
+            false,
             true
           ],
           "groups": []
         },
         {
-          "text": "-10",
+          "text": "370",
           "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_center(all_numeric()) |>",
-            "  prep() |>",
-            "  bake(new_data = NULL)"
+            "tibble(id = 1:1000) |>",
+            "  bootstraps(times = 3) |>",
+            "  mutate(different = map_int(",
+            "    splits, \\(s) nrow(",
+            "      assessment(s))))"
           ],
-          "why": "-10 is only 10 minus the mean. That is step_center().",
+          "why": "370 or so are the rows that were not drawn.",
           "cols": [
-            "kg",
-            "eur"
+            "splits",
+            "id",
+            "different"
           ],
           "rows": [
             [
-              "-2",
-              "-10"
+              "<split [1000/370]>",
+              "Bootstrap1",
+              "370"
             ],
             [
-              "0",
-              "0"
+              "<split [1000/364]>",
+              "Bootstrap2",
+              "364"
             ],
             [
-              "2",
-              "10"
+              "<split [1000/356]>",
+              "Bootstrap3",
+              "356"
             ]
           ],
           "num": [
-            true,
+            false,
+            false,
             true
           ],
           "groups": []
@@ -2116,74 +2748,75 @@
       "steps": [
         {
           "line": 1,
-          "note": "eur is the outcome.",
-          "words": "a recipe without steps"
-        },
-        {
-          "line": 2,
-          "note": "One step in the plan.",
-          "words": "a recipe with 1 step, not trained yet"
-        },
-        {
-          "line": 3,
-          "note": "It has learned a mean and a standard deviation (sd) for eur too.",
+          "note": "",
           "cols": [
-            "terms",
-            "statistic",
-            "value"
+            "rows"
           ],
           "rows": [
             [
-              "kg",
-              "mean",
-              "4"
-            ],
-            [
-              "eur",
-              "mean",
-              "20"
-            ],
-            [
-              "kg",
-              "sd",
-              "2"
-            ],
-            [
-              "eur",
-              "sd",
-              "10"
+              "1000"
             ]
           ],
           "num": [
-            false,
-            false,
             true
           ],
           "groups": []
         },
         {
-          "line": 4,
-          "note": "Both columns are normalized.",
+          "line": 2,
+          "note": "Each sample draws 1000 rows and puts each one back after drawing it.",
           "cols": [
-            "kg",
-            "eur"
+            "splits",
+            "id"
           ],
           "rows": [
             [
-              "-1",
-              "-1"
+              "<split [1000/370]>",
+              "Bootstrap1"
             ],
             [
-              "0",
-              "0"
+              "<split [1000/364]>",
+              "Bootstrap2"
             ],
             [
-              "1",
-              "1"
+              "<split [1000/356]>",
+              "Bootstrap3"
             ]
           ],
           "num": [
-            true,
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Some rows come twice or three times, others never.",
+          "cols": [
+            "splits",
+            "id",
+            "different"
+          ],
+          "rows": [
+            [
+              "<split [1000/370]>",
+              "Bootstrap1",
+              "630"
+            ],
+            [
+              "<split [1000/364]>",
+              "Bootstrap2",
+              "636"
+            ],
+            [
+              "<split [1000/356]>",
+              "Bootstrap3",
+              "644"
+            ]
+          ],
+          "num": [
+            false,
+            false,
             true
           ],
           "groups": []
@@ -2191,742 +2824,45 @@
       ],
       "whatif": [
         {
-          "label": "predict() with it",
+          "label": "vfold_cv()",
           "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_normalize(all_numeric()) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(tibble(kg = 8))"
+            "tibble(id = 1:1000) |>",
+            "  vfold_cv(v = 3) |>",
+            "  mutate(different = map_int(",
+            "    splits, \\(s) n_distinct(",
+            "      analysis(s)$id)))"
           ],
-          "say": "New rows have no eur yet, but the step asks for it. The mistake shows only here, after the fit.",
-          "stop": "the new rows have no column eur."
-        },
-        {
-          "label": "all_numeric_predictors()",
-          "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_normalize(",
-            "    all_numeric_predictors()) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(tibble(kg = 8))"
-          ],
-          "say": "The same with only kg normalized: a prediction in euros.",
+          "say": "In folds no row comes twice: each one is tested once.",
           "cols": [
-            ".pred"
+            "splits",
+            "id",
+            "different"
           ],
           "rows": [
             [
-              "40"
+              "<split [666/334]>",
+              "Fold1",
+              "666"
+            ],
+            [
+              "<split [667/333]>",
+              "Fold2",
+              "667"
+            ],
+            [
+              "<split [667/333]>",
+              "Fold3",
+              "667"
             ]
           ],
           "num": [
+            false,
+            false,
             true
           ],
           "groups": []
         }
       ]
-    },
-    {
-      "id": "tm-007",
-      "topic": "step_log() on the outcome",
-      "title": "The model answers in logs",
-      "data": [
-        {
-          "name": "train",
-          "cols": [
-            "kg",
-            "eur"
-          ],
-          "rows": [
-            [
-              "1",
-              "10"
-            ],
-            [
-              "2",
-              "100"
-            ],
-            [
-              "3",
-              "1000"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "name": "new",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "4"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "recipe(eur ~ kg, data = train) |>",
-        "  step_log(eur, base = 10,",
-        "    skip = TRUE) |>",
-        "  workflow(linear_reg()) |>",
-        "  fit(train) |>",
-        "  predict(new)"
-      ],
-      "ask": "What is predicted for 4 kg?",
-      "right": "4",
-      "why": "The model was fitted to the logs 1, 2 and 3, so it answers with a log. Nothing turns it back: 10^4 would be 10000 euros.",
-      "wrong": [
-        {
-          "text": "10000",
-          "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_log(eur, base = 10,",
-            "    skip = TRUE) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(new) |>",
-            "  mutate(.pred = 10^.pred)"
-          ],
-          "why": "10000 is 10^4. You have to write this step yourself.",
-          "cols": [
-            ".pred"
-          ],
-          "rows": [
-            [
-              "10000"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "1360",
-          "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(new)"
-          ],
-          "why": "1360 is the straight line through the raw euros, without step_log().",
-          "cols": [
-            ".pred"
-          ],
-          "rows": [
-            [
-              "1360"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "eur is the outcome.",
-          "words": "a recipe without steps"
-        },
-        {
-          "line": 3,
-          "note": "Only for the training rows, because new rows have no eur.",
-          "words": "a recipe with 1 step, not trained yet"
-        },
-        {
-          "line": 4,
-          "note": "The recipe and the model together.",
-          "words": "a workflow, not fitted yet: the recipe and the model"
-        },
-        {
-          "line": 5,
-          "note": "The model has learned: 1 more for each kg. That is a log, ten times as many euros.",
-          "cols": [
-            "term",
-            "estimate"
-          ],
-          "rows": [
-            [
-              "(Intercept)",
-              "0"
-            ],
-            [
-              "kg",
-              "1"
-            ]
-          ],
-          "num": [
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 6,
-          "note": "The answer is a log too.",
-          "cols": [
-            ".pred"
-          ],
-          "rows": [
-            [
-              "4"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "its rmse()",
-          "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_log(eur, base = 10,",
-            "    skip = TRUE) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  augment(train) |>",
-            "  rmse(eur, .pred)"
-          ],
-          "say": "The model fits the logs exactly, but the error compares euros with logs: 10 with 1, 1000 with 3.",
-          "cols": [
-            ".metric",
-            ".estimator",
-            ".estimate"
-          ],
-          "rows": [
-            [
-              "rmse",
-              "standard",
-              "578.42"
-            ]
-          ],
-          "num": [
-            false,
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "label": "without skip = TRUE",
-          "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_log(eur, base = 10) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(new)"
-          ],
-          "say": "The step then asks for eur in the new rows. It is simpler to take the log before the recipe.",
-          "stop": "the new rows have no column eur."
-        }
-      ],
-      "write": {
-        "goal": "the prediction in euros",
-        "why": "10^ undoes a log with base 10. The model does not do it by itself.",
-        "first": [
-          "recipe(eur ~ kg, data = train) |>",
-          "  step_log(eur, base = 10,",
-          "    skip = TRUE) |>",
-          "  workflow(linear_reg()) |>",
-          "  fit(train) |>"
-        ],
-        "last": [],
-        "indent": "  ",
-        "sep": " |>",
-        "end": "",
-        "steps": 2,
-        "result": {
-          "cols": [
-            ".pred"
-          ],
-          "rows": [
-            [
-              "10000"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        "now": {
-          "words": "a workflow, fitted: the recipe and the model"
-        },
-        "lines": [
-          {
-            "code": [
-              "predict(new)"
-            ],
-            "why": ""
-          },
-          {
-            "code": [
-              "mutate(.pred = 10^.pred)"
-            ],
-            "why": "There is no .pred yet. fit() gives a workflow, not a table."
-          },
-          {
-            "code": [
-              "mutate(.pred = exp(.pred))"
-            ],
-            "why": "exp() undoes the natural log. Here the base was 10."
-          }
-        ],
-        "tries": [
-          {
-            "built": [],
-            "line": 0,
-            "ok": true,
-            "done": false,
-            "cols": [
-              ".pred"
-            ],
-            "rows": [
-              [
-                "4"
-              ]
-            ],
-            "num": [
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 1,
-            "ok": true,
-            "done": true,
-            "cols": [
-              ".pred"
-            ],
-            "rows": [
-              [
-                "10000"
-              ]
-            ],
-            "num": [
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "cols": [
-              ".pred"
-            ],
-            "rows": [
-              [
-                "54.6"
-              ]
-            ],
-            "num": [
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [],
-            "line": 1,
-            "ok": false,
-            "done": false,
-            "stop": "mutate() does not take a workflow"
-          },
-          {
-            "built": [],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "stop": "mutate() does not take a workflow"
-          }
-        ]
-      }
-    },
-    {
-      "id": "tm-008",
-      "topic": "extract_fit_parsnip()",
-      "title": "The model alone forgets the recipe",
-      "data": [
-        {
-          "name": "train",
-          "cols": [
-            "kg",
-            "eur"
-          ],
-          "rows": [
-            [
-              "2",
-              "10"
-            ],
-            [
-              "4",
-              "20"
-            ],
-            [
-              "6",
-              "30"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "name": "new",
-          "cols": [
-            "kg"
-          ],
-          "rows": [
-            [
-              "4"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "code": [
-        "recipe(eur ~ kg, data = train) |>",
-        "  step_normalize(kg) |>",
-        "  workflow(linear_reg()) |>",
-        "  fit(train) |>",
-        "  extract_fit_parsnip() |>",
-        "  predict(new)"
-      ],
-      "ask": "What is predicted for 4 kg?",
-      "right": "60",
-      "why": "The model was fitted to normalized kg. Outside its workflow nobody normalizes the new row, so it counts 4 standard deviations: 20 + 4 x 10.",
-      "wrong": [
-        {
-          "text": "20",
-          "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_normalize(kg) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(new)"
-          ],
-          "why": "20 is the right prediction. The workflow gives it, because it runs the recipe on the new row first.",
-          "cols": [
-            ".pred"
-          ],
-          "rows": [
-            [
-              "20"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "text": "40",
-          "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_center(kg) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  extract_fit_parsnip() |>",
-            "  predict(new)"
-          ],
-          "why": "40 would come after step_center(): 20 + 4 x 5. That is wrong too, only by less.",
-          "cols": [
-            ".pred"
-          ],
-          "rows": [
-            [
-              "40"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "steps": [
-        {
-          "line": 1,
-          "note": "eur is the outcome.",
-          "words": "a recipe without steps"
-        },
-        {
-          "line": 2,
-          "note": "One step in the plan.",
-          "words": "a recipe with 1 step, not trained yet"
-        },
-        {
-          "line": 3,
-          "note": "The recipe and the model together.",
-          "words": "a workflow, not fitted yet: the recipe and the model"
-        },
-        {
-          "line": 4,
-          "note": "kg was normalized to -1, 0 and 1, then the model was fitted.",
-          "words": "a workflow, fitted: the recipe and the model"
-        },
-        {
-          "line": 5,
-          "note": "The model alone: 20 for the mean weight, 10 more for each standard deviation.",
-          "cols": [
-            "term",
-            "estimate"
-          ],
-          "rows": [
-            [
-              "(Intercept)",
-              "20"
-            ],
-            [
-              "kg",
-              "10"
-            ]
-          ],
-          "num": [
-            false,
-            true
-          ],
-          "groups": []
-        },
-        {
-          "line": 6,
-          "note": "It takes the 4 as it is, without an error and without a warning.",
-          "cols": [
-            ".pred"
-          ],
-          "rows": [
-            [
-              "60"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "whatif": [
-        {
-          "label": "the workflow itself",
-          "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_normalize(kg) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  predict(new)"
-          ],
-          "say": "First the recipe, then the model. Take the model out only to look at it, with tidy() for example.",
-          "cols": [
-            ".pred"
-          ],
-          "rows": [
-            [
-              "20"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        {
-          "label": "augment()",
-          "code": [
-            "recipe(eur ~ kg, data = train) |>",
-            "  step_normalize(kg) |>",
-            "  workflow(linear_reg()) |>",
-            "  fit(train) |>",
-            "  augment(new)"
-          ],
-          "say": "augment() runs the recipe too and keeps the columns of the new rows beside .pred.",
-          "cols": [
-            ".pred",
-            "kg"
-          ],
-          "rows": [
-            [
-              "20",
-              "4"
-            ]
-          ],
-          "num": [
-            true,
-            true
-          ],
-          "groups": []
-        }
-      ],
-      "write": {
-        "goal": "the right prediction for 4 kg",
-        "why": "predict() on the workflow runs the recipe on the new row, then the model.",
-        "first": [
-          "recipe(eur ~ kg, data = train) |>",
-          "  step_normalize(kg) |>"
-        ],
-        "last": [],
-        "indent": "  ",
-        "sep": " |>",
-        "end": "",
-        "steps": 3,
-        "result": {
-          "cols": [
-            ".pred"
-          ],
-          "rows": [
-            [
-              "20"
-            ]
-          ],
-          "num": [
-            true
-          ],
-          "groups": []
-        },
-        "now": {
-          "words": "a recipe with 1 step, not trained yet"
-        },
-        "lines": [
-          {
-            "code": [
-              "workflow(linear_reg())"
-            ],
-            "why": ""
-          },
-          {
-            "code": [
-              "fit(train)"
-            ],
-            "why": "A recipe has no model that could be fitted."
-          },
-          {
-            "code": [
-              "predict(new)"
-            ],
-            "why": "Nothing is fitted yet."
-          },
-          {
-            "code": [
-              "extract_fit_parsnip()"
-            ],
-            "why": "The model alone does not know that kg was normalized."
-          }
-        ],
-        "tries": [
-          {
-            "built": [],
-            "line": 0,
-            "ok": true,
-            "done": false,
-            "words": "a workflow, not fitted yet: the recipe and the model"
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 1,
-            "ok": true,
-            "done": false,
-            "words": "a workflow, fitted: the recipe and the model"
-          },
-          {
-            "built": [
-              0,
-              1
-            ],
-            "line": 2,
-            "ok": true,
-            "done": true,
-            "cols": [
-              ".pred"
-            ],
-            "rows": [
-              [
-                "20"
-              ]
-            ],
-            "num": [
-              true
-            ],
-            "groups": []
-          },
-          {
-            "built": [
-              0,
-              1
-            ],
-            "line": 3,
-            "ok": false,
-            "done": false,
-            "words": "a fitted model"
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "stop": "can't predict on an untrained workflow"
-          },
-          {
-            "built": [
-              0
-            ],
-            "line": 3,
-            "ok": false,
-            "done": false,
-            "stop": "can't extract a model fit from an untrained workflow"
-          },
-          {
-            "built": [],
-            "line": 1,
-            "ok": false,
-            "done": false,
-            "stop": "fit() does not take a recipe"
-          },
-          {
-            "built": [],
-            "line": 2,
-            "ok": false,
-            "done": false,
-            "stop": "predict() does not take a recipe"
-          },
-          {
-            "built": [],
-            "line": 3,
-            "ok": false,
-            "done": false,
-            "stop": "extract_fit_parsnip() does not take a recipe"
-          }
-        ]
-      }
     }
   ]
 }

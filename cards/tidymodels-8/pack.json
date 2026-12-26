@@ -2,19 +2,38 @@
   "id": "tidymodels-8",
   "lang": "tidymodels",
   "subject": "Tidymodels",
-  "title": "Rare classes, cutoffs and errors",
-  "about": "What a score hides: a cutoff nobody chose, a class that is rare, one big miss, a table of means.",
+  "title": "8 · Choosing, and the last model",
+  "about": "Which candidate wins, how much of a score is luck, and on which rows the last model learns.",
   "packages": [
+    "recipes",
     "parsnip",
+    "workflows",
+    "rsample",
     "yardstick",
-    "broom"
+    "tune",
+    "dials",
+    "broom",
+    "tibble"
+  ],
+  "order": [
+    "tm-065",
+    "tm-071",
+    "tm-152",
+    "tm-036",
+    "tm-062",
+    "tm-068",
+    "tm-069",
+    "tm-063",
+    "tm-025",
+    "tm-064",
+    "tm-038"
   ],
   "rules": [
-    "A class is only a probability above 0.5. Choose the cutoff yourself.",
-    "With a rare class put sens(), ppv() and average_precision() beside accuracy and roc_auc().",
-    "The share of right alarms depends on how frequent the illness is: ppv(prevalence = …).",
-    "After balancing the classes the probabilities belong to the balanced sample.",
-    "rmse() punishes one big miss, mae() counts all the same.",
-    "Compare a forecast with “the same as yesterday”: mase() under 1 is better than that."
+    "Compare two models fold by fold, on the same folds. Their two means with bars hide the difference.",
+    "Nearly as good and simpler: select_by_one_std_err(). The simplest comes first: degree, but desc(penalty).",
+    "The best of many scores is partly luck. Report the score of the test set.",
+    "Put null_model() beside every score.",
+    "The models of the folds are thrown away. fit_best() learns once more from all training rows.",
+    "The model of last_fit() has not seen the test. Fit once more on all rows before you use it."
   ]
 }

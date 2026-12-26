@@ -2,22 +2,41 @@
   "id": "tidymodels-5",
   "lang": "tidymodels",
   "subject": "Tidymodels",
-  "title": "Tuning",
-  "about": "Penalties, grids, folds, and choosing among results that are nearly the same.",
+  "title": "5 · Categories, and too many of them",
+  "about": "Dummies, rare values, new values, and one number for a hundred shops.",
   "packages": [
+    "recipes",
     "parsnip",
-    "tune",
-    "dials",
+    "workflows",
     "rsample",
-    "broom"
+    "yardstick",
+    "tune",
+    "embed",
+    "broom",
+    "tibble"
+  ],
+  "order": [
+    "tm-003",
+    "tm-053",
+    "tm-054",
+    "tm-043",
+    "tm-005",
+    "tm-127",
+    "tm-045",
+    "tm-044",
+    "tm-125",
+    "tm-121",
+    "tm-122",
+    "tm-123",
+    "tm-124",
+    "tm-126"
   ],
   "rules": [
-    "mixture = 1 drops columns, mixture = 0 only makes them small.",
-    "The range of penalty() takes powers of 10.",
-    "levels = 3 with two parameters are 9 candidates, times the folds.",
-    "finalize(mtry(), predictors only).",
-    "One metric at a time: show_best(metric = \"rmse\").",
-    "Nearly as good and simpler: select_by_one_std_err(desc(penalty)).",
-    "No tree predicts beyond what it has seen."
+    "Order: step_novel(), step_unknown(), step_other(), step_dummy().",
+    "step_other() joins what is rare, step_collapse_cart() joins what behaves alike.",
+    "A hundred values: one number for each, learned from the outcome, step_lencode_mixed(). Small groups are pulled to the mean of all.",
+    "Whatever learns from the outcome belongs into a workflow and is judged on folds only.",
+    "A new value gets the mean of the groups, not of the rows.",
+    "Look at the numbers with tidy() before you believe them."
   ]
 }

@@ -2,8 +2,8 @@
   "id": "tidymodels-7",
   "lang": "tidymodels",
   "subject": "Tidymodels",
-  "title": "Tuning, step by step",
-  "about": "What is tried, which candidate wins, on which rows the last model learns, and how much of a score is luck.",
+  "title": "7 · Tuning: what is tried",
+  "about": "Penalties, grids, ranges and what they cost.",
   "packages": [
     "recipes",
     "parsnip",
@@ -15,12 +15,23 @@
     "broom",
     "tibble"
   ],
+  "order": [
+    "tm-030",
+    "tm-031",
+    "tm-032",
+    "tm-070",
+    "tm-033",
+    "tm-061",
+    "tm-034",
+    "tm-037",
+    "tm-035"
+  ],
   "rules": [
+    "mixture = 1 drops columns, mixture = 0 only makes them small.",
+    "A penalty needs columns in the same unit: step_normalize() first.",
+    "The range of penalty() takes powers of 10.",
+    "levels = 3 with two parameters are 9 candidates, times the folds.",
     "grid = 10 is a wish: whole numbers in a short range give fewer candidates.",
-    "In select_by_one_std_err() the simplest model comes first: degree, but desc(penalty).",
-    "The models of the folds are thrown away. fit_best() learns once more from all training rows.",
-    "The best of many scores is partly luck. Report the score of the test set.",
-    "Compare models on the same folds, and with a model that always says the mean.",
-    "With dates the training rows have to be older than the test rows: sliding_period(), rolling_origin()."
+    "finalize(mtry(), predictors only). One metric at a time: show_best(metric = \"rmse\")."
   ]
 }
