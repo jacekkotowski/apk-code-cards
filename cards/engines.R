@@ -80,7 +80,7 @@ engines$M <- local({
   value <- function(x) ifelse(is.na(x), "null", if (is.character(x)) paste0('"', gsub('"', '""', gsub("#(", "#(#)(", x, fixed = TRUE), fixed = TRUE), '"') else if (inherits(x, "Date")) format(x, "#date(%Y, %-m, %-d)") else if (is.logical(x)) tolower(x) else format(x, digits = 15, trim = TRUE, scientific = FALSE))
   type <- function(x) paste0(if (anyNA(x)) "nullable ", if (is.character(x)) "text" else if (inherits(x, "Date")) "date" else if (is.logical(x)) "logical" else "number")
   a_table <- function(n, d) paste0("  ", n, " = #table(type table [", paste(names(d), "=", vapply(d, type, ""), collapse = ", "), "], {", paste0("{", do.call(paste, c(lapply(d, vapply, value, ""), sep = ", ")), "}", collapse = ", "), "})")
-  names_at <- function(l) grep("^  [A-Za-z]\\w* = ", l); name <- function(x) sub("^  (\\w+) = .*$", "\\1", x); is_let <- function(l) identical(l[1], "let")
+  names_at <- function(l) grep("^  [A-Za-z]\\w* =( |$)", l); name <- function(x) sub("^  (\\w+) =.*$", "\\1", x); is_let <- function(l) identical(l[1], "let")
   # While a card is written the last step may not be there yet: then the last one that is there is the result, or the table when there is none.
   whole_let <- function(l, table) {
     if (!is_let(l)) return(l); k <- names_at(l); n <- length(l); if (!length(k)) return(table); if (!grepl("^in \\w+$", l[n])) return(l)
