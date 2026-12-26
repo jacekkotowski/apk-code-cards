@@ -84,6 +84,36 @@
    "title": "Metrics and splits",
    "cards": 8,
    "sha256": "ff646d88bd1e694787dd06fa5cfab6db89ed39bfbf679c67fc927aa12c4a4063"
+  },
+  {
+   "file": "ggplot2-3.json",
+   "title": "What the picture does to your numbers",
+   "cards": 10,
+   "sha256": "db54b98f6c377cf8510cbfc6ce269a9fcf19982bd88d7b2c1c8cd008f139a9d5"
+  },
+  {
+   "file": "plotly-1.json",
+   "title": "Traces, colours and order",
+   "cards": 9,
+   "sha256": "e49ede05cddef5fb517ab844d6c668d5cae701df916a91a5c36eb2ef515aafed"
+  },
+  {
+   "file": "plotly-2.json",
+   "title": "Axes, labels and ggplotly()",
+   "cards": 10,
+   "sha256": "ec3e32d5eeaf21463e6db3e7e9f19b4050f4b76cfbddb568af7a8338896aafca"
+  },
+  {
+   "file": "tidymodels-3.json",
+   "title": "Steps with silent defaults",
+   "cards": 5,
+   "sha256": "6699ed1665f6fa98ef4e971aaf13b3528bc09a3d0293c583921381fa1e850868"
+  },
+  {
+   "file": "tidymodels-4.json",
+   "title": "Scores that look too good",
+   "cards": 6,
+   "sha256": "0db0e67f939631678b13b1a9410402a4dc78d59ba6db6edecb69c263d3d5a9d7"
   }
  ]
 }

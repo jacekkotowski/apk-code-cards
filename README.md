@@ -9,8 +9,9 @@ You choose what you study today, and the cards of the others stay away:
 | Tidyverse | 76 | dplyr, tidyr, stringr, joins, window functions, moving windows (slider), factors (forcats), lists (purrr) |
 | SQL | 15 | window functions in DuckDB |
 | DAX | 24 | `CALCULATE`; two fact tables of different level, such as sales by day and a budget by month |
-| ggplot2 | 18 | what is worked out before anything is drawn; what is new since 3.5 and 4.0 |
-| Tidymodels | 16 | recipes, metrics, splits |
+| ggplot2 | 28 | what is worked out before anything is drawn; what is new since 3.5 and 4.0; what a picture does to the numbers |
+| Tidymodels | 27 | recipes, metrics, splits, silent defaults |
+| plotly | 19 | traces, colours and order; axes, labels and `ggplotly()` |
 
 They are about what surprises somebody who already uses these languages. Every result shown, including the wrong choices and every wrong line, comes from running the code: in R, in DuckDB, and in the engine of Power BI. How: [docs/languages.md](docs/languages.md).
 

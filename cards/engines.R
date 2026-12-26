@@ -72,6 +72,64 @@ engines$ggplot2 <- local({
     show = function(v) attr(v, "shown"))
 })
 
+# plotly. R makes the chart as it would in RStudio, and plotly.js, the version inside the R package, draws it 328 px wide, every text 15 px high. That needs a browser: Kaleido,
+# plotly's own exporter, comes with R's environment, so the pictures are the same on every machine. plotly.js in this folder makes the picture small and tells what is in it.
+# `touch` of a card names the points under the finger, [[trace, point], ...] counted from 0; their labels are in the picture.
+engines$plotly <- local({
+  known <- list(); worker <- list()
+  # One Kaleido for each process of R: it is started once and then draws a chart in a few hundredths of a second. Seen on 2026-12-26: when several start at once, one of them
+  # may never load its page. So nothing is waited for without an end: the one that says nothing is stopped and another one started.
+  answer <- function(w, sec) { end <- Sys.time() + sec; while (Sys.time() < end) { if (length(r <- readLines(w$b, 1, warn = FALSE))) return(r); Sys.sleep(0.005) }; NULL }
+  stop_it <- function(w) { try(system(paste0("kill -9 -", readLines(w$pid, 1)), ignore.stderr = TRUE), silent = TRUE); close(w$a); close(w$b); NULL }
+  start <- function() {
+    d <- tempfile("kaleido"); dir.create(d); js <- file.path(d, "plotly.js"); io <- file.path(d, c("in", "out")); for (f in io) system2("mkfifo", f)
+    writeLines(c(readLines(system.file("htmlwidgets/lib/plotlyjs/plotly-latest.min.js", package = "plotly"), warn = FALSE), readLines("cards/plotly.js")), js)
+    # It may see one font only, the one of the ggplot2 cards: widths, and with them the margins, would else be those of the machine.
+    e <- dirname(dirname(R.home())); f <- file.path(d, "fonts"); dir.create(f); file.copy(file.path(e, "fonts", c("Ubuntu-R.ttf", "Ubuntu-B.ttf")), f); conf <- file.path(d, "fonts.conf"); pid <- file.path(d, "pid")
+    writeLines(paste0("<?xml version='1.0'?><!DOCTYPE fontconfig SYSTEM 'fonts.dtd'><fontconfig><dir>", f, "</dir><cachedir>", d, "</cachedir></fontconfig>"), conf)
+    run <- paste0("echo $$ > ", pid, "; (while kill -0 ", Sys.getpid(), "; do sleep 1; done; kill -9 -$$) & FONTCONFIG_FILE=", conf, " exec ", file.path(e, "bin", "kaleido"), " plotly --plotlyjs=", js, " --disable-gpu --no-sandbox --allow-file-access-from-files --disable-breakpad --disable-dev-shm-usage")
+    b <- fifo(io[2], "r", blocking = FALSE); system(paste0("setsid sh -c ", shQuote(run), " < ", io[1], " > ", io[2], " 2> /dev/null"), wait = FALSE); w <- list(a = fifo(io[1], "w", blocking = TRUE), b = b, pid = pid)
+    if (is.null(answer(w, 10))) stop_it(w) else w                             # the first line says that it is ready
+  }
+  draw <- function(json) {
+    pid <- as.character(Sys.getpid()); r <- NULL
+    for (i in 1:5) {
+      if (is.null(worker[[pid]])) worker[[pid]] <<- start(); w <- worker[[pid]]; if (is.null(w)) next
+      writeLines(json, w$a); flush(w$a); if (!is.null(r <- answer(w, 15))) break; worker[[pid]] <<- stop_it(w)
+    }
+    if (is.null(r)) stop("Kaleido does not answer"); r <- fromJSON(r, simplifyVector = FALSE); if (r$code != 0) stop("plotly.js: ", r$message)
+    fromJSON(utils::URLdecode(sub("^[^,]*,", "", r$result)), simplifyVector = FALSE)
+  }
+  look <- list(font = list(size = 15), title = list(font = list(size = 17), x = 0.02), xaxis = list(title = list(font = list(size = 15), standoff = 6), automargin = TRUE), yaxis = list(title = list(font = list(size = 15), standoff = 6), automargin = TRUE),
+    hoverlabel = list(bgcolor = "#ffffff", bordercolor = "#444444", font = list(size = 15)))
+  list(format = 2, na = "NA", logical = as.character, sep = " |>", arg = ",", whole = function(p) engines$R$whole(p), args = engines$R$args, slow = TRUE,
+    plain = function(m) if (!is.na(x <- has(m, "no applicable method for '([^']+)' applied to an object of class .*plotly"))) paste0(x, "() does not take a chart") else engines$R$plain(cli::ansi_strip(m)),
+    start = function(dir) {
+      # For the answers of the cards, read from what plotly.js has made: hover(out), trace(out)$colour, axis(out, "y")$range, facts(out)$legend.
+      f <- function(p) attr(p, "facts"); g <- globalenv()
+      assign("facts", f, g); assign("hover", function(p, i = 1) f(p)$hover[[i]], g); assign("trace", function(p, i = 1) lapply(f(p)$traces[[i]], unlist), g); assign("axis", function(p, a = "y") lapply(f(p)$axes[[sub("^([xy])", "\\1axis", a)]], unlist), g)
+      # What a reader sees at once: the colour of a trace as a word.
+      assign("colour", function(p, i = 1) { k <- f(p)$traces[[i]]$colour; c("#ff0000" = "red", "red" = "red", "#1f77b4" = "blue", "#fc8d62" = "orange", "#66c2a5" = "green", "#ffa500" = "orange")[[k]] }, g)
+      engines$ggplot2$start(dir)                                              # a ggplot that is not yet given to ggplotly() is drawn too
+    },
+    run = function(card, lines) {
+      touch <- card$touch; k <- paste(c(unlist(card$setup), "\r", lines, card$high, unlist(touch)), collapse = "\n"); if (!is.null(known[[k]])) return(known[[k]])
+      e <- parse(text = lines); if (length(e) != 1) stop("the code must be one expression (one chart), not ", length(e))
+      said <- character(); note <- function(w) { m <- sub("\\s*\\n.*$", "", cli::ansi_strip(conditionMessage(w))); if (!grepl("minimal value for n is 3|^No (trace type|scatter mode)", m)) said <<- c(said, m); invokeRestart("muffleWarning") }; hush <- function(m) invokeRestart("muffleMessage")
+      p <- withCallingHandlers(eval(e[[1]], tables_of(unlist(card$setup))), warning = note, message = hush); if (ggplot2::is_ggplot(p)) return(engines$ggplot2$run(card, lines))
+      if (inherits(p, "plotly")) {
+        b <- withCallingHandlers(plotly_build(p), warning = note, message = hush); x <- b$x[c("data", "layout")]; x$data <- unname(x$data); if (identical(unname(unlist(x$layout$margin[c("b", "l", "t", "r")])), c(40, 60, 25, 10))) x$layout$margin <- list(b = 36, l = 40, t = if (is.null(x$layout$title)) 12 else 40, r = 8)
+        # ggplotly() and a card's own fonts: every text as large as the look says.
+        big <- function(l) { for (k in names(l)) if (is.list(l[[k]])) l[[k]] <- if (k %in% c("font", "tickfont", "titlefont")) modifyList(l[[k]], list(size = 15)) else big(l[[k]]); l }
+        x$layout <- big(x$layout); x$layout$template <- list(layout = look); if (length(touch)) x$layout$meta <- list(touch = lapply(touch, as.list))
+        r <- draw(paste0('{"format":"svg","width":328,"height":', card$high %||% 220, ',"scale":1,"data":', gsub("\n", " ", plotly:::to_JSON(x)), "}"))
+        attr(p, "facts") <- r$facts; attr(p, "shown") <- c(list(svg = r$svg), if (length(said)) list(says = said[1]))
+      }
+      known[[k]] <<- p; p
+    },
+    show = function(v) attr(v, "shown") %||% stop("the result is no chart"))
+})
+
 # tidymodels: R code whose steps are often no tables, but a recipe, a workflow or a split. A warning stands under the result, as with ggplot2.
 engines$tidymodels <- local({
   n_of <- function(n, one) paste0(n, " ", one, if (n == 1) "" else "s")
@@ -88,6 +146,7 @@ engines$tidymodels <- local({
       else if (inherits(v, "model_fit")) "a fitted model"
       else if (inherits(v, "rsplit")) paste("a split:", n_of(nrow(rsample::training(v)), "row"), "to train,", n_of(nrow(rsample::testing(v)), "row"), "to test")
       else stop("the result is not a table")),
+    start = function(dir) options(cli.width = 1000, device = function(...) grDevices::pdf(NULL)),                          # cli breaks no line of a warning then
     unfinished = "At least one step has not been trained|Must select at least one item|argument \"(truth|estimate)\" is missing|for 'select' applied to an object of class .*model_fit",
     plain = function(m) {
       m <- sub("^(\u2716|\u2139|[x!*i]) ", "", cli::ansi_strip(m)); if (!is.na(x <- has(m, "required column is missing from `new_data`: ([A-Za-z_.]+)"))) return(paste("the new rows have no column", x))

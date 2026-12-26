@@ -26,5 +26,5 @@ small_svg <- function(x) {
     if (nzchar(last) && m[6] == last && !grepl("opacity", last)) out[length(out)] <- sub("(<path d='[^']*)'", paste0("\\1", d, "'"), out[length(out)]) else out <- c(out, paste0("<path d='", d, "'", m[6], "/>"))
     last <- m[6]
   }
-  paste0(head, paste(out, collapse = ""), "</svg>")
+  paste0(head, gsub(" xlink:href=", " href=", paste(out, collapse = ""), fixed = TRUE), "</svg>")   # the bar of a colour scale is a small PNG inside the picture
 }

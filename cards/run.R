@@ -141,8 +141,8 @@ write_of <- function(id, w, card, code) {
     list(lines = Map(function(l, y) list(code = as.list(l), why = y), lines, whys, USE.NAMES = FALSE), tries = tries))
 }
 
-# A wrong choice, a what if or a goal may have its own report (DAX).
-with_own <- function(card, x) { for (n in intersect(c("visual", "relations"), names(x))) card[[n]] <- x[[n]]; card }
+# A wrong choice, a what if or a goal may have its own report (DAX) or its own points under the finger (plotly).
+with_own <- function(card, x) { for (n in intersect(c("visual", "relations", "touch"), names(x))) card[[n]] <- x[[n]]; card }
 
 build <- function(file) {
   c0 <- tryCatch(fromJSON(file, simplifyVector = FALSE), error = function(e) { bad(basename(file), "is not valid JSON"); NULL })

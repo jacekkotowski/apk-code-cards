@@ -30,6 +30,7 @@ Refused by `run.R`: code that fails or warns, a setup that makes something else 
 | `SQL` | one query, run by DuckDB | needs `steps` and `order` |
 | `DAX` | one measure, `Name = …`, run by the engine of Power BI | needs `steps`; `relations`, `measures`, `visual` |
 | `ggplot2` | one plot, `+` at the line's end | the result is a picture; a warning is shown under it |
+| `plotly` | one chart: `plot_ly()` with `\|>` at the line's end, `subplot()` or `ggplotly()` | the result is a picture; `touch` |
 | `tidymodels` | one pipeline | a recipe, a workflow or a split is shown in words; a warning is shown under the result |
 
 A pack in any other language than `R` has format 2, and only version 0.5 or later of the app shows it; older versions pass over it.
@@ -49,6 +50,10 @@ A pack in any other language than `R` has format 2, and only version 0.5 or late
 The results cannot be made here: only the engine inside Power BI Desktop runs DAX, and that needs Windows. They are kept in `results.json` beside the cards, one line for each query. When a card is new or changed: `Rscript cards/run.R` adds its queries to that file and refuses the pack; commit and push it (any branch); `bash cards/dax.sh` waits for GitHub's Windows machine and writes the results; then `bash cards/feed.sh` and push again. `.github/workflows/dax.yml` runs all queries once more on every such push and is red when Power BI gives something else.
 
 **ggplot2**: `out` is the plot, so an answer is read from it: `get_layer_data(out)$ymax[1]`, `legend_at(out)` ("right", "inside", "nowhere"), `legend_shows(out, "Rome")` ("name and colour", "only its name", "nothing"). Pictures are 328 by 190, all texts 15 px, as on a phone; `high` makes them higher.
+
+**plotly**: the picture is what plotly.js draws, 328 by 220 (`high` changes it), all texts 15 px. `touch` names the points under the finger, `[[trace, point], ...]` counted from 0, or `[{"x": 2}]` for `hovermode = "x unified"`; their labels are in the picture. A wrong choice, a what if or a goal may have its own. An answer is read from what was drawn: `hover(out)` (the label), `trace(out, 1)` (`$type`, `$name`, `$points`, `$pieces`, `$bars`, `$box`), `axis(out, "y")` (`$type`, `$range`, `$ticks`), `colour(out)`, `facts(out)$legend`. Very dark colours get a thin grey edge, for the dark theme.
+
+**Random numbers**: `set.seed()` in the setup, or each run gives another result and the card is refused.
 
 **tidymodels**: `look` shows what is inside a value that is no table: the number of a line -> R code on `out`, for example `{"3": "tidy(out, 1)"}`.
 

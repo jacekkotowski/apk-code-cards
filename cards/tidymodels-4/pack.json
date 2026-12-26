@@ -1,0 +1,23 @@
+{
+  "id": "tidymodels-4",
+  "lang": "tidymodels",
+  "subject": "Tidymodels",
+  "title": "Scores that look too good",
+  "about": "Known people in the test, rows that do not count, and which mean you get.",
+  "packages": [
+    "rsample",
+    "parsnip",
+    "workflows",
+    "tune",
+    "yardstick",
+    "broom"
+  ],
+  "rules": [
+    "Several rows of one person belong to one side: group_initial_split().",
+    "The model of last_fit() has seen only the training rows. Fit once more on all.",
+    "Repeats give several predictions for each row.",
+    "A metric drops missing predictions without a word.",
+    "mape() breaks at zero.",
+    "With three classes a metric is a mean over classes, unless you say \"micro\"."
+  ]
+}
