@@ -14,7 +14,7 @@
     "in Long"
   ],
   "notes": {
-    "4": "There is no row for Oslo in February."
+    "5": "There is no row for Oslo in February."
   },
   "ask": "How many rows does this give?",
   "answer": "nrow(out)",

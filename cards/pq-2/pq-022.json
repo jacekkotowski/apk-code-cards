@@ -21,7 +21,7 @@
     "6": "One row for each item.",
     "8": "With and without a space are two groups."
   },
-  "ask": "Jam was in both buys. What is n in the row jam?",
+  "ask": "Jam was bought both times. What is n in the row jam?",
   "answer": "out$n[out$item == \"jam\"]",
   "why": "Text.Split() cuts at the comma and keeps the space. \" jam\" and \"jam\" look the same on the screen and are two groups.",
   "wrong": [

@@ -1,0 +1,2159 @@
+{
+  "format": 2,
+  "id": "tidymodels-4",
+  "lang": "tidymodels",
+  "title": "Scores that look too good",
+  "subject": "Tidymodels",
+  "about": "Known people in the test, rows that do not count, and which mean you get.",
+  "rules": [
+    "Several rows of one person belong to one side: group_initial_split().",
+    "The model of last_fit() has seen only the training rows. Fit once more on all.",
+    "Repeats give several predictions for each row.",
+    "A metric drops missing predictions without a word.",
+    "mape() breaks at zero.",
+    "With three classes a metric is a mean over classes, unless you say \"micro\"."
+  ],
+  "cards": [
+    {
+      "id": "tm-024",
+      "topic": "group_initial_split()",
+      "title": "The test knows these people already",
+      "data": [
+        {
+          "name": "visits",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "visits |>",
+        "  initial_split() |>",
+        "  testing()"
+      ],
+      "ask": "Each person has two visits. How many people in the test set are in the training too?",
+      "right": "2",
+      "why": "initial_split() draws rows, not people. The model has seen these people and only has to remember them, so the test looks better than daily life.",
+      "wrong": [
+        {
+          "text": "0",
+          "code": [
+            "visits |>",
+            "  group_initial_split(who) |>",
+            "  testing()"
+          ],
+          "why": "0 needs group_initial_split(who): all visits of a person go to the same side.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "text": "1",
+          "code": [
+            "visits |>",
+            "  initial_split(prop = 7 / 8) |>",
+            "  testing()"
+          ],
+          "why": "1 comes with only one row in the test. A smaller test set does not cure the leak.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Cem"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "Four people with two visits each.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Rows are drawn by chance, whoever they belong to.",
+          "words": "a split: 6 rows to train, 2 rows to test"
+        },
+        {
+          "line": 3,
+          "note": "Two people, and the other visit of each is in the training.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "group_initial_split()",
+          "code": [
+            "visits |>",
+            "  group_initial_split(who) |>",
+            "  testing()"
+          ],
+          "say": "One person with both visits. The model has never met them. For folds there is group_vfold_cv().",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "label": "strata = who",
+          "code": [
+            "visits |>",
+            "  initial_split(strata = who) |>",
+            "  testing()"
+          ],
+          "say": "strata does the opposite: one visit of everybody on each side. Now the test knows all four.",
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "a test set with new people only",
+        "why": "group_initial_split() deals out whole people, not visits.",
+        "first": [
+          "visits |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 2,
+        "result": {
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "who"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ],
+            [
+              "Ada"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Ben"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Cem"
+            ],
+            [
+              "Dora"
+            ],
+            [
+              "Dora"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "group_initial_split(who)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "testing()"
+            ],
+            "why": "There is no split yet."
+          },
+          {
+            "code": [
+              "initial_split(strata = who)"
+            ],
+            "why": "strata spreads each group over both sides, which is the leak itself."
+          },
+          {
+            "code": [
+              "distinct(who)"
+            ],
+            "why": "This throws away the second visit of everybody."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": false,
+            "words": "a split: 6 rows to train, 2 rows to test"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 1,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "who"
+            ],
+            "rows": [
+              [
+                "Ben"
+              ],
+              [
+                "Ben"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "stop": "can't select columns with `who`"
+          },
+          {
+            "built": [
+              0
+            ],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "stop": "distinct() does not take a split"
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "stop": "this function does not take a table"
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "words": "a split: 4 rows to train, 4 rows to test"
+          },
+          {
+            "built": [],
+            "line": 3,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "who"
+            ],
+            "rows": [
+              [
+                "Ada"
+              ],
+              [
+                "Ben"
+              ],
+              [
+                "Cem"
+              ],
+              [
+                "Dora"
+              ]
+            ],
+            "num": [
+              false
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-025",
+      "topic": "last_fit()",
+      "title": "The last model has not seen everything",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "11"
+            ],
+            [
+              "2",
+              "19"
+            ],
+            [
+              "3",
+              "32"
+            ],
+            [
+              "4",
+              "41"
+            ],
+            [
+              "5",
+              "48"
+            ],
+            [
+              "6",
+              "62"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "linear_reg() |>",
+        "  last_fit(eur ~ kg,",
+        "    initial_split(sales)) |>",
+        "  extract_fit_engine() |>",
+        "  glance() |>",
+        "  select(nobs)"
+      ],
+      "ask": "sales has 6 rows. How many has the model inside the result learned from?",
+      "right": "4",
+      "why": "last_fit() fits on the training rows, about three quarters, and tests on the others. Its model is for the report. For daily use fit once more on all rows.",
+      "wrong": [
+        {
+          "text": "6",
+          "code": [
+            "linear_reg() |>",
+            "  fit(eur ~ kg, data = sales) |>",
+            "  extract_fit_engine() |>",
+            "  glance() |>",
+            "  select(nobs)"
+          ],
+          "why": "6 is fit() with all rows, but then no row is left to test on.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "linear_reg() |>",
+            "  fit(eur ~ kg, data = testing(",
+            "    initial_split(sales))) |>",
+            "  extract_fit_engine() |>",
+            "  glance() |>",
+            "  select(nobs)"
+          ],
+          "why": "2 are the rows of the test. They are only for measuring.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The kind of model.",
+          "cols": [
+            "model"
+          ],
+          "rows": [
+            [
+              "linear_reg"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "It fits on the training part and measures on the test part.",
+          "cols": [
+            ".metric",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "3.09"
+            ],
+            [
+              "rsq",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 4,
+          "note": "The model that was fitted.",
+          "cols": [
+            "term",
+            "estimate"
+          ],
+          "rows": [
+            [
+              "(Intercept)",
+              "0.96"
+            ],
+            [
+              "kg",
+              "10.15"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "One row about the model.",
+          "cols": [
+            "r.squared",
+            "nobs"
+          ],
+          "rows": [
+            [
+              "1",
+              "4"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "nobs is the number of rows it has learned from.",
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "collect_metrics()",
+          "code": [
+            "linear_reg() |>",
+            "  last_fit(eur ~ kg,",
+            "    initial_split(sales)) |>",
+            "  collect_metrics() |>",
+            "  select(.metric, .estimate)"
+          ],
+          "say": "The error on the rows that were kept. This number goes into the report, the model of all rows into daily use.",
+          "cols": [
+            ".metric",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "3.09"
+            ],
+            [
+              "rsq",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the model for daily use: all 6 rows",
+        "why": "After the test is done, no row has to be kept back any more.",
+        "first": [
+          "linear_reg() |>"
+        ],
+        "last": [
+          "  extract_fit_engine() |>",
+          "  glance() |>",
+          "  select(nobs)"
+        ],
+        "indent": "  ",
+        "sep": " |>",
+        "end": " |>",
+        "steps": 1,
+        "result": {
+          "cols": [
+            "nobs"
+          ],
+          "rows": [
+            [
+              "6"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "stop": "the result is not a table"
+        },
+        "lines": [
+          {
+            "code": [
+              "fit(eur ~ kg, data = sales)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "last_fit(eur ~ kg,",
+              "  initial_split(sales))"
+            ],
+            "why": "This fits on the 4 training rows only."
+          },
+          {
+            "code": [
+              "fit(eur ~ kg, head(sales, 4))"
+            ],
+            "why": "These are 4 rows too."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              "nobs"
+            ],
+            "rows": [
+              [
+                "6"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "nobs"
+            ],
+            "rows": [
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              "nobs"
+            ],
+            "rows": [
+              [
+                "4"
+              ]
+            ],
+            "num": [
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-026",
+      "topic": "collect_predictions()",
+      "title": "Every row twice",
+      "data": [
+        {
+          "name": "sales",
+          "cols": [
+            "kg",
+            "eur"
+          ],
+          "rows": [
+            [
+              "1",
+              "11"
+            ],
+            [
+              "2",
+              "19"
+            ],
+            [
+              "3",
+              "32"
+            ],
+            [
+              "4",
+              "41"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "linear_reg() |>",
+        "  fit_resamples(eur ~ kg,",
+        "    vfold_cv(sales, 2, repeats=2),",
+        "    control = control_resamples(",
+        "      save_pred = TRUE)) |>",
+        "  collect_predictions() |>",
+        "  summarise(n = n())"
+      ],
+      "ask": "sales has 4 rows. How many predictions are there?",
+      "right": "8",
+      "why": "With repeats = 2 every row is predicted twice, by two models. A plot or a table of errors then counts each row double.",
+      "wrong": [
+        {
+          "text": "4",
+          "code": [
+            "linear_reg() |>",
+            "  fit_resamples(eur ~ kg,",
+            "    vfold_cv(sales, 2, repeats=2),",
+            "    control = control_resamples(",
+            "      save_pred = TRUE)) |>",
+            "  collect_predictions(",
+            "    summarize = TRUE) |>",
+            "  summarise(n = n())"
+          ],
+          "why": "4 needs summarize = TRUE: the mean of both predictions of each row.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "4"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "2",
+          "code": [
+            "linear_reg() |>",
+            "  fit_resamples(eur ~ kg,",
+            "    vfold_cv(sales, 2,",
+            "      repeats = 2)) |>",
+            "  collect_metrics() |>",
+            "  summarise(n = n())"
+          ],
+          "why": "2 are the metrics, rmse and rsq, not the predictions.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "2"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The kind of model.",
+          "cols": [
+            "model"
+          ],
+          "rows": [
+            [
+              "linear_reg"
+            ]
+          ],
+          "num": [
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 5,
+          "note": "Two folds, and all of it twice.",
+          "cols": [
+            ".metric",
+            "mean",
+            "n"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "3.42",
+              "4"
+            ],
+            [
+              "rsq",
+              "1",
+              "4"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 6,
+          "note": "Each row was in a test part once for each repeat.",
+          "cols": [
+            "id",
+            "id2",
+            ".row",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "Repeat1",
+              "Fold1",
+              "1",
+              "8"
+            ],
+            [
+              "Repeat1",
+              "Fold1",
+              "3",
+              "30"
+            ],
+            [
+              "Repeat1",
+              "Fold2",
+              "2",
+              "21.5"
+            ],
+            [
+              "Repeat1",
+              "Fold2",
+              "4",
+              "42.5"
+            ],
+            [
+              "Repeat2",
+              "Fold1",
+              "3",
+              "27"
+            ],
+            [
+              "Repeat2",
+              "Fold1",
+              "4",
+              "35"
+            ],
+            [
+              "Repeat2",
+              "Fold2",
+              "1",
+              "14"
+            ],
+            [
+              "Repeat2",
+              "Fold2",
+              "2",
+              "23"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 7,
+          "note": "4 rows, 2 repeats.",
+          "cols": [
+            "n"
+          ],
+          "rows": [
+            [
+              "8"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "summarize = TRUE",
+          "code": [
+            "linear_reg() |>",
+            "  fit_resamples(eur ~ kg,",
+            "    vfold_cv(sales, 2, repeats=2),",
+            "    control = control_resamples(",
+            "      save_pred = TRUE)) |>",
+            "  collect_predictions(",
+            "    summarize = TRUE) |>",
+            "  select(.row, eur, .pred)"
+          ],
+          "say": "One line for each row of sales, .pred is the mean of its two predictions.",
+          "cols": [
+            ".row",
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "1",
+              "11",
+              "11"
+            ],
+            [
+              "2",
+              "19",
+              "22.25"
+            ],
+            [
+              "3",
+              "32",
+              "28.5"
+            ],
+            [
+              "4",
+              "41",
+              "38.75"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ]
+    },
+    {
+      "id": "tm-027",
+      "topic": "metrics and missing predictions",
+      "title": "The hard rows do not count",
+      "data": [
+        {
+          "name": "forecast",
+          "cols": [
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "10",
+              "11"
+            ],
+            [
+              "20",
+              "21"
+            ],
+            [
+              "30",
+              "NA"
+            ],
+            [
+              "40",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "forecast |>",
+        "  rmse(eur, .pred)"
+      ],
+      "ask": "What does rmse() say?",
+      "right": "1",
+      "why": "yardstick drops rows with NA by itself (na_rm = TRUE). A model that keeps silent on the hard rows looks better than one that tries.",
+      "wrong": [
+        {
+          "text": "NA",
+          "code": [
+            "forecast |>",
+            "  rmse(eur, .pred,",
+            "    na_rm = FALSE)"
+          ],
+          "why": "NA needs na_rm = FALSE. An annoying answer, but an honest one.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "7.94",
+          "code": [
+            "forecast |>",
+            "  mutate(.pred = coalesce(",
+            "    .pred, mean(eur))) |>",
+            "  rmse(eur, .pred)"
+          ],
+          "why": "This is the error when the gaps are filled with the mean of eur. Now all four rows count.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "7.94"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "For two of the four rows the model had no answer.",
+          "cols": [
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "10",
+              "11"
+            ],
+            [
+              "20",
+              "21"
+            ],
+            [
+              "30",
+              "NA"
+            ],
+            [
+              "40",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "Only the first two rows were counted, and nothing says so.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "how many were counted?",
+          "code": [
+            "forecast |>",
+            "  summarise(",
+            "    rows = n(),",
+            "    missing = sum(is.na(.pred)),",
+            "    rmse = rmse_vec(eur, .pred))"
+          ],
+          "say": "Put the number of missing predictions beside the error. rmse_vec() is the same metric for two vectors.",
+          "cols": [
+            "rows",
+            "missing",
+            "rmse"
+          ],
+          "rows": [
+            [
+              "4",
+              "2",
+              "1"
+            ]
+          ],
+          "num": [
+            true,
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "NA when a prediction is missing",
+        "why": "na_rm = FALSE makes the gap visible in the result.",
+        "first": [
+          "forecast |>",
+          "  rmse(eur, .pred,"
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "rmse",
+              "standard",
+              "NA"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "10",
+              "11"
+            ],
+            [
+              "20",
+              "21"
+            ],
+            [
+              "30",
+              "NA"
+            ],
+            [
+              "40",
+              "NA"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "na_rm = FALSE"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "na_rm = TRUE"
+            ],
+            "why": "This is the default: the gaps are dropped."
+          },
+          {
+            "code": [
+              "case_weights = NULL"
+            ],
+            "why": "This is the default too: every row weighs the same."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "rmse",
+                "standard",
+                "NA"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "rmse",
+                "standard",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "rmse",
+                "standard",
+                "1"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-028",
+      "topic": "mape()",
+      "title": "One day without sales",
+      "data": [
+        {
+          "name": "forecast",
+          "cols": [
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "10",
+              "10"
+            ],
+            [
+              "20",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "forecast |>",
+        "  mape(eur, .pred)"
+      ],
+      "ask": "What does mape(), the mean error in per cent, say?",
+      "right": "Inf",
+      "why": "1 euro is infinitely many per cent of 0, and a mean with Inf in it is Inf. Very small sales do the same, only less openly.",
+      "wrong": [
+        {
+          "text": "0.33",
+          "code": [
+            "forecast |>",
+            "  mae(eur, .pred)"
+          ],
+          "why": "0.33 is mae(), the mean error in euros. It has no trouble with zeros.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mae",
+              "standard",
+              "0.33"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0",
+          "code": [
+            "forecast |>",
+            "  filter(eur != 0) |>",
+            "  mape(eur, .pred)"
+          ],
+          "why": "0 comes when the days without sales are left out, and with them the only mistake.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mape",
+              "standard",
+              "0"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "The forecast is wrong by 1 euro on one day and right on the others.",
+          "cols": [
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "10",
+              "10"
+            ],
+            [
+              "20",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "The error is divided by eur, and on the first day this is 0.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mape",
+              "standard",
+              "Inf"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "smape()",
+          "code": [
+            "forecast |>",
+            "  smape(eur, .pred)"
+          ],
+          "say": "It divides by the mean of truth and forecast. At eur = 0 the error is always 200 per cent, however small the mistake was.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "smape",
+              "standard",
+              "66.67"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "label": "over the sum",
+          "code": [
+            "forecast |>",
+            "  summarise(share = 100 *",
+            "    sum(abs(eur - .pred)) /",
+            "    sum(eur))"
+          ],
+          "say": "All errors over all sales: 1 of 30 euros. A share in per cent that no single day can break.",
+          "cols": [
+            "share"
+          ],
+          "rows": [
+            [
+              "3.33"
+            ]
+          ],
+          "num": [
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the mean error in euros",
+        "why": "mae() divides by the number of days, never by the sales.",
+        "first": [
+          "forecast |>"
+        ],
+        "last": [],
+        "indent": "  ",
+        "sep": " |>",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "mae",
+              "standard",
+              "0.33"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "eur",
+            ".pred"
+          ],
+          "rows": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "10",
+              "10"
+            ],
+            [
+              "20",
+              "20"
+            ]
+          ],
+          "num": [
+            true,
+            true
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "mae(eur, .pred)"
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "mape(eur, .pred)"
+            ],
+            "why": "This divides by the sales of each day."
+          },
+          {
+            "code": [
+              "rmse(eur, .pred)"
+            ],
+            "why": "This is in euros too, but it squares the errors first."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "mae",
+                "standard",
+                "0.33"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "mape",
+                "standard",
+                "Inf"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "rmse",
+                "standard",
+                "0.58"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm-029",
+      "topic": "recall() with three classes",
+      "title": "Right in 8 of 10, and 0.33",
+      "data": [
+        {
+          "name": "animals",
+          "cols": [
+            "seen",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "cat",
+              "cat",
+              "8"
+            ],
+            [
+              "cow",
+              "cat",
+              "1"
+            ],
+            [
+              "dog",
+              "cat",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "code": [
+        "animals |>",
+        "  uncount(n) |>",
+        "  recall(seen, guess)"
+      ],
+      "ask": "The model says cat every time and is right 8 of 10 times. What does recall() say?",
+      "right": "0.33",
+      "why": "With more than two classes yardstick takes the mean over the classes (macro). Each class counts the same, also one with a single animal.",
+      "wrong": [
+        {
+          "text": "0.8",
+          "code": [
+            "animals |>",
+            "  uncount(n) |>",
+            "  recall(seen, guess,",
+            "    estimator = \"micro\")"
+          ],
+          "why": "0.8 needs estimator = \"micro\": all animals together. That is the same as accuracy().",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "recall",
+              "micro",
+              "0.8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "text": "0.5",
+          "code": [
+            "animals |>",
+            "  uncount(n) |>",
+            "  bal_accuracy(seen, guess)"
+          ],
+          "why": "0.5 is bal_accuracy(): for each class the mean of sens and spec. That is what guessing gives.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "bal_accuracy",
+              "macro",
+              "0.5"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "steps": [
+        {
+          "line": 1,
+          "note": "10 animals. The model says cat every time.",
+          "cols": [
+            "seen",
+            "guess",
+            "n"
+          ],
+          "rows": [
+            [
+              "cat",
+              "cat",
+              "8"
+            ],
+            [
+              "cow",
+              "cat",
+              "1"
+            ],
+            [
+              "dog",
+              "cat",
+              "1"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        {
+          "line": 2,
+          "note": "One row for each animal.",
+          "cols": [
+            "seen",
+            "guess"
+          ],
+          "rows": [
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cow",
+              "cat"
+            ],
+            [
+              "dog",
+              "cat"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        {
+          "line": 3,
+          "note": "All cats found, no cow and no dog: (1 + 0 + 0) / 3.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "recall",
+              "macro",
+              "0.33"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "whatif": [
+        {
+          "label": "\"macro_weighted\"",
+          "code": [
+            "animals |>",
+            "  uncount(n) |>",
+            "  recall(seen, guess,",
+            "    estimator = \"macro_weighted\")"
+          ],
+          "say": "The mean over the classes, but large classes count more. So 0.8 again. The column .estimator tells which one you have.",
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "recall",
+              "macro_weighted",
+              "0.8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        }
+      ],
+      "write": {
+        "goal": "the recall of all animals together",
+        "why": "\"micro\" counts animals, \"macro\" counts classes.",
+        "first": [
+          "animals |>",
+          "  uncount(n) |>",
+          "  recall(seen, guess,"
+        ],
+        "last": [
+          "  )"
+        ],
+        "indent": "    ",
+        "sep": ",",
+        "end": "",
+        "steps": 1,
+        "result": {
+          "cols": [
+            ".metric",
+            ".estimator",
+            ".estimate"
+          ],
+          "rows": [
+            [
+              "recall",
+              "micro",
+              "0.8"
+            ]
+          ],
+          "num": [
+            false,
+            false,
+            true
+          ],
+          "groups": []
+        },
+        "now": {
+          "cols": [
+            "seen",
+            "guess"
+          ],
+          "rows": [
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cat",
+              "cat"
+            ],
+            [
+              "cow",
+              "cat"
+            ],
+            [
+              "dog",
+              "cat"
+            ]
+          ],
+          "num": [
+            false,
+            false
+          ],
+          "groups": []
+        },
+        "lines": [
+          {
+            "code": [
+              "estimator = \"micro\""
+            ],
+            "why": ""
+          },
+          {
+            "code": [
+              "estimator = \"macro\""
+            ],
+            "why": "This is the default here: each class counts the same."
+          },
+          {
+            "code": [
+              "event_level = \"second\""
+            ],
+            "why": "This is for two classes only. With three it does nothing."
+          }
+        ],
+        "tries": [
+          {
+            "built": [],
+            "line": 0,
+            "ok": true,
+            "done": true,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "recall",
+                "micro",
+                "0.8"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 1,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "recall",
+                "macro",
+                "0.33"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          },
+          {
+            "built": [],
+            "line": 2,
+            "ok": false,
+            "done": false,
+            "cols": [
+              ".metric",
+              ".estimator",
+              ".estimate"
+            ],
+            "rows": [
+              [
+                "recall",
+                "macro",
+                "0.33"
+              ]
+            ],
+            "num": [
+              false,
+              false,
+              true
+            ],
+            "groups": []
+          }
+        ]
+      }
+    }
+  ]
+}

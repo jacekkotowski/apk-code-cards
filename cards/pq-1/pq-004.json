@@ -14,7 +14,7 @@
     "in Typed"
   ],
   "notes": {
-    "4": "No error, no warning, only another number."
+    "5": "No error, no warning, only another number."
   },
   "ask": "The third argument says how the numbers are written. What is eur for milk?",
   "answer": "out$eur[out$item == \"milk\"]",

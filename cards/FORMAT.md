@@ -29,11 +29,12 @@ Refused by `run.R`: code that fails or warns, a setup that makes something else 
 | `R` | one pipeline, `\|>` at the line's end | |
 | `SQL` | one query, run by DuckDB | needs `steps` and `order` |
 | `DAX` | one measure, `Name = …`, run by the engine of Power BI | needs `steps`; `relations`, `measures`, `visual` |
+| `M` | one `let … in …` of Power Query, run by the engine of its SDK | the steps are found by themselves |
 | `ggplot2` | one plot, `+` at the line's end | the result is a picture; a warning is shown under it |
 | `plotly` | one chart: `plot_ly()` with `\|>` at the line's end, `subplot()` or `ggplotly()` | the result is a picture; `touch` |
 | `tidymodels` | one pipeline | a recipe, a workflow or a split is shown in words; a warning is shown under the result |
 
-A pack in any other language than `R` has format 2, and only version 0.5 or later of the app shows it; older versions pass over it.
+A pack in any other language than `R` has format 2, and only version 0.5 or later of the app shows it; `M` has format 3 and needs 0.6. Older versions pass over them.
 
 **SQL and DAX are not worked out from the top down**, so the card names its steps itself, in the order in which they are worked out: `steps` is a list of `{lines: [from, to], run: [code that shows what there is after this step], note}`. The last step has no `run`: it gives what the code gives. The app numbers the steps in the code.
 
@@ -48,6 +49,8 @@ A pack in any other language than `R` has format 2, and only version 0.5 or late
 | `visual` | `{by: ["Product[Kind]"], show: ["Sold"], slicer: ["TREATAS({\"food\"}, Product[Kind])"]}`: the columns of the table, other measures beside this one, filters from outside. A wrong choice, a what if or a goal may have its own `visual` and `relations` |
 
 The results cannot be made here: only the engine inside Power BI Desktop runs DAX, and that needs Windows. They are kept in `results.json` beside the cards, one line for each query. When a card is new or changed: `Rscript cards/run.R` adds its queries to that file and refuses the pack; commit and push it (any branch); `bash cards/dax.sh` waits for GitHub's Windows machine and writes the results; then `bash cards/feed.sh` and push again. `.github/workflows/dax.yml` runs all queries once more on every such push and is red when Power BI gives something else.
+
+**M** (Power Query): the tables of `setup` are written as `#table(type table [...], {...})` before the card's code. The code is a `let`: every step begins with two spaces and `Name =`, the last line is `in Name`. Each step is a step of the card, a note is given by the step's last line, and there is no `steps`. A cell that is an error is shown as `Error`, a missing one as `null`. A text and a number look the same in a table, so a card about types has to show the difference in another way, for example by sorting. The engine needs Windows too, so the results are kept and fetched as those of DAX, with `bash cards/dax.sh m` (about a minute, `.github/workflows/m.yml`).
 
 **ggplot2**: `out` is the plot, so an answer is read from it: `get_layer_data(out)$ymax[1]`, `legend_at(out)` ("right", "inside", "nowhere"), `legend_shows(out, "Rome")` ("name and colour", "only its name", "nothing"). Pictures are 328 by 190, all texts 15 px, as on a phone; `high` makes them higher.
 

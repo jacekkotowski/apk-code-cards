@@ -54,7 +54,7 @@
   ],
   "write": {
     "goal": "the marks rounded as in Excel",
-    "why": "AwayFromZero sends every half to the larger number.",
+    "why": "AwayFromZero sends every half away from zero, so 2.5 becomes 3.",
     "code": [
       "let",
       "  Whole = Table.AddColumn(marks,",

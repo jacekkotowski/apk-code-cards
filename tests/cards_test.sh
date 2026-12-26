@@ -14,7 +14,9 @@ mkdir "$T/fonts"; cp "$(Rscript -e 'cat(dirname(dirname(R.home())))')/fonts/Inco
 r mix "$T/mix" "$T/mix.json" & r keep "$T/mix" "$T/keep.json" keep &
 # DAX: a measure that was changed has no result yet, and a result that no card asks for any more has to go; what stays keeps every digit that Power BI wrote.
 mkdir "$T/new" "$T/old"; cp cards/dax-1/*.json "$T/new/"; sed -i 's/Sold = SUM/Sold = MAX/' "$T/new/dax-001.json"; cp cards/dax-1/{pack,results,dax-006}.json "$T/old/"
-r new "$T/new" "$T/new.json" & r old "$T/old" "$T/old.json" & wait
+r new "$T/new" "$T/new.json" & r old "$T/old" "$T/old.json" &
+# Power Query keeps its results in the same way.
+mkdir "$T/newm"; cp cards/pq-1/*.json "$T/newm/"; sed -i 's/\[city\] <> \\"Rome\\"/[city] <> \\"Bari\\"/' "$T/newm/pq-001.json"; r newm "$T/newm" "$T/newm.json" & wait
 for d in cards/*/; do n=$(basename "$d"); cat "$T/pack-$n.log"; ran "pack-$n" || F=1
   cmp "$T/$n.json" "feed/$n.json" || { echo "$n: the pack in feed/ is not what the code gives; run: bash cards/feed.sh"; F=1; }
 done
@@ -30,6 +32,7 @@ while IFS= read -r l; do if grep -qF -- "$l" "$T/goals.log"; then G=$((G+1)); el
 if ran mix || [ -e "$T/mix.json" ]; then echo "without keep a mixed folder was accepted"; F=1; fi
 ran keep && grep -q '  tv-002: ' "$T/keep.log" && [ "$(grep -o '"id": "tv-[0-9]*"' "$T/keep.json")" = '"id": "tv-001"' ] && echo "keep: the good card stayed, the bad one went" || { echo "keep failed"; cat "$T/keep.log"; F=1; }
 ran new || ! grep -q 'queries have no result yet' "$T/new.log" && { echo "a measure without its result was accepted"; cat "$T/new.log"; F=1; }
+ran newm || ! grep -q 'a query has no result yet' "$T/newm.log" && { echo "a Power Query card without its result was accepted"; cat "$T/newm.log"; F=1; }
 ran old || ! grep -q 'results are used by no card any more' "$T/old.log" && { echo "results without a card were accepted"; cat "$T/old.log"; F=1; }
 grep -q '0\.66666666666666663' "$T/old/results.json" && ! grep '^{"model":' "$T/old/results.json" | sed 's/,$//' | grep -vxFf <(sed 's/,$//' cards/dax-1/results.json) || { echo "a result of Power BI was written in another way"; F=1; }
 echo "bad cards refused: $K, bad goals refused: $G"; rm -rf "$T"; exit $F

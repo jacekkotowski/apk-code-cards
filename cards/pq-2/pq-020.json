@@ -13,7 +13,7 @@
     "in Wide"
   ],
   "notes": {
-    "3": "Two sales of Oslo should go into one cell."
+    "4": "Two sales of Oslo should go into one cell."
   },
   "ask": "What is in the column Oslo?",
   "answer": "as.character(out$Oslo)",

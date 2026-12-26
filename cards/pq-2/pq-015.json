@@ -16,7 +16,7 @@
   "notes": {
     "5": "[km] >= [km] is true in every row, so all three are counted."
   },
-  "ask": "Ben ran the most. What is his place?",
+  "ask": "Ben ran the most. What is his rank?",
   "answer": "out$rank[out$who == \"Ben\"]",
   "why": "each is short for (_) =>, and [km] for _[km]. The inner each hides the outer one, so both [km] are of the same row.",
   "wrong": [
@@ -40,7 +40,7 @@
         "        each [km] > r[km])))",
         "in Ranked"
       ],
-      "why": "0 counts only who ran more. That is the place minus one."
+      "why": "0 counts only who ran more. That is the rank minus one."
     }
   ],
   "whatif": [

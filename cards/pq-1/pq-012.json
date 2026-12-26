@@ -52,7 +52,7 @@
         "    {\"shop\"})",
         "in Gaps"
       ],
-      "say": "Replacer.ReplaceValue takes whole cells. Replacer.ReplaceText looks for a piece of a text and cannot make null."
+      "say": "Replacer.ReplaceValue takes whole cells. Replacer.ReplaceText looks for a piece of a text."
     }
   ],
   "write": {

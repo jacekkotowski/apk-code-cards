@@ -4,11 +4,11 @@ A card is only as good as its results, so a language is added when its code can 
 
 | Subject | Where it runs | How | Time |
 |---|---|---|---|
-| Tidyverse, ggplot2, Tidymodels | here and on `ubuntu-24.04` | the R of `cards/r-lock.txt` (R 4.6.2, 225 packages, exact files from conda-forge), installed by `cards/r.sh` | 10 s to install, all 19 packs in 40 s |
+| Tidyverse, ggplot2, Tidymodels | here and on `ubuntu-24.04` | the R of `cards/r-lock.txt` (R 4.6.2, 225 packages, exact files from conda-forge), installed by `cards/r.sh` | 10 s to install, all 22 packs in 40 s |
 | plotly | the same | plotly 4.12.1 (plotly.js 2.25.2) drawn by Kaleido 0.2.1, a browser of 194 MB from conda-forge that is in the lock file too | 1 s to start, 0.1 s a chart |
 | SQL | the same | DuckDB 2.0.1 inside that R (`DBI`, one thread) | under 5 s |
 | DAX | `windows-latest` only | the engine inside Power BI Desktop, `.github/workflows/dax.yml` | about 5 min, nearly all of it to install; a query takes 0.01 to 0.05 s |
-| Power Query M | `windows-latest`, only tried on 2026-12-24 | NuGet `Microsoft.PowerQuery.SdkTools` 2.160.2 (142 MB), `PQTest.exe run-test -q card.query.pq -p` | 2.3 to 3.7 s a query, job 31 s |
+| Power Query M | `windows-latest` only | NuGet `Microsoft.PowerQuery.SdkTools` 2.160.2 (142 MB), `PQTest.exe run-test -q cards.query.pq -p`, `.github/workflows/m.yml` | about a minute, nearly all of it to install; 153 queries in 7.6 s |
 
 ## What went wrong first
 
@@ -17,7 +17,7 @@ A card is only as good as its results, so a language is added when its code can 
 - **plotly**: Kaleido hands only `data`, `layout` and `config` to plotly.js, so `touch` travels in `layout$meta`. It measured with the fonts of the machine; now it sees only the Ubuntu font of the R environment (`FONTCONFIG_FILE`), and the test runs one pack with other fonts. When several start at once one may never load its page, so `engines.R` stops one that is silent and starts another. A copied conda environment keeps its old path: make a new one with `cards/r.sh`.
 - **tidymodels**: a value is often no table, and `summary()` of it is long. The app says what it is in words, and `look` in a card shows what is inside.
 - **SQL**: without `ORDER BY` the rows come in any order, and with several threads it changed from run to run. One thread, and a card names the columns to sort by.
-- **M**: no connector and no extension file is needed. The query makes its own table with `#table(type table [...], {...})`; the result is in `Output` of the JSON that PQTest prints.
+- **M**: no connector and no extension file is needed. The query makes its own table with `#table(type table [...], {...})`; the result is in `Output` of the JSON that PQTest prints. One start costs 2 to 4 s, so all queries go into one: `cards/m.pq` gets them as texts and works out each with `try Expression.Evaluate(text, #shared)`. That also catches a wrong name or a missing bracket in one of them. A `#(` inside a text has to be written `#(#)(`.
 
 ## What is new, and what surprised (for the next cards)
 
@@ -37,6 +37,8 @@ Measured on 2026-12-26: `step_pca()` neither centers nor scales. `step_range()` 
 **ggplot2, measured on 2026-12-26**: `geom_jitter()` moves up and down too. `scale_size()` gives 0 a visible point, `scale_size_area()` does not. `stat_summary()` alone is the mean with one standard error. `scale_fill_manual()` with a wrong name makes the bar grey and warns only when no name fits. `geom_area()` puts a point on the line where a group has no row. `check_overlap` drops the later rows. `Hmisc` is not in the lock file, so `mean_cl_normal()` cannot run.
 
 **plotly 4.12** (measured): a number in `color` makes a scale, a factor makes traces. `add_lines()` sorts by x, `add_paths()` does not. A text axis is sorted by the alphabet, a text date has equal steps. `size` is stretched to 10 to 100 whatever the numbers are. The range of a log axis is in powers of 10. `hovertemplate` leaves the name of the trace in a second box until `<extra></extra>`. `subplot()` drops the titles of the axes. `ggplotly()` works out the quartiles again in another way, loses subtitle and caption, and `text` in `aes()` makes groups. A single trace has a legend only with `layout(showlegend = TRUE)`. Charts take dplyr verbs such as `filter()`.
+
+**Power Query M** (measured on 2026-12-26 with SDK 2.160.2): `null <> "Rome"` is true, `null > 1` is null, `if null` is an error of the cell, a filter drops a row with null. `Table.Distinct()` and `Table.Group()` after `Table.Sort()` take the rows in the old order; `Table.Buffer()`, `Table.StopFolding()` or an index column in between keeps the new one. `try` around a step does not see an error in a cell. A filter, a sort or a distinct on a column with an error stops the query; `Table.RowCount()` does not. The type in `Table.AddColumn()` is a label. `Number.Round()` sends a half to the even number. `??` comes after `+`. `text & null` is null, `Text.Combine()` skips null. A join matches null with null, and never "1" with 1. `Table.NestedJoin()` puts the rows in another order. `Table.UnpivotOtherColumns()` drops null. `Table.Pivot()` without a function gives an error for two values. `list{-1}?` is an error, `list{99}?` is null. In "de-DE" the text "1.5" is 15. `List.Count()` counts null, `List.NonNullCount()` does not. `Date.AddMonths()` twice is not the same as by two.
 
 **DAX, CALCULATE** ([learn.microsoft.com](https://learn.microsoft.com/dax/calculate-function-dax)): filters are true/false expressions, tables or modifiers (`REMOVEFILTERS`, `ALL`, `ALLEXCEPT`, `ALLNOBLANKROW`, `KEEPFILTERS`, `USERELATIONSHIP`, `CROSSFILTER`). A true/false filter uses the columns of one table and no measure. A filter on a column that has one already replaces it. Without filters `CALCULATE` turns the row into a filter; a measure does that by itself. Measured: a filter in the same `CALCULATETABLE` as `ALL` is not taken away by it, so to imitate a row of a report its filter has to stand in an outer one. A column sorted by another one is grouped by both, so `ALL` on the name alone leaves the filter on the number ([sqlbi.com](https://www.sqlbi.com/articles/side-effects-in-dax-of-the-sort-by-column-setting/)).
 

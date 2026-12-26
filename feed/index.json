@@ -114,6 +114,24 @@
    "title": "Scores that look too good",
    "cards": 6,
    "sha256": "0db0e67f939631678b13b1a9410402a4dc78d59ba6db6edecb69c263d3d5a9d7"
+  },
+  {
+   "file": "pq-1.json",
+   "title": "Gaps, types and errors",
+   "cards": 12,
+   "sha256": "810ca17028bd3140fc04e6bb99668d0291f9ec16303ae5dfc0ed583c5c923416"
+  },
+  {
+   "file": "pq-2.json",
+   "title": "Order, groups and joins",
+   "cards": 13,
+   "sha256": "aef0bf2a11bae9ac453c17030e8c8be77e82b06cbdee96d77b6371381a661021"
+  },
+  {
+   "file": "sql-2.json",
+   "title": "Frames, gaps and shares",
+   "cards": 14,
+   "sha256": "b7e24369c8caa9f367a103331a090d9fa1c0401f3b9195aa83ea81863f8efd41"
   }
  ]
 }

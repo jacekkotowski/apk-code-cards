@@ -14,7 +14,7 @@
     "in Typed"
   ],
   "notes": {
-    "4": "There is no month 13, so the second one is an Error. The first is wrong and looks fine."
+    "5": "There is no month 13, so the second one is an Error. The first is wrong and looks fine."
   },
   "ask": "The runs were on 3 and 13 April. What is day for the first one?",
   "answer": "as.character(out$day[1])",
