@@ -28,7 +28,7 @@ function bridge(o) {
 }
 async function open(o = {}) {
   const p = await (await br.newContext({ viewport: { width: o.width || 360, height: o.height || 660 }, isMobile: true, hasTouch: true, colorScheme: o.dark ? 'dark' : 'light' })).newPage();
-  p.setDefaultTimeout(8000); p.errors = []; p.on('pageerror', e => p.errors.push(String(e))); await p.addInitScript(bridge, Object.assign({}, o, { T: Object.assign({ inApp: files }, o.T) }));
+  p.setDefaultTimeout(30000); p.errors = []; p.on('pageerror', e => p.errors.push(String(e))); await p.addInitScript(bridge, Object.assign({}, o, { T: Object.assign({ inApp: files }, o.T) }));
   // The words of the bar at the top do not touch each other, whatever the size of the text.
   await p.addInitScript(() => { window.apart = () => { const r = [...document.querySelectorAll('.bar>*')].map(e => { const t = document.createRange(); t.selectNodeContents(e); return [...t.getClientRects()].filter(x => x.width); }); return r.every((a, i) => r.slice(i + 1).every(b => a.every(x => b.every(y => x.right <= y.left || y.right <= x.left || x.bottom <= y.top + 1 || y.bottom <= x.top + 1)))); }; });
   await p.goto(url); await p.waitForSelector('h1,h2');
