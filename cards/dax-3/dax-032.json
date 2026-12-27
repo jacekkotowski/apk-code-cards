@@ -119,9 +119,9 @@
    },
    {
     "code": [
-     "CALCULATE(SUM(Stock[Qty]), ALL(Dates))"
+     "SUM(Stock[Qty]) + 0"
     ],
-    "why": "ALL takes the day away again: all counts together."
+    "why": "With + 0 every day has a value, so the last day gives 0."
    }
   ]
  }
