@@ -19,7 +19,8 @@
   ],
   "look": {
     "3": "ggplot(weeks, aes(price, sold, colour = shop)) + geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE)",
-    "4": "select(out, any_of(c(\"term\", \"estimate\", \"std.error\")))"
+    "4": "select(out, any_of(c(\"term\", \"estimate\", \"std.error\")))",
+    "5": "select(out, term, estimate, std.error)"
   },
   "notes": {
     "3": "In some shops a higher price costs many buyers, in others hardly any."
@@ -33,7 +34,8 @@
         "lmer(sold ~ price + (1 | shop),",
         "    data = weeks) |>",
         "  tidy(effects = \"fixed\") |>",
-        "  filter(term == \"price\")"
+        "  filter(term == \"price\") |>",
+        "  select(estimate, std.error)"
       ],
       "why": "0.5 comes from (1 | shop), with the same slope for each shop."
     },

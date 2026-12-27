@@ -12,8 +12,8 @@ You choose what you study today, and the cards of the others stay away:
 | SQL | 45 | window functions in DuckDB: running totals, ranks and gaps; frames, shares and ties; joins that lose or double rows, `NULL`, `PIVOT`, `ASOF`, recursion |
 | DAX | 37 | `CALCULATE`; two fact tables of different level, such as sales by day and a budget by month; time: last year, a business year, 12 months, stock, new clients |
 | ggplot2 | 28 | what is worked out before anything is drawn; what is new since 3.5 and 4.0; what a picture does to the numbers |
-| Tidymodels | 168 | a study path in 17 numbered stages: splits, recipes, gaps, bins and curves, too many categories, embed, dates and time (timetk), tuning, the last model, workflow sets, faster searches (racing, annealing, Bayes) and tricks that save time, rare classes, evaluation (numbers, classes), DALEX, clusters (tidyclust) |
-| Statistics | 15 | what the numbers of a model say: coefficients, odds, p-values, intervals |
+| Tidymodels | 180 | a study path in 18 numbered stages: splits, recipes, gaps, bins and curves, too many categories, embed, dates and time (timetk), tuning, the last model, workflow sets, faster searches (racing, annealing, Bayes) and tricks that save time, rare classes, evaluation (numbers, classes), DALEX, clusters (tidyclust) and how to tune them |
+| Statistics | 52 | what the numbers of a model say; curves with mgcv (GAM), corners with earth (MARS), shops and clients in mixed models with lme4 |
 | plotly | 19 | traces, colours and order; axes, labels and `ggplotly()` |
 | leaflet | 23 | maps: zoom, backgrounds and layers; points, colours, legends, clusters. The land is a plain drawing, not real tiles |
 | Power Query | 25 | M: `null`, types and errors; order, groups and joins (needs app 0.6) |

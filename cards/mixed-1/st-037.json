@@ -16,7 +16,8 @@
     "  select(group, sd = estimate)"
   ],
   "look": {
-    "2": "summarise(days, eur = mean(eur), .by = shop)"
+    "2": "summarise(days, eur = mean(eur), .by = shop)",
+    "3": "select(out, group, term, estimate)"
   },
   "notes": {
     "2": "The means of the four shops. lmer() says: boundary (singular) fit."

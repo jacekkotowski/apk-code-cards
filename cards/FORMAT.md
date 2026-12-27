@@ -8,6 +8,7 @@ One card is one file, `cards/<pack>/<id>.json`. `Rscript cards/run.R cards/<pack
 | `topic`, `title` | The function, as the lists and the card that is read show it: `add_count()`; a short name for what the card teaches, shown below it, and after a question only with the answer |
 | `setup` | R lines that make the tables, small and invented (never real or work data); one table may cover several lines. A cell of a list-column is shown as `[10, 20]`, a table in a cell as `<tibble [3 × 2]>` |
 | `code` | The code to read: one pipeline that gives a table, one step a line, `\|>` at the line's end |
+| `long` | Optional: a table of `setup` with more than 10 rows -> what one row is: `{"shops": "one for each shop"}`. It is not shown; a line above the code tells its columns, its rows and this text |
 | `ask` | One question with one short answer |
 | `answer` | R code that takes the answer from the result, which is called `out`: `nrow(out)`, `out$total[1]` |
 | `why` | Why the answer is right, one or two sentences |
@@ -33,7 +34,7 @@ Refused by `run.R`: code that fails or warns, a setup that makes something else 
 | `ggplot2` | one plot, `+` at the line's end | the result is a picture; a warning is shown under it |
 | `plotly` | one chart: `plot_ly()` with `\|>` at the line's end, `subplot()` or `ggplotly()` | the result is a picture; `touch` |
 | `leaflet` | one map: `leaflet()` with `\|>` at the line's end | the result is a picture; `touch` |
-| `tidymodels` | one pipeline | a recipe, a workflow or a split is shown in words; a warning is shown under the result |
+| `tidymodels` | one pipeline | a recipe, a model, a workflow or a split is shown in words, a plot as a picture; a warning is shown under the result |
 
 A pack in any other language than `R` has format 2, and only version 0.5 or later of the app shows it; `M` has format 3 and needs 0.6. Older versions pass over them.
 
@@ -64,7 +65,7 @@ The results cannot be made here: only the engine inside Power BI Desktop runs DA
 
 **Random numbers**: `set.seed()` in the setup, or each run gives another result and the card is refused.
 
-**tidymodels**: `look` shows what is inside a value that is no table: the number of a line -> R code on `out`, for example `{"3": "tidy(out, 1)"}`.
+**tidymodels**: `look` shows what is inside a value that is no table: the number of a line -> R code on `out`, for example `{"3": "tidy(out, 1)"}`. It may use the tables of `setup` and may be a plot. With ggplot2 among the `packages` there is `curve_of(out, shops, "price", "eur")`: the rows as points and the model as a curve, with the other columns at their mean. The last line has no `look`: it shows what the code gives.
 
 ## Write it
 

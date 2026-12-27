@@ -47,7 +47,8 @@
         "  mutate(half =",
         "    rep(1:2, each = 50)) |>",
         "  lm(eur ~ half, data = _) |>",
-        "  glance()"
+        "  glance() |>",
+        "  select(r.squared, p.value)"
       ],
       "why": "That is with two groups by the row number, an honest test."
     }

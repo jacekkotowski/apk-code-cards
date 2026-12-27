@@ -52,7 +52,8 @@
         "  lmer(sold ~ usual + change +",
         "    (1 | shop), data = _) |>",
         "  tidy(effects = \"fixed\") |>",
-        "  filter(term == \"usual\")"
+        "  filter(term == \"usual\") |>",
+        "  select(estimate, std.error)"
       ],
       "answer": "round(out$estimate, 1)",
       "why": "That is between shops: what a shop sells more whose usual price is 1 € higher."

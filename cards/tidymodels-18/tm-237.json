@@ -22,7 +22,7 @@
     "  slice_max(width)"
   ],
   "look": {
-    "2": "ggplot(stops, aes(km, side)) + geom_point() + coord_equal()",
+    "2": "ggplot(stops, aes(km, side)) + geom_point()",
     "6": "tibble(linkage = out$linkage, fit = \"clusters\")"
   },
   "notes": {
@@ -57,8 +57,7 @@
         "  bind_cols(stops) |>",
         "  ggplot(aes(km, side,",
         "    colour = .cluster)) +",
-        "  geom_point() +",
-        "  coord_equal()"
+        "  geom_point()"
       ],
       "say": "West and east: each driver has to serve both roads."
     },
@@ -72,8 +71,7 @@
         "  bind_cols(stops) |>",
         "  ggplot(aes(km, side,",
         "    colour = .cluster)) +",
-        "  geom_point() +",
-        "  coord_equal()"
+        "  geom_point()"
       ],
       "say": "One road for each driver."
     }

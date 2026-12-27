@@ -10,19 +10,21 @@
     "orders": "one for each order, in €"
   },
   "code": [
-    "tibble(basket = c(50, 100, 200),",
-    "  mars = earth(profit ~ basket,",
-    "    data = orders) |>",
-    "    predict(tibble(basket)) |>",
-    "    as.numeric(),",
-    "  forest = ranger::ranger(",
-    "    profit ~ basket, orders,",
-    "    seed = 1) |>",
-    "    predict(tibble(basket)) |>",
-    "    pluck(\"predictions\"))"
+    "tibble(",
+    "  basket = c(50, 100, 200)) |>",
+    "  mutate(mars =",
+    "    earth(profit ~ basket,",
+    "      data = orders) |>",
+    "      predict(tibble(basket)) |>",
+    "      as.numeric()) |>",
+    "  mutate(forest = ranger::ranger(",
+    "      profit ~ basket, orders,",
+    "      seed = 1) |>",
+    "      predict(tibble(basket)) |>",
+    "      pluck(\"predictions\"))"
   ],
   "notes": {
-    "11": "No order in the data is above 100 €."
+    "2": "No order in the data is above 100 €."
   },
   "ask": "The largest basket was 100 €. What does MARS say for 200 €?",
   "answer": "round(out$mars[3])",

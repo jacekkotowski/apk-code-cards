@@ -290,10 +290,34 @@
    "sha256": "7b9f4b619e979a50f5493f93052ee060d6033f031a02639cef8cf799001a72a5"
   },
   {
+   "file": "tidymodels-18.json",
+   "title": "18 · Tuning the clusters",
+   "cards": 12,
+   "sha256": "e5c20c7c9b2786a78beb2900611e0f295192a7cb6b9fd02936a607258fd10dd5"
+  },
+  {
    "file": "stats-1.json",
    "title": "What a model’s numbers say",
    "cards": 15,
    "sha256": "e14b85fcce6e10c15a93feeba39d309b86a15795c217c826a7ecdc725bf17d94"
+  },
+  {
+   "file": "gam-1.json",
+   "title": "GAM: curves for prices and seasons",
+   "cards": 14,
+   "sha256": "7f7764005528163ec182e33e4cc216643023a4a4cf1574e3d68651287390bbd2"
+  },
+  {
+   "file": "mars-1.json",
+   "title": "MARS: limits and corners",
+   "cards": 9,
+   "sha256": "f423ab78f5dd62a19f6c70b19aa81cad085ea302071f8301c2d20ada8b1a8608"
+  },
+  {
+   "file": "mixed-1.json",
+   "title": "Mixed models: shops, sellers, clients",
+   "cards": 14,
+   "sha256": "359f4b2bad433929c2328500a6a5ee72e5b715c9425eac8f6579b0d47bf5cedd"
   }
  ]
 }

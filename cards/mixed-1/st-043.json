@@ -35,7 +35,9 @@
         "lmer(sold ~ week + (1 | shop),",
         "    data = weeks) |>",
         "  augment(newdata = tibble(",
-        "    shop = \"1\", week = c(13, 39)))"
+        "    shop = \"1\",",
+        "    week = c(13, 39))) |>",
+        "  select(shop, week, .fitted)"
       ],
       "why": "That is lmer(): a straight line through a wave."
     },

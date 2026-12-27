@@ -83,14 +83,15 @@
         "      limit ~ s(x)))),",
         "    mars = c(predict(earth(",
         "      limit ~ x)))) |>",
+        "  filter(x > 4, x < 8) |>",
         "  ggplot(aes(x, limit)) +",
-        "  geom_point() +",
+        "  geom_point(colour = \"grey\") +",
         "  geom_line(aes(y = gam),",
         "    colour = \"blue\") +",
         "  geom_line(aes(y = mars),",
         "    colour = \"red\")"
       ],
-      "say": "The GAM (blue) rounds the corner off, MARS (red) has it at 6."
+      "say": "From 4 to 8. The GAM (blue) rounds the corner off, MARS (red) has it at 6."
     }
   ]
 }

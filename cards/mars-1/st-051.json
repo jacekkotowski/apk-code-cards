@@ -22,7 +22,8 @@
     "  select(num_terms, prod_degree)"
   ],
   "look": {
-    "8": "collect_metrics(out) |> filter(.metric == \"rmse\") |> select(num_terms, prod_degree, mean) |> pivot_wider(names_from = prod_degree, values_from = mean, names_prefix = \"degree \")"
+    "8": "collect_metrics(out) |> filter(.metric == \"rmse\") |> select(num_terms, prod_degree, mean) |> pivot_wider(names_from = prod_degree, values_from = mean, names_prefix = \"degree \")",
+    "9": "select(out, num_terms, prod_degree)"
   },
   "notes": {
     "4": "num_terms is nprune of earth(), prod_degree is degree.",

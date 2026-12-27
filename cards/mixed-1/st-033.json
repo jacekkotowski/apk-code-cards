@@ -18,7 +18,8 @@
   ],
   "look": {
     "2": "ggplot(clients, aes(after, eur, group = client)) + geom_line() + geom_point() + scale_x_continuous(breaks = 0:1)",
-    "3": "select(out, any_of(c(\"term\", \"estimate\", \"std.error\")))"
+    "3": "select(out, any_of(c(\"term\", \"estimate\", \"std.error\")))",
+    "4": "select(out, term, estimate, std.error)"
   },
   "notes": {
     "2": "Each line is a client. They differ a lot, and most lines go up a little."
@@ -32,7 +33,8 @@
         "lm(eur ~ after,",
         "    data = clients) |>",
         "  tidy() |>",
-        "  filter(term == \"after\")"
+        "  filter(term == \"after\") |>",
+        "  select(estimate, std.error)"
       ],
       "why": "13.5 is what lm() says. The effect of 5 € would drown in it."
     },

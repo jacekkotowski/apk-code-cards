@@ -16,7 +16,8 @@
     "  select(term, edf)"
   ],
   "look": {
-    "2": "curve_of(out, months, \"month\", \"sold\", point = 1.8)"
+    "2": "curve_of(out, months, \"month\", \"sold\", point = 1.8)",
+    "3": "select(out, term, edf, p.value)"
   },
   "notes": {
     "2": "k is the room that a curve has. If you say nothing it is 10, too little for twelve turns."

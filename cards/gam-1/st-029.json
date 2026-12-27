@@ -36,7 +36,8 @@
         "gam(sold ~ s(week, k = 20) +",
         "      price, data = weeks) |>",
         "  tidy(parametric = TRUE) |>",
-        "  filter(term == \"price\")"
+        "  filter(term == \"price\") |>",
+        "  select(estimate, std.error)"
       ],
       "answer": "round(out$estimate, 2)",
       "why": "That is the slope: pieces for each € more."

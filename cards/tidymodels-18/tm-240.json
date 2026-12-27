@@ -74,7 +74,8 @@
         "  augment(clients) |>",
         "  summarise(n = n(),",
         "    across(visits:returns, mean),",
-        "    .by = .pred_cluster)"
+        "    .by = .pred_cluster) |>",
+        "  rename(group = .pred_cluster)"
       ],
       "say": "The size belongs to it: how many clients is this about?"
     }

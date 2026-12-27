@@ -35,7 +35,8 @@
         "lm(eur ~ price,",
         "    data = shops) |>",
         "  tidy() |>",
-        "  filter(term == \"price\")"
+        "  filter(term == \"price\") |>",
+        "  select(estimate, std.error)"
       ],
       "answer": "abs(round(out$estimate))",
       "why": "0 is the slope of lm(). It says that the price does not matter at all."

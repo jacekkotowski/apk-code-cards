@@ -17,7 +17,8 @@
   ],
   "look": {
     "1": "weeks",
-    "2": "curve_of(out, weeks, \"week\", \"calls\")"
+    "2": "curve_of(out, weeks, \"week\", \"calls\")",
+    "3": "select(out, term, edf, p.value)"
   },
   "notes": {
     "2": "nb() is for counts that scatter more than pure chance: one week has 6 calls, another 155."
