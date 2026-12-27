@@ -105,15 +105,14 @@
   "goal": "a sum that starts again in July",
   "why": "The text names the last day of the year: the month, then the day.",
   "code": [
-   "YTD = TOTALYTD(",
-   "  [Sold],",
+   "YTD = TOTALYTD([Sold],",
    "  Dates[Day],",
    "  \"6/30\"",
    ")"
   ],
   "lines": [
-   4,
-   4
+   3,
+   3
   ],
   "wrong": [
    {
@@ -127,12 +126,6 @@
      "\"12/31\""
     ],
     "why": "This is the calendar year."
-   },
-   {
-    "code": [
-     "\"5/31\""
-    ],
-    "why": "Then the sum starts again in June."
    }
   ]
  }

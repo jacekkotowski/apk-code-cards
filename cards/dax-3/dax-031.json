@@ -106,8 +106,7 @@
   "code": [
    "Run = CALCULATE(",
    "  [Sold],",
-   "  DATESBETWEEN(",
-   "    Dates[Day],",
+   "  DATESBETWEEN(Dates[Day],",
    "    BLANK(),",
    "    MAX(Dates[Day])",
    "  )",
@@ -115,12 +114,15 @@
   ],
   "lines": [
    5,
-   6
+   5
   ],
-  "early": {
-   "6": "The start comes before the end."
-  },
   "wrong": [
+   {
+    "code": [
+     "BLANK()"
+    ],
+    "why": "A blank end in every row: always all days."
+   },
    {
     "code": [
      "MAX(Sales[Day])"

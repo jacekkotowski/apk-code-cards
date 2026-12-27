@@ -106,35 +106,34 @@
  ],
  "write": {
   "goal": "growth, only for months with sales",
-  "why": "IF without a third part gives a blank, and the month to come stays empty.",
+  "why": "The difference stands above the line, last year below it.",
   "code": [
    "Growth = IF(",
    "  NOT ISBLANK([Sold]),",
-   "  DIVIDE([Sold] - [LY], [LY])",
-   ")"
+   "  DIVIDE(",
+   "    [Sold] - [LY],",
+   "    [LY]",
+   "  ))"
   ],
   "lines": [
-   2,
-   2
+   4,
+   5
   ],
+  "early": {
+   "5": "DIVIDE takes the part above the line first."
+  },
   "wrong": [
    {
     "code": [
-     "NOT ISBLANK([LY]),"
+     "[LY] - [Sold],"
     ],
-    "why": "Last year is known for April, so its -1 stays."
+    "why": "The sign is turned round: a gain looks like a loss."
    },
    {
     "code": [
-     "[Sold] > [LY],"
+     "[Sold]"
     ],
-    "why": "This hides March too: the months that went down."
-   },
-   {
-    "code": [
-     "ISBLANK([Sold]),"
-    ],
-    "why": "This shows only the month without sales."
+    "why": "This divides by this year. Growth is measured against the year before."
    }
   ]
  }

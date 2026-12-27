@@ -6,7 +6,7 @@
   "Stock <- tibble(Shop = c(\"Oslo\", \"Rome\", \"Oslo\"), Day = as.Date(c(\"2026-04-05\", \"2026-04-20\", \"2026-04-28\")), Qty = c(20, 15, 8))"
  ],
  "measures": [
-  "Counted = SUM(Stock[Qty])"
+  "N = SUM(Stock[Qty])"
  ],
  "visual": {
   "by": [
@@ -17,7 +17,7 @@
  "code": [
   "End = LASTNONBLANKVALUE(",
   "  Stock[Day],",
-  "  [Counted]",
+  "  [N]",
   ")"
  ],
  "ask": "Rome was counted on 20 April, Oslo last on 28 April. In a table by Shop, what is End in the Total row?",
@@ -30,9 +30,9 @@
     3
    ],
    "run": [
-    "DEFINE MEASURE Stock[Counted] = SUM(Stock[Qty])",
+    "DEFINE MEASURE Stock[N] = SUM(Stock[Qty])",
     "EVALUATE",
-    "SUMMARIZECOLUMNS(Stock[Day], \"Counted\", [Counted])",
+    "SUMMARIZECOLUMNS(Stock[Day], \"N\", [N])",
     "ORDER BY Stock[Day]"
    ],
    "note": "In the total: what was counted on each day, both shops together."
@@ -51,7 +51,7 @@
     "End = SUMX(",
     "  VALUES(Stock[Shop]),",
     "  LASTNONBLANKVALUE(Stock[Day],",
-    "    [Counted])",
+    "    [N])",
     ")"
    ],
    "why": "23 is right for a stock: 8 in Oslo and 15 in Rome. For that every shop has to be asked by itself."
@@ -60,7 +60,7 @@
    "code": [
     "End = SUMX(",
     "  VALUES(Stock[Day]),",
-    "  [Counted]",
+    "  [N]",
     ")"
    ],
    "why": "43 adds up all counts."
@@ -73,7 +73,7 @@
     "End = SUMX(",
     "  VALUES(Stock[Shop]),",
     "  LASTNONBLANKVALUE(Stock[Day],",
-    "    [Counted])",
+    "    [N])",
     ")"
    ],
    "say": "First the last count of each shop, then the sum. The rows stay as they are."
@@ -85,26 +85,31 @@
   "code": [
    "End = SUMX(",
    "  VALUES(Stock[Shop]),",
-   "  LASTNONBLANKVALUE(Stock[Day],",
-   "    [Counted])",
+   "  LASTNONBLANKVALUE(Stock[Day], [N])",
    ")"
   ],
   "lines": [
-   2,
-   2
+   3,
+   3
   ],
   "wrong": [
    {
     "code": [
-     "VALUES(Stock[Day]),"
+     "[N]"
     ],
-    "why": "Day by day: this adds up every count."
+    "why": "This adds up every count of the shop."
    },
    {
     "code": [
-     "ALL(Stock[Shop]),"
+     "MAX(Stock[Qty])"
     ],
-    "why": "Then each row shows both shops."
+    "why": "This is the largest count, not the last one."
+   },
+   {
+    "code": [
+     "LASTDATE(Stock[Day])"
+    ],
+    "why": "This is a day, not a number of things."
    }
   ]
  }

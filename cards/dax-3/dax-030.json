@@ -121,27 +121,27 @@
    ")"
   ],
   "lines": [
-   5,
-   5
+   6,
+   6
   ],
   "wrong": [
    {
     "code": [
-     "MIN(Dates[Day]),"
+     "12, MONTH"
     ],
-    "why": "From the first day of the month nearly the whole month is missing."
+    "why": "This goes 12 months ahead."
    },
    {
     "code": [
-     "MAX(Sales[Day]),"
+     "-1, MONTH"
     ],
-    "why": "In a month without sales this is blank."
+    "why": "This is the month alone."
    },
    {
     "code": [
-     "DATE(2026, 3, 31),"
+     "-13, MONTH"
     ],
-    "why": "Then every row has the same window."
+    "why": "Then the row's own month is in it twice, of this year and of the last."
    }
   ]
  }

@@ -88,7 +88,7 @@
     "  LASTDATE(Stock[Day])",
     ")"
    ],
-   "say": "The last day of the counts, not of the calendar. The result is the same, and it is faster on a large table."
+   "say": "The last day of the counts, not of the calendar. Here the result is the same."
   }
  ],
  "write": {

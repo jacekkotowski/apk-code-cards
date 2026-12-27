@@ -3,7 +3,7 @@
  "topic": "DATEADD(…, -1, MONTH)",
  "title": "There is no 31 February",
  "setup": [
-  "Sales <- tibble(Day = as.Date(c(\"2026-02-10\", \"2026-02-28\", \"2026-03-01\", \"2026-03-28\", \"2026-03-30\")), Eur = c(10, 50, 5, 20, 30))",
+  "Sales <- tibble(Day = as.Date(c(\"2026-02-10\", \"2026-02-28\", \"2026-03-01\", \"2026-03-28\", \"2026-03-30\")), Eur = c(10, 50, 5, 20, 25))",
   "Dates <- tibble(Day = seq(as.Date(\"2026-01-01\"), as.Date(\"2026-12-31\"), \"day\"), Month = format(Day, \"%Y-%m\"))"
  ],
  "relations": [

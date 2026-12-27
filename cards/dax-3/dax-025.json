@@ -95,17 +95,6 @@
     "    Dates[Day] <= last)))"
    ],
    "say": "Now March has eight days in both years, and the total is fair too."
-  },
-  {
-   "label": "PARALLELPERIOD",
-   "code": [
-    "LY = CALCULATE(",
-    "  [Sold],",
-    "  PARALLELPERIOD(Dates[Day],",
-    "    -1, YEAR)",
-    ")"
-   ],
-   "say": "The whole last year in every row. Use it for a share of last year."
   }
  ],
  "write": {
