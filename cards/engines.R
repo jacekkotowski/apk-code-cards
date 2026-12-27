@@ -286,16 +286,16 @@ engines$DAX <- local({
   kind <- function(x) if (inherits(x, "Date")) "DATETIME" else if (is.character(x)) "STRING" else if (is.logical(x)) "BOOLEAN" else if (all(x == round(x), na.rm = TRUE)) "INTEGER" else "DOUBLE"
   constant <- function(x) ifelse(is.na(x), "BLANK()", if (is.character(x) || inherits(x, "Date")) paste0('"', x, '"') else toupper(as.character(x)))
   type <- c(DATETIME = "dateTime", STRING = "string", BOOLEAN = "boolean", INTEGER = "int64", DOUBLE = "double")
-  a_table <- function(n, d) {
+  a_table <- function(n, d, day = NULL) {               # day: the column by which the table is marked as a date table
     k <- vapply(d, kind, ""); rows <- do.call(paste, c(lapply(d, constant), sep = ", "))
-    list(name = n, columns = lapply(names(d), function(x) list(type = "calculatedTableColumn", name = x, dataType = type[[k[[x]]]], isNameInferred = TRUE, isDataTypeInferred = TRUE, sourceColumn = paste0("[", x, "]"))),
-      partitions = list(list(name = n, mode = "import", source = list(type = "calculated", expression = paste0("DATATABLE(", paste0('"', names(d), '", ', k, collapse = ", "), ", {", paste0("{", rows, "}", collapse = ", "), "})")))))
+    c(list(name = n), if (!is.null(day)) list(dataCategory = "Time"), list(columns = lapply(names(d), function(x) c(if (identical(x, day)) list(isKey = TRUE), list(type = "calculatedTableColumn", name = x, dataType = type[[k[[x]]]], isNameInferred = TRUE, isDataTypeInferred = TRUE, sourceColumn = paste0("[", x, "]")))),
+      partitions = list(list(name = n, mode = "import", source = list(type = "calculated", expression = paste0("DATATABLE(", paste0('"', names(d), '", ', k, collapse = ", "), ", {", paste0("{", rows, "}", collapse = ", "), "})"))))))
   }
   a_relation <- function(r, i) { a <- half(r$from); b <- half(r$to); c(list(name = paste0("r", i), fromTable = b[1], fromColumn = b[2], toTable = a[1], toColumn = a[2]),
     if (isTRUE(r$many)) list(toCardinality = "many"), list(crossFilteringBehavior = if (isTRUE(r$both)) "bothDirections" else "oneDirection"), if (identical(r$active, FALSE)) list(isActive = FALSE)) }
   model <- function(card) {
     env <- tables_of(unlist(card$setup)); n <- sort(ls(env), method = "radix")
-    m <- list(culture = "en-US", defaultPowerBIDataSourceVersion = "powerBI_V3", tables = lapply(n, function(x) a_table(x, get(x, env))))
+    m <- list(culture = "en-US", defaultPowerBIDataSourceVersion = "powerBI_V3", tables = lapply(n, function(x) a_table(x, get(x, env), if (length(card$marked) && half(card$marked)[1] == x) half(card$marked)[2])))
     if (length(card$relations)) m$relationships <- Map(a_relation, card$relations, seq_along(card$relations), USE.NAMES = FALSE)
     as.character(jsonlite::toJSON(m, auto_unbox = TRUE))
   }
@@ -312,8 +312,10 @@ engines$DAX <- local({
   list(format = 2, na = "blank", logical = function(x) ifelse(x, "True", "False"), date = "%-d %b", sep = "", arg = ",", whole = balanced, args = identity,
     begin = function(first, last) { n <- length(first); first[n] <- sub(",\\s*$", "", first[n]); c(first, last) },
     # What stands above the measure: the relationships, 1 and * at their ends and the arrow in the direction of the filter, and the measures that are given.
-    about = function(card) Filter(length, list(
-      model = lapply(card$relations, function(r) { a <- half(r$from); b <- half(r$to); paste0(a[1], if (isTRUE(r$many)) " * " else " 1 ", if (isTRUE(r$both)) "\u2194" else "\u2192", " * ", b[1], ", by ", if (a[2] == b[2]) a[2] else paste0(a[2], " = ", b[2]), if (identical(r$active, FALSE)) ", not active") }),
+    # A date table is too long for a phone: a line says which days it has.
+    calendar = function(name, d) if (nrow(d) > 10 && inherits(d[[1]], "Date") && all(diff(d[[1]]) == 1)) paste0(name, ": ", paste(names(d), collapse = ", "), "; a row for every day, ", paste(format(range(d[[1]]), "%-d %B %Y"), collapse = " to ")),
+    about = function(card, days) Filter(length, list(
+      model = c(as.list(days), if (length(card$marked)) list(paste0(half(card$marked)[1], " is marked as a date table, by ", half(card$marked)[2])), lapply(card$relations, function(r) { a <- half(r$from); b <- half(r$to); paste0(a[1], if (isTRUE(r$many)) " * " else " 1 ", if (isTRUE(r$both)) "\u2194" else "\u2192", " * ", b[1], ", by ", if (a[2] == b[2]) a[2] else paste0(a[2], " = ", b[2]), if (identical(r$active, FALSE)) ", not active") })),
       given = as.list(unlist(card$measures)))),
     start = function(dir) {
       file <<- file.path(dir, "results.json"); if (!file.exists(file)) return()
