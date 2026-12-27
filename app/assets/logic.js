@@ -1,6 +1,7 @@
 // What to show and when. No page and no Android in here, so tests/logic_test.js runs it on a PC.
 // Progress: { format: 1, study: "SQL", cards: { "tv-001": { box, due, seen, right, last, pick, hidden, turn, wrote } } }, keyed by the card's
-// permanent id, so new versions and new packs never touch what was learned. study: the subject that was chosen last. turn: how the card comes
+// permanent id, so new versions and new packs never touch what was learned. study: the subject that was chosen last. place: { SQL: 'sql-004' }, the
+// card that reading goes on with in each subject. read: the day a card was last read; that says nothing about how well it is known. turn: how the card comes
 // next, 'read' or 'write', missing until it was written once. pick: the last choice in reading; wrote: the wrong line that was tapped last in writing.
 (function (root) {
   const DAYS = [1, 3, 7, 21, 60];            // box 0..4: days until the card comes back
@@ -20,11 +21,15 @@
   /** The progress with one card changed. */
   const put = (progress, id, c) => Object.assign({}, progress, { cards: Object.assign({}, progress.cards, { [id]: c }) });
   const hide = (progress, id, hidden) => put(progress, id, Object.assign({}, progress.cards[id], { hidden }));
+  /** The card was read. Nothing is counted: a card that was only read is still new to the questions. `stay`: reading goes on here next time. */
+  const read = (progress, card, today, stay) => Object.assign(put(progress, card.id, Object.assign({}, progress.cards[card.id], { read: today })), stay ? { place: Object.assign({}, progress.place, { [card.subject]: card.id }) } : {});
+  /** Where reading goes on among these cards: the one that was open last, else the first. */
+  const bookmark = (cards, progress) => { const open = cards.filter(c => !(progress.cards[c.id] || {}).hidden); return open.find(c => (progress.place || {})[c.subject] === c.id) || open[0]; };
   /** What can be studied, in the order of the packs, and the packs of one subject with their cards. */
   const subjects = cards => [...new Set(cards.map(c => c.subject))];
   const chapters = (cards, subject) => [...new Set(cards.filter(c => c.subject === subject).map(c => c.pack))].map(p => Object.assign({}, p, { cards: cards.filter(c => c.pack === p) }));
-  /** How well a card is known: '' new, 'half' on its way, 'full' right three times in a row or more. */
-  const level = p => !p || !p.seen ? '' : p.box > 2 ? 'full' : 'half';
+  /** How well a card is known: '' new, 'half' read or on its way, 'full' right three times in a row or more. */
+  const level = p => !p || !p.seen && !p.read ? '' : p.box > 2 ? 'full' : 'half';
   /** Is the card written this time, not read? First it is read; once that went right it is written, and then the two take turns. */
   const writes = (card, p) => !!(card.write && p && p.seen) && (p.turn ? p.turn === 'write' : p.box > 0);
   /** Was it read well and never written? Then it need not wait for its day. */
@@ -99,7 +104,7 @@
       if (!/^[a-z]+-\d{3}$/.test(id) || !c || typeof c !== 'object') continue;
       const k = {};
       for (const f of ['box', 'seen', 'right']) if (Number.isInteger(c[f]) && c[f] >= 0) k[f] = c[f];
-      for (const f of ['due', 'last']) if (/^\d{4}-\d\d-\d\d$/.test(c[f])) k[f] = c[f];
+      for (const f of ['due', 'last', 'read']) if (/^\d{4}-\d\d-\d\d$/.test(c[f])) k[f] = c[f];
       if (typeof c.pick === 'string') k.pick = c.pick.slice(0, 80);
       if (c.turn === 'read' || c.turn === 'write') k.turn = c.turn;
       if (typeof c.wrote === 'string') k.wrote = c.wrote.slice(0, 200);
@@ -108,7 +113,8 @@
       if (k.seen && !k.due) k.due = '2000-01-01';
       cards[id] = k;
     }
-    return { progress: Object.assign({ format: 1 }, typeof o.progress.study === 'string' ? { study: o.progress.study.slice(0, 40) } : {}, { cards }), saved: String(o.saved || '') };
+    const p = o.progress.place, place = p && typeof p === 'object' ? Object.entries(p).filter(([s, id]) => s.length <= 40 && s !== '__proto__' && /^[a-z]+-\d{3}$/.test(id)).slice(0, 40) : [];
+    return { progress: Object.assign({ format: 1 }, typeof o.progress.study === 'string' ? { study: o.progress.study.slice(0, 40) } : {}, place.length ? { place: Object.fromEntries(place) } : {}, { cards }), saved: String(o.saved || '') };
   }
   const writeBackup = (progress, today) => JSON.stringify({ app: 'code-cards', saved: today, progress }, null, 1);
   /** What went wrong, in words, to share when asking for new cards. */
@@ -175,6 +181,6 @@
     if (at < line.length) out.push({ t: '', s: line.slice(at) });
     return out;
   }
-  const api = { DAYS, empty, day, addDays, answer, put, hide, subjects, chapters, level, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, rows, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens };
+  const api = { DAYS, empty, day, addDays, answer, put, hide, read, bookmark, subjects, chapters, level, writes, waits, queue, nextSet, when, find, changed, next, choices, offer, tap, written, rows, differs, readBackup, writeBackup, summary, readFeed, readPack, merge, news, idea, tokens };
   if (typeof module !== 'undefined') module.exports = api; else root.Logic = api;
 })(this);

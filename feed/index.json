@@ -8,6 +8,12 @@
    "sha256": "2a7574fe0e50bd71edf244cc3bc25a8749dc489e727c3efec2c7c94c4aac422b"
   },
   {
+   "file": "tidyverse-3.json",
+   "title": "Handy functions",
+   "cards": 17,
+   "sha256": "85e3206a76e317dd846e7e127be3e4343eb68b402f7ac8252f89a90d887ced58"
+  },
+  {
    "file": "window-1.json",
    "title": "Window functions",
    "cards": 5,

@@ -5,7 +5,7 @@ One card is one file, `cards/<pack>/<id>.json`. `Rscript cards/run.R cards/<pack
 | Field | What |
 |---|---|
 | `id` | Permanent: progress is kept under it. Never reuse or renumber one. The same as the file's name, like `tv-011`. |
-| `topic`, `title` | The function or idea; a short name for what the card teaches, shown after the answer and in Look up |
+| `topic`, `title` | The function, as the lists and the card that is read show it: `add_count()`; a short name for what the card teaches, shown below it, and after a question only with the answer |
 | `setup` | R lines that make the tables, small and invented (never real or work data); one table may cover several lines. A cell of a list-column is shown as `[10, 20]`, a table in a cell as `<tibble [3 × 2]>` |
 | `code` | The code to read: one pipeline that gives a table, one step a line, `\|>` at the line's end |
 | `ask` | One question with one short answer |

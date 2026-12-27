@@ -4,7 +4,7 @@ A card is only as good as its results, so a language is added when its code can 
 
 | Subject | Where it runs | How | Time |
 |---|---|---|---|
-| Tidyverse, ggplot2, Tidymodels, Statistics | here and on `ubuntu-24.04` | the R of `cards/r-lock.txt` (R 4.6.2, 368 packages, and tidyclust from CRAN, exact files from conda-forge), installed by `cards/r.sh` | 25 s to install, all 47 packs in about 5 minutes on 4 cores; nearly all of it are the stages of Tidymodels that tune |
+| Tidyverse, ggplot2, Tidymodels, Statistics | here and on `ubuntu-24.04` | the R of `cards/r-lock.txt` (R 4.6.2, 368 packages, and tidyclust from CRAN, exact files from conda-forge), installed by `cards/r.sh` | 25 s to install, all 48 packs in about 5 minutes on 4 cores; nearly all of it are the stages of Tidymodels that tune |
 | plotly | the same | plotly 4.12.1 (plotly.js 2.25.2) drawn by Kaleido 0.2.1, a browser of 194 MB from conda-forge that is in the lock file too | 1 s to start, 0.1 s a chart |
 | leaflet | the same | leaflet 2.2.3 (Leaflet 1.3.1) with R's own binding, in the same browser; `cards/leaflet.js` turns the page into an SVG of 9 to 11 KB | as plotly |
 | SQL | the same | DuckDB 2.0.1 inside that R (`DBI`, one thread) | under 5 s |
@@ -48,6 +48,8 @@ Measured on 2026-12-26: `step_pca()` neither centers nor scales. `step_range()` 
 **Text, stringr 1.6.0** (measured): `str_replace_all()` with named pairs works through them one after another, so A → B and B → C makes C of A; `replace_values()` of dplyr 1.2 does not. `str_detect(x, c("a", "b"))` with two rows pairs them silently, with three it stops. `arrange()` sorts text as in the C locale (capitals first, Ł after z) unless `.locale` is given.
 
 **Lists and factors, purrr 1.2.2, forcats 1.0.1** (measured): `compact()` keeps a table without rows. `map_dbl()` of dates gives numbers, `map_vec()` dates. `enframe()` is in tibble, which `run.R` does not load by itself: `"packages": ["tibble"]`. A join of a factor with a text gives a text, silently. `other_level` does not take `NA`. A line of "Write it" needs at least three lines to choose from (`tests/logic_test.js`).
+
+**Handy functions, dplyr 1.2.1 and tidyr 1.3.2** (measured 2026-12-27): `rows_upsert()` and `rows_update()` write a gap over a known value; `rows_patch()` only fills gaps. The newest known value of each column: `bind_rows(new, old) |> summarise(across(everything(), \(x) first(x, na_rm = TRUE)), .by = id)`. `first()` and `last()` have `na_rm` and `order_by`, `max()` has `na.rm`. `na_if()` takes one code (two stop), `replace_values(x, c(-9, -1) ~ NA)` many. `min_rank(-pick(a, b))` ranks by two columns; `desc(pick(a, b))` stops. A table stays row by row after `rowwise()` also in `summarise()`. `c_across()` without `rowwise()` sees all rows and does not warn. `expand()` knows only the values that occur, `full_seq()` fills the steps. `uncount()` drops rows with 0. `unite()` writes a gap as the text NA, `str_glue()` too, `str_c()` makes the whole text NA. `inner_join(unmatched = "error")` stops in place of losing rows.
 
 **Functions in dplyr** (measured): inside `filter()` an argument with the name of a column loses, `.env$x` asks for it. `{{ x }}` with a text is a constant: `count({{ x }})` gives one row. `count({{ cols }})` with `c(a, b)` stops, `count(pick({{ cols }}))` does not. A default such as `n = nrow(d)` is worked out at its first use.
 

@@ -1,12 +1,14 @@
 # Code Cards
 
-An Android app for learning to read code, and then to write it. You see a question, a small table and a short piece of code, guess the result, and then explore what really happens, line by line, and what each wrong answer's code would do. A card that was read right comes back as "Write it": you see the goal's table and build the code by tapping its lines, and every tap is answered with the table it gives. Five cards a set; every card can be looked up later by a word in its code. It works offline; the internet is used only to download new cards.
+An Android app to refresh useful functions, one after the other. A card shows a function, a short piece of code, what it gives, and why. Tap a line to see the table after it, or a button to see what other code would give. Next is the next card, and the app goes on where you stopped. Nothing is asked and nothing is counted.
+
+If you want more, a card can ask you: "Ask me this card" shows its question before the answer, and "Write it" lets you build the code by tapping its lines, each answered with the table it gives. "Ask me" on the first screen asks five cards; those come back after some days. All of it works without a connection.
 
 You choose what you study today, and the cards of the others stay away:
 
 | Subject | Cards | About |
 |---|---|---|
-| Tidyverse | 163 | dplyr, tidyr, joins, window functions, moving windows (slider), text and patterns (stringr), factors (forcats), lists, files and many models (purrr), dates, gaps and sessions (lubridate), your own functions (`{{ }}`, `...`) |
+| Tidyverse | 180 | handy functions, dplyr, tidyr, joins, window functions, moving windows (slider), text and patterns (stringr), factors (forcats), lists, files and many models (purrr), dates, gaps and sessions (lubridate), your own functions (`{{ }}`, `...`) |
 | SQL | 45 | window functions in DuckDB: running totals, ranks and gaps; frames, shares and ties; joins that lose or double rows, `NULL`, `PIVOT`, `ASOF`, recursion |
 | DAX | 24 | `CALCULATE`; two fact tables of different level, such as sales by day and a budget by month |
 | ggplot2 | 28 | what is worked out before anything is drawn; what is new since 3.5 and 4.0; what a picture does to the numbers |
@@ -31,6 +33,6 @@ They are about what surprises somebody who already uses these languages. Every r
 
 ## Copilot
 
-`.github/workflows/cards.yml` lets GitHub Copilot write tidyverse cards. The owner opens an issue titled `Cards: <idea>`, by hand or from the app's New idea screen; Copilot writes five cards, R runs them, and cards that pass go to a branch for reading and merging. Refused cards go back to Copilot once with the reasons; a card refused twice is left out, and the issue gets the reasons. Closing and reopening the issue starts a new try.
+`.github/workflows/cards.yml` lets GitHub Copilot write tidyverse cards. The owner opens an issue titled `Cards: <idea>`, by hand or from the app (More, New idea); Copilot writes five cards, R runs them, and cards that pass go to a branch for reading and merging. Refused cards go back to Copilot once with the reasons; a card refused twice is left out, and the issue gets the reasons. Closing and reopening the issue starts a new try.
 
 It needs one secret, `COPILOT_TOKEN`: a fine-grained personal access token with the permission "Copilot Requests". Without it the workflow stops and says so. First real run: 2026-12-23, five cards written, two refused by R.
