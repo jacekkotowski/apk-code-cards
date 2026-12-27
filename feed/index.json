@@ -128,6 +128,12 @@
    "sha256": "1b4ec9a2d1c0e4ec38bd3b9136dbf89ce732be433b9aa58c5c38e2c955f531e8"
   },
   {
+   "file": "dax-3.json",
+   "title": "Time: this year and last",
+   "cards": 13,
+   "sha256": "2ae02c589df8583884ba2057bab1411122fb850e3175f7418dd5be8b1d01f9ac"
+  },
+  {
    "file": "pq-1.json",
    "title": "Gaps, types and errors",
    "cards": 12,
