@@ -103,6 +103,17 @@
  ],
  "write": {
   "goal": "a sum that starts again in July",
+  "visual": {
+   "by": [
+    "Dates[Month]"
+   ],
+   "show": [
+    "Sold"
+   ],
+   "slicer": [
+    "TREATAS({\"2026-05\", \"2026-06\", \"2026-07\", \"2026-08\"}, Dates[Month])"
+   ]
+  },
   "why": "The text names the last day of the year: the month, then the day.",
   "code": [
    "YTD = TOTALYTD([Sold],",

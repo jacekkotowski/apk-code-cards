@@ -29,11 +29,9 @@
  "code": [
   "Sum12 = CALCULATE(",
   "  [Sold],",
-  "  DATESINPERIOD(",
-  "    Dates[Day],",
+  "  DATESINPERIOD(Dates[Day],",
   "    MAX(Dates[Day]),",
-  "    -12, MONTH",
-  "  )",
+  "    -12, MONTH)",
   ")"
  ],
  "ask": "In a table by Month for January to March 2026, what is Sum12 for 2026-03?",
@@ -43,7 +41,7 @@
   {
    "lines": [
     3,
-    7
+    5
    ],
    "run": [
     "EVALUATE",

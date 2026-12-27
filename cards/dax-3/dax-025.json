@@ -79,7 +79,18 @@
     "    -1, YEAR)",
     ")"
    ],
-   "why": "130 is the whole of 2025. PARALLELPERIOD gives full years, whatever the row is."
+   "why": "130 is the whole of 2025. PARALLELPERIOD gives full years, whatever the row is.",
+   "visual": {
+    "by": [
+     "Dates[Month]"
+    ],
+    "show": [
+     "Sold"
+    ],
+    "slicer": [
+     "TREATAS({\"2026-01\", \"2026-02\", \"2026-03\"}, Dates[Month])"
+    ]
+   }
   }
  ],
  "whatif": [
