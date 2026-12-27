@@ -9,6 +9,7 @@ One card is one file, `cards/<pack>/<id>.json`. `Rscript cards/run.R cards/<pack
 | `setup` | R lines that make the tables, small and invented (never real or work data); one table may cover several lines. A cell of a list-column is shown as `[10, 20]`, a table in a cell as `<tibble [3 × 2]>` |
 | `code` | The code to read: one pipeline that gives a table, one step a line, `\|>` at the line's end |
 | `long` | Optional: a table of `setup` with more than 10 rows -> what one row is: `{"shops": "one for each shop"}`. It is not shown; a line above the code tells its columns, its rows and this text |
+| `texts` | Optional: what the code reads that is no table, line by line. A name without a dot is a text, a name with one is a file in a folder of the card's own: `{"answer": ["[{\"id\": 1}]"], "may.csv": ["shop,eur", "A,5"]}`. The app shows them above the code. `{}` gives an empty folder to a card that writes files. The folder is emptied before every run |
 | `ask` | One question with one short answer |
 | `answer` | R code that takes the answer from the result, which is called `out`: `nrow(out)`, `out$total[1]` |
 | `why` | Why the answer is right, one or two sentences |
@@ -27,7 +28,7 @@ Refused by `run.R`: code that fails or warns, a setup that makes something else 
 
 | `lang` | The code is | What differs |
 |---|---|---|
-| `R` | one pipeline, `\|>` at the line's end; before it may stand the functions that it uses (`top <- function(d, n) {…}`) | the lines of a function and the first line of the pipeline are one step |
+| `R` | one pipeline, `\|>` at the line's end; before it may stand the functions that it uses (`top <- function(d, n) {…}`) | the lines of a function and the first line of the pipeline are one step; `test_that()` as the last step gives a table: the line of each check, its name, and passed, failed or stopped; one text is shown as words |
 | `SQL` | one query, run by DuckDB | needs `steps` and `order` |
 | `DAX` | one measure, `Name = …`, run by the engine of Power BI | needs `steps`; `relations`, `measures`, `visual` |
 | `M` | one `let … in …` of Power Query, run by the engine of its SDK | the steps are found by themselves |

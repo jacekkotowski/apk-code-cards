@@ -15,18 +15,29 @@ balanced <- function(p) { s <- gsub('"[^"]*"|\'[^\']*\'', "", paste(p, collapse 
 # Without an ORDER BY a query gives its rows in any order, so a card names the columns that the tables are sorted by before they are shown.
 in_order <- function(card, d) { by <- Filter(function(e) all(all.vars(e) %in% names(d)), lapply(card$order, str2lang)); arrange(d, !!!by) }
 
+# A test of testthat has no value. What it says of each check becomes a table: the line of the check, its name, and whether it passed.
+checked <- function(e, env) {
+  for (x in e[-length(e)]) eval(x, env)
+  b <- e[[length(e)]][[3]]; at <- vapply(attr(b, "srcref")[-1], `[[`, 0L, 1); name <- vapply(as.list(b)[-1], function(x) as.character(x[[1]])[1], ""); at <- at[startsWith(name, "expect_")]; name <- name[startsWith(name, "expect_")]
+  r <- testthat::ListReporter$new(); r$start_file("card"); testthat::with_reporter(r, eval(e[[length(e)]], env)); r <- r$get_results()[[1]]$results
+  if (length(r) != length(at)) stop("the test has ", length(at), " checks and gives ", length(r), " results: ", conditionMessage(r[[length(r)]]))
+  tibble::tibble(line = at, check = name, result = vapply(r, function(x) c(expectation_success = "passed", expectation_failure = "failed", expectation_error = "stopped")[[class(x)[1]]], ""))
+}
+
 engines <- list()
 engines$R <- list(
   format = 1, na = "NA", logical = as.character, sep = " |>", arg = ",",
   whole = function(p) !inherits(try(parse(text = gsub("= _\\b", "= x", p)), silent = TRUE), "try-error"), args = function(p) c("f(", p, ")"),
  
   run = function(card, lines) {
-    env <- tables_of(unlist(card$setup)); e <- parse(text = as.character(lines))   # NULL would read on in run.R itself
+    env <- tables_of(unlist(card$setup)); e <- parse(text = as.character(lines), keep.source = TRUE)   # NULL would read on in run.R itself
     own <- vapply(e[-length(e)], function(x) is.call(x) && identical(x[[1]], as.name("<-")) && is.call(x[[3]]) && identical(x[[3]][[1]], as.name("function")), NA)
     if (!length(e) || !all(own)) stop("the code must be one expression (one pipeline), and before it only the functions that it uses")
-    old <- options(warn = 2, dplyr.summarise.inform = FALSE); on.exit(options(old)); for (x in e) v <- eval(x, env); v
+    old <- options(warn = 2, dplyr.summarise.inform = FALSE); on.exit(options(old)); l <- e[[length(e)]]
+    if (is.call(l) && identical(l[[1]], as.name("test_that"))) return(checked(e, env))
+    for (x in e) v <- eval(x, env); v
   },
-  show = function(v) stop("the result is not a table"),
+  show = function(v) if (is.character(v) && length(v) == 1) list(words = unclass(v)) else stop("the result is not a table"),
   plain = function(m) {
     if (!is.na(x <- has(m, "object '([^']+)' not found")) || !is.na(x <- has(m, "[Cc]olumn `([^`]+)` (is not found|doesn't exist)"))) return(paste("there is no column", x))
     if (!is.na(x <- has(m, 'formal argument "([^"]+)" matched by multiple'))) return(paste(x, "is given twice"))

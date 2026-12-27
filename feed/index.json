@@ -98,6 +98,24 @@
    "sha256": "dd8d65973ada3bc5afc926f538826b6272eb9f1427765510ef96b9ef9ea8e49e"
   },
   {
+   "file": "functions-2.json",
+   "title": "Checking your functions",
+   "cards": 6,
+   "sha256": "47389855c1b2bb6bb5017b71d2abefc9c29e3002fc9da8ed074c1feafc227b11"
+  },
+  {
+   "file": "json.json",
+   "title": "JSON from a web service",
+   "cards": 10,
+   "sha256": "491b910f96f4a090d8f52e2fe3c92b95837962be876f862e54dc635f937e7f75"
+  },
+  {
+   "file": "big-files.json",
+   "title": "Big files with duckplyr",
+   "cards": 6,
+   "sha256": "c3c65ddc00b7572ad6891b15d2d0b3f4dbf778ee1fa8c0fa9dbf55d0e03033bf"
+  },
+  {
    "file": "sql-1.json",
    "title": "Window functions",
    "cards": 15,

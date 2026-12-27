@@ -27,6 +27,7 @@ cell <- function(col, i) {
   }
 }
 table_of <- function(d) {
+  if (inherits(d, "duckplyr_df")) d <- collect(d)                         # rows that are still in a file
   g <- if (is_grouped_df(d)) group_vars(d) else character()
   d <- ungroup(d)
   list(cols = as.list(names(d)),
@@ -154,13 +155,20 @@ build <- function(file) {
   need <- c("topic", "title", "setup", "code", "ask", "answer", "why", "wrong", "whatif")
   miss <- need[!need %in% names(c0)]
   if (length(miss)) { bad(id, "missing: ", paste(miss, collapse = ", ")); return(NULL) }
+  # Texts and files that the code reads. {"answer": ["{", ...]} is a text called answer; a name with a dot is a file.
+  src <- lapply(c0$texts, unlist)
+  c0$setup <- c(unlist(Map(function(n, l) { l <- paste0("c(", paste(encodeString(l, quote = '"'), collapse = ", "), ")"); if (grepl(".", n, fixed = TRUE)) paste0("writeLines(", l, ", \"", n, "\")") else paste0(n, " <- paste(", l, ", collapse = \"\\n\")") }, names(src), src)), unlist(c0$setup))
+  if (!is.null(c0$texts)) {                                               # a folder of its own, emptied before every run of the code; {} for a card that only writes files
+    w <- file.path(tempdir(), id); dir.create(w, showWarnings = FALSE); old <- setwd(w); on.exit(setwd(old))
+    c0$setup <- c(paste0("unlink(list.files(\"", w, "\", full.names = TRUE), recursive = TRUE)"), c0$setup)
+  }
   setup <- unlist(c0$setup); code <- unlist(c0$code)
   wide(id, "code", code)
   env <- tryCatch(tables_of(setup), error = function(e) { bad(id, "setup failed: ", conditionMessage(e)); NULL }); if (is.null(env)) return(NULL)
   report <- !is.null(E$about)                                             # DAX: some tables beside each other, their relationships and the code of one measure
   place <- function(n) { p <- regexpr(paste0("\\b", n, "\\b"), paste(if (report) setup else code, collapse = "\n")); if (p < 0) Inf else p }
   tables <- ls(env); tables <- tables[order(vapply(tables, place, 0))]   # in the order the code names them: the left table of a join on the left
-  other <- Filter(function(n) !is.data.frame(get(n, env)), tables)
+  tables <- setdiff(tables, names(src)); other <- Filter(function(n) !is.data.frame(get(n, env)), tables)
   if (length(other)) { bad(id, "the setup makes ", paste(other, collapse = ", "), ", which is no table"); return(NULL) }
   long <- unlist(c0$long); if (length(no <- setdiff(names(long), tables))) { bad(id, "long names ", paste(no, collapse = ", "), ", which the setup does not make"); return(NULL) }   # too many rows for a phone: told in a line, too
   for (n in names(long)) if (nrow(get(n, env)) <= MAX_ROWS) bad(id, "table ", n, " is short enough to be shown")
@@ -206,7 +214,8 @@ build <- function(file) {
     c(list(label = w$label, code = as.list(wl), say = w$say), t)
   })
   if (length(whatif) < 1) bad(id, "needs at least one what if")
-  c(list(id = id, topic = c0$topic, title = c0$title, data = data), if (report) E$about(c0, unname(days)), if (length(long)) list(model = lapply(names(long), function(n) { d <- get(n, env); paste0(n, ": ", paste(names(d), collapse = ", "), "; ", nrow(d), " rows, ", long[[n]]) })), list(code = as.list(code), ask = c0$ask,
+  told <- c(unlist(Map(function(n, l) { l <- gsub("  ", "\u00a0 ", l); if (length(l) == 1) paste0(n, ": ", l) else c(paste0(n, ":"), l) }, names(src), src), use.names = FALSE), vapply(names(long), function(n) { d <- get(n, env); paste0(n, ": ", paste(names(d), collapse = ", "), "; ", nrow(d), " rows, ", long[[n]]) }, ""))
+  c(list(id = id, topic = c0$topic, title = c0$title, data = data), if (report) E$about(c0, unname(days)), if (length(told)) list(model = as.list(unname(told))), list(code = as.list(code), ask = c0$ask,
          right = right, why = c0$why, wrong = wrong, steps = steps, whatif = whatif),
     if (!is.null(c0$write)) list(write = write_of(id, c0$write, c0, code)))
 }
@@ -236,6 +245,6 @@ if (length(problems)) {
 }
 # Each picture is stored once, and a result has its number.
 pics <- unique(grep("^<svg ", unlist(cards), value = TRUE)); if (length(pics)) cards <- rapply(cards, function(v) if (length(v) == 1 && startsWith(v, "<svg ")) match(v, pics) else v, "character", how = "replace")
-write(toJSON(c(list(format = E$format, id = pack$id, lang = pack$lang, title = pack$title), pack[intersect(c("subject", "about", "rules"), names(pack))],
+write(toJSON(c(list(format = if (any(vapply(cards, function(c) !is.null(c$model), NA))) max(2, E$format) else E$format, id = pack$id, lang = pack$lang, title = pack$title), pack[intersect(c("subject", "about", "rules"), names(pack))],
                if (length(pics)) list(pictures = as.list(pics)), list(cards = cards)), auto_unbox = TRUE, pretty = TRUE), out)
 cat(length(cards), "cards ran and were written to", out, "\n")

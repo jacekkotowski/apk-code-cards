@@ -8,7 +8,7 @@ You choose what you study today, and the cards of the others stay away:
 
 | Subject | Cards | About |
 |---|---|---|
-| Tidyverse | 180 | handy functions, dplyr, tidyr, joins, window functions, moving windows (slider), text and patterns (stringr), factors (forcats), lists, files and many models (purrr), dates, gaps and sessions (lubridate), your own functions (`{{ }}`, `...`) |
+| Tidyverse | 202 | handy functions, dplyr, tidyr, joins, window functions, moving windows (slider), text and patterns (stringr), factors (forcats), lists, files and many models (purrr), dates, gaps and sessions (lubridate), your own functions (`{{ }}`, `...`) and how to check them (testthat), JSON from a web service (jsonlite), files too big for the memory (duckplyr) |
 | SQL | 45 | window functions in DuckDB: running totals, ranks and gaps; frames, shares and ties; joins that lose or double rows, `NULL`, `PIVOT`, `ASOF`, recursion |
 | DAX | 37 | `CALCULATE`; two fact tables of different level, such as sales by day and a budget by month; time: last year, a business year, 12 months, stock, new clients |
 | ggplot2 | 28 | what is worked out before anything is drawn; what is new since 3.5 and 4.0; what a picture does to the numbers |
