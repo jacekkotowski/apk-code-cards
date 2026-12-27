@@ -1,5 +1,5 @@
 # The R that runs the cards, package by package, so that every machine gives the same results. Installed by cards/r.sh.
-# Made on 2026-12-26 with micromamba 2.10.0 from conda-forge: R 4.6.2, dplyr 1.2.1, tidyr 1.3.2, stringr 1.6.0, forcats 1.0.1, purrr 1.2.2, slider 0.3.3, ggplot2 4.0.5, svglite 2.3.0, jsonlite 2.1.0, duckdb 2.0.1, rsample 1.3.2, recipes 1.4.0, parsnip 1.7.0, yardstick 1.5.0, workflows 1.3.0, tune 2.1.0, broom 1.0.13, plotly 4.12.1, leaflet 2.2.3, leaflet.providers 3.0.0, glmnet 5.0, ranger 0.18.0, workflowsets 1.1.1, finetune 1.3.0, themis 1.1.0, embed 1.2.2, timetk 2.9.1, DALEX 2.5.4, DALEXtra 2.3.1, flexclust 1.5.0, philentropy 0.10.1, mclust 6.1.4 and cluster (for tidyclust, which cards/r.sh takes from CRAN), lightgbm 4.7.0 and bonsai 0.5.0, xgboost 3.4.2 (the build without a graphics card), mirai 2.7.4, stringdist 0.9.17, kaleido-core 0.2.1 (draws the pictures of plotly and leaflet; without mathjax, which no card needs), and what they need.
+# Made on 2026-12-26 with micromamba 2.10.0 from conda-forge: R 4.6.2, dplyr 1.2.1, tidyr 1.3.2, stringr 1.6.0, forcats 1.0.1, purrr 1.2.2, slider 0.3.3, ggplot2 4.0.5, svglite 2.3.0, jsonlite 2.1.0, duckdb 2.0.1, rsample 1.3.2, recipes 1.4.0, parsnip 1.7.0, yardstick 1.5.0, workflows 1.3.0, tune 2.1.0, broom 1.0.13, plotly 4.12.1, leaflet 2.2.3, leaflet.providers 3.0.0, glmnet 5.0, ranger 0.18.0, workflowsets 1.1.1, finetune 1.3.0, themis 1.1.0, embed 1.2.2, timetk 2.9.1, DALEX 2.5.4, DALEXtra 2.3.1, flexclust 1.5.0, philentropy 0.10.1, mclust 6.1.4 and cluster (for tidyclust, which cards/r.sh takes from CRAN), lightgbm 4.7.0 and bonsai 0.5.0, xgboost 3.4.2 (the build without a graphics card), mirai 2.7.4, stringdist 0.9.17, kaleido-core 0.2.1 (draws the pictures of plotly and leaflet; without mathjax, which no card needs), and what they need. Added on 2026-12-27 without a change to the others (`micromamba install --freeze-installed`): duckplyr 1.2.2, testthat 3.3.2, mgcv 1.9-4, lmerTest 3.2-1, broom.mixed 0.2.9.7, earth 5.3.5. arrow is left out: it needs another libabseil than s2, which sf needs.
 # embed, uwot and stringdist are the builds for R 4.5, there is none for 4.6 yet; every card with them ran. Python is left out: only a part of nlopt that no card uses asks for it.
 # To renew it: micromamba create -c conda-forge with these names, then the address and the SHA-256 of each file in <env>/conda-meta/*.json; then read what changed in feed/.
 @EXPLICIT
@@ -371,3 +371,27 @@ https://conda.anaconda.org/conda-forge/linux-64/r-nanonext-1.10.4-r46hddc5280_1.
 https://conda.anaconda.org/conda-forge/noarch/r-bonsai-0.5.0-r46hacb3a79_0.conda#sha256:68dd9b58cd45a901ce47fb74402ff208ce46755cf8bb7edb48c0510ea22ec377
 https://conda.anaconda.org/conda-forge/noarch/r-mirai-2.7.4-r46hacb3a79_1.conda#sha256:5d3e9b0e2bcf31d9415641fc7ca7cf2658b1ed586ca30ece5e8752805633014b
 https://conda.anaconda.org/conda-forge/linux-64/r-stringdist-0.9.17-r45hddc5280_1.conda#sha256:bce5c409ba3b46377b19dd6fb66eff4d2cbd58f15a91f639ce4ded7d6dfe41fe
+https://conda.anaconda.org/conda-forge/linux-64/r-brio-1.1.5-r46hddc5280_3.conda#sha256:764e32fdc15e2f6cd018e39aaacd805f7fe04dfd4c8b909a595e50160fd64280
+https://conda.anaconda.org/conda-forge/noarch/r-broom.mixed-0.2.9.7-r46hacb3a79_1.conda#sha256:aba049f37933e4859d1fb5a0293e548143d4987f1280c69430c4a1e8165f128c
+https://conda.anaconda.org/conda-forge/noarch/r-callr-3.8.0-r46hacb3a79_0.conda#sha256:68814d6b617404eb890869f57adf2332b7a77f8567e407b82ff0ea6308b40139
+https://conda.anaconda.org/conda-forge/noarch/r-coda-0.19_4.1-r46hacb3a79_3.conda#sha256:3ea19f5a59bdb673315536e1635bda0aaf690296edf6c827b3af7be77d8afad8
+https://conda.anaconda.org/conda-forge/linux-64/r-collections-0.3.12-r46hddc5280_1.conda#sha256:2d99f87b599677a66e4bda0c55c15684322723b1ef7708fd6782f622b0fc24c3
+https://conda.anaconda.org/conda-forge/noarch/r-desc-1.4.3-r46hacb3a79_3.conda#sha256:77d4c220d4ac900cffe968077c5b48466e1151a5508ebde71be990cda2d3dacb
+https://conda.anaconda.org/conda-forge/linux-64/r-diffobj-0.3.10-r46hddc5280_1.conda#sha256:08611aeb17fc7b8ae13fee5f3000af85b171dab50f3f758f30799f8979d5d663
+https://conda.anaconda.org/conda-forge/noarch/r-duckplyr-1.2.2-r46hacb3a79_0.conda#sha256:e424e4914f24491cfa42fa881732aea5f0bb785a52bbe48e1e50110b79ed9568
+https://conda.anaconda.org/conda-forge/linux-64/r-earth-5.3.5-r46hf1ecf5c_1.conda#sha256:cc715835abf94b412fd9914e7c7decf9e2b72a0d41cb40b67396ae5cf0870738
+https://conda.anaconda.org/conda-forge/noarch/r-formula-1.2_6-r46hacb3a79_1.conda#sha256:9d70d5d26dd1f7a7b23996fdea1d2ac961585c8d5f7deed6394b31da42ca11c7
+https://conda.anaconda.org/conda-forge/noarch/r-lmertest-3.2_1-r46hacb3a79_1.conda#sha256:65f09eeb2469cb81198bb2202079b1b06336eeaabe2582560487d8e78319e64c
+https://conda.anaconda.org/conda-forge/linux-64/r-mgcv-1.9_4-r46h235e1a0_1.conda#sha256:54cd464e22d035b6855a76a9b31765b5548d9e2a2ac1c242b899dbe037308b02
+https://conda.anaconda.org/conda-forge/noarch/r-pkgbuild-1.4.8-r46hacb3a79_2.conda#sha256:e44cf3ce060ebe4780a85be6a92e0072ab49daeeac9f500708c53ce67f23eaec
+https://conda.anaconda.org/conda-forge/noarch/r-pkgload-1.5.3-r46hacb3a79_1.conda#sha256:3cd0f7db4d3544ed2bf94938df4ab3434b764dd534bffa64f261be458b367fa2
+https://conda.anaconda.org/conda-forge/noarch/r-plotmo-3.7.1-r46hacb3a79_1.conda#sha256:46d4de50e950edea09bf1c54124c99422449b98fed59df97ef60b6d9984a5a25
+https://conda.anaconda.org/conda-forge/noarch/r-plotrix-3.8_14-r46hacb3a79_1.conda#sha256:563aecbfc0ce71d5386e0fb3e1b431f3097cc7ca4b72cf642d376efe6a57da18
+https://conda.anaconda.org/conda-forge/noarch/r-praise-1.0.0-r46hacb3a79_1010.conda#sha256:85cd89c2b78549d19e65bc038384d3c17c38beadec33abd34a4ff2c233836f84
+https://conda.anaconda.org/conda-forge/linux-64/r-processx-3.10.0-r46hddc5280_1.conda#sha256:426679f3463237b43c2149681aabfbf593d2a52d555c196d15122abe3544eb21
+https://conda.anaconda.org/conda-forge/linux-64/r-ps-1.9.3-r46hddc5280_1.conda#sha256:1fe7b6467a8a6aa3e2b422d39e0c6104a9365a6d1645766c2353e05ed456f69a
+https://conda.anaconda.org/conda-forge/noarch/r-rematch2-2.1.2-r46hacb3a79_6.conda#sha256:2340c1f5676815974f8b4751ae26770ac5629726bf5f7dd4b56b00e46f56a2df
+https://conda.anaconda.org/conda-forge/noarch/r-rprojroot-2.1.2-r46hacb3a79_0.conda#sha256:0773875653f4f1e718a23a3b286bc1fad8c089fc77aedcb36b9043c3502d41df
+https://conda.anaconda.org/conda-forge/noarch/r-teachingdemos-2.13-r46hacb3a79_3.conda#sha256:58a9415db2cc3262f26eaf93ca70f0c8350852eb871b8c5c9430ae5c19b30d6b
+https://conda.anaconda.org/conda-forge/linux-64/r-testthat-3.3.2-r46hfa9885e_1.conda#sha256:875e2839f0b9ce64faf5e4baf4cb199dcad36ed2fc5ff1d923984d6c5a32eff1
+https://conda.anaconda.org/conda-forge/noarch/r-waldo-0.6.2-r46hacb3a79_2.conda#sha256:05076be4914eaa14ac2518d7750d5899b322182e4dae95db6dc6241f4f48c240

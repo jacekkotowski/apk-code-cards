@@ -71,7 +71,7 @@ engines$ggplot2 <- local({
       svg <- withCallingHandlers(draw(p, card$high %||% 190), warning = note, message = note)
       attr(p, "shown") <- c(list(svg = svg), if (length(said)) list(says = said[1])); known[[k]] <<- p; p
     },
-    show = function(v) attr(v, "shown"))
+    draw = draw, show = function(v) attr(v, "shown"))
 })
 
 # Power Query M. Its engine runs only on Windows, so as with DAX every result comes from a file, here results.json with one line for each query: ["the query", {what it gave}].
@@ -225,6 +225,17 @@ engines$leaflet <- local({
 engines$tidymodels <- local({
   n_of <- function(n, one) paste0(n, " ", one, if (n == 1) "" else "s")
   kind <- function(class) { k <- c(split = "a split", model_fit = "a fitted model", "\"lm\"" = "a fitted model", workflow = "a workflow", recipe = "a recipe", data.frame = "a table"); c(k[vapply(names(k), grepl, NA, class, fixed = TRUE)], "this")[[1]] }
+  # Hundreds of equal points become one path: a line without a length and with round ends is a point. A picture is five times smaller then.
+  dots <- function(x) {
+    one <- "<circle cx='([-0-9.]+)' cy='([-0-9.]+)' r='([0-9.]+)' style='stroke-width:([0-9.]+);(?:stroke:(#[0-9A-F]{6});)?(?:stroke-opacity:([0-9.]+);)?fill:(#[0-9A-F]{6})(?:;fill-opacity:\\6)?'/>"
+    part <- regmatches(x, gregexpr("<[^>]*>[^<]*", x))[[1]]; m <- regmatches(part, regexec(one, part, perl = TRUE)); out <- character(); last <- ""
+    for (i in seq_along(part)) {
+      k <- m[[i]]; if (!length(k) || nzchar(k[6]) && k[6] != k[8]) { out <- c(out, part[i]); last <- ""; next }
+      style <- paste0("stroke-width:", 2 * as.numeric(k[4]) + as.numeric(k[5]), ";stroke:", k[8]); d <- paste0("M", k[2], " ", k[3], "h0")
+      if (style == last) out[length(out)] <- sub("(<path d='[^']*)'", paste0("\\1", d, "'"), out[length(out)]) else out <- c(out, paste0("<path d='", d, "' style='", style, "'/>")); last <- style
+    }
+    paste(out, collapse = "")
+  }
   list(slow = TRUE, format = 2, na = "NA", logical = as.character, sep = " |>", arg = ",", whole = function(p) engines$R$whole(p), args = engines$R$args,
     run = function(card, lines) {
       env <- tables_of(unlist(card$setup)); e <- parse(text = as.character(lines)); if (length(e) != 1) stop("the code must be one expression (one pipeline), not ", length(e))
@@ -232,14 +243,28 @@ engines$tidymodels <- local({
         if (is.null(said)) said <<- sub("^! ", "", sub("\\s*\\n.*$", "", sub("(?s)^.*Caused by warning[^\\n]*\\n", "", cli::ansi_strip(conditionMessage(w)), perl = TRUE))); invokeRestart("muffleWarning") })   # dplyr puts the real one below its own
       if (!is.null(said)) attr(v, "says") <- said; v
     },
-    show = function(v) list(words =
+    show = function(v) if (inherits(v, "ggplot")) list(svg = dots(engines$ggplot2$draw(v, 190))) else list(words =
       if (inherits(v, "recipe")) if (!length(v$steps)) "a recipe without steps" else paste0("a recipe with ", n_of(length(v$steps), "step"), if (all(vapply(v$steps, `[[`, NA, "trained"))) ", trained" else ", not trained yet")
       else if (inherits(v, "workflow")) if (v$trained) "a workflow, fitted: the recipe and the model" else "a workflow, not fitted yet: the recipe and the model"
       else if (inherits(v, "model_fit") || inherits(v, "lm")) "a fitted model"
+      else if (inherits(v, "merMod")) "a fitted mixed model"
+      else if (inherits(v, "earth")) "a fitted MARS model"
+      else if (inherits(v, "cluster_spec")) "clusters, not fitted yet"
+      else if (inherits(v, "cluster_fit")) "fitted clusters"
       else if (inherits(v, "htest")) "the result of a test"
       else if (inherits(v, "rsplit")) paste("a split:", n_of(nrow(rsample::training(v)), "row"), "to train,", n_of(nrow(rsample::testing(v)), "row"), "to test")
       else stop("the result is not a table")),
-    start = function(dir) options(cli.width = 1000, device = function(...) grDevices::pdf(NULL)),                          # cli breaks no line of a warning then
+    start = function(dir) {
+      options(cli.width = 1000, device = function(...) grDevices::pdf(NULL))                                              # cli breaks no line of a warning then
+      if (!"ggplot2" %in% unlist(pack$packages)) return()
+      # A pack with curves: a picture may be a result too, drawn as in the ggplot2 packs. curve_of() is for `look`: the rows, and what the model says from `from` to `to`; the other columns stand at their mean.
+      old <- options("lifecycle_verbosity"); engines$ggplot2$start(dir); options(old)
+      assign("curve_of", function(m, d, x, y, by = NULL, from = min(d[[x]]), to = max(d[[x]]), point = 1.2) {
+        grid <- expand_grid(!!x := seq(from, to, length.out = 100), !!!if (length(by)) setNames(list(unique(d[[by]])), by)); for (n in setdiff(names(d), c(names(grid), y))) grid[[n]] <- if (is.numeric(d[[n]])) mean(d[[n]]) else d[[n]][1]
+        grid[[y]] <- as.numeric(predict(m, newdata = grid, type = "response")); a <- if (length(by)) aes(.data[[x]], .data[[y]], colour = .data[[by]]) else aes(.data[[x]], .data[[y]])
+        ggplot(d, a) + (if (length(by)) geom_point(size = point) else geom_point(size = point, colour = "grey60")) + (if (length(by)) geom_line(data = grid, linewidth = 1.2) else geom_line(data = grid, linewidth = 1.2, colour = "#2A78D6")) + labs(x = x, y = y, colour = by)
+      }, globalenv())
+    },
     unfinished = "At least one step has not been trained|Must select at least one item|argument \"(truth|estimate)\" is missing|for 'select' applied to an object of class .*model_fit",
     plain = function(m) {
       m <- sub("^(\u2716|\u2139|[x!*i]) ", "", cli::ansi_strip(m)); if (!is.na(x <- has(m, "required column is missing from `new_data`: ([A-Za-z_.]+)"))) return(paste("the new rows have no column", x))

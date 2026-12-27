@@ -162,7 +162,9 @@ build <- function(file) {
   tables <- ls(env); tables <- tables[order(vapply(tables, place, 0))]   # in the order the code names them: the left table of a join on the left
   other <- Filter(function(n) !is.data.frame(get(n, env)), tables)
   if (length(other)) { bad(id, "the setup makes ", paste(other, collapse = ", "), ", which is no table"); return(NULL) }
-  days <- if (report) Filter(length, lapply(setNames(nm = tables), function(n) E$calendar(n, get(n, env)))); tables <- setdiff(tables, names(days))   # a date table is told in a line, not shown
+  long <- unlist(c0$long); if (length(no <- setdiff(names(long), tables))) { bad(id, "long names ", paste(no, collapse = ", "), ", which the setup does not make"); return(NULL) }   # too many rows for a phone: told in a line, too
+  for (n in names(long)) if (nrow(get(n, env)) <= MAX_ROWS) bad(id, "table ", n, " is short enough to be shown")
+  days <- if (report) Filter(length, lapply(setNames(nm = tables), function(n) E$calendar(n, get(n, env)))); tables <- setdiff(tables, c(names(days), names(long)))   # a date table is told in a line, not shown
   if (report) { d <- do.call(c, unname(lapply(as.list(env), function(t) do.call(c, unname(Filter(function(x) inherits(x, "Date"), as.list(t))))))); E$date <<- if (length(d) && diff(range(d, na.rm = TRUE)) > 366) "%-d %b %y" else "%-d %b" }   # two years: a day needs its year
   data <- lapply(tables, function(n) c(list(name = n), table_of(get(n, env))))
   for (d in data) fits(id, paste0("table ", d$name), d)
@@ -177,7 +179,7 @@ build <- function(file) {
   for (i in seq_along(cut)) {
     given <- !nzchar(E$sep); k <- if (given) cut[[i]]$lines[[2]] else as.integer(names(cut)[i])
     v <- try_run(id, paste("step", i), c0, if (!given) join(cut[seq_len(i)]) else unlist(cut[[i]]$run %||% code)); if (is.null(v)) return(NULL)
-    if (!is.null(l <- c0$look[[as.character(k)]])) v <- tryCatch(suppressWarnings(eval(parse(text = l), list(out = v), globalenv())), error = function(e) { bad(id, "the look after line ", k, " failed: ", conditionMessage(e)); v })
+    if (!is.null(l <- c0$look[[as.character(k)]])) v <- tryCatch(suppressWarnings(eval(parse(text = l), c(list(out = v), as.list(env)), globalenv())), error = function(e) { bad(id, "the look after line ", k, " failed: ", conditionMessage(e)); v })
     t <- show(v); if (!is.null(t$cols)) fits(id, paste0("the table after line ", k), t)
     steps <- c(steps, list(c(list(line = k), if (given && is.null(E$steps)) list(from = cut[[i]]$lines[[1]]), list(note = (if (given && is.null(E$steps)) cut[[i]]$note else c0$notes[[as.character(k)]]) %||% ""), t)))
   }
@@ -204,7 +206,7 @@ build <- function(file) {
     c(list(label = w$label, code = as.list(wl), say = w$say), t)
   })
   if (length(whatif) < 1) bad(id, "needs at least one what if")
-  c(list(id = id, topic = c0$topic, title = c0$title, data = data), if (report) E$about(c0, unname(days)), list(code = as.list(code), ask = c0$ask,
+  c(list(id = id, topic = c0$topic, title = c0$title, data = data), if (report) E$about(c0, unname(days)), if (length(long)) list(model = lapply(names(long), function(n) { d <- get(n, env); paste0(n, ": ", paste(names(d), collapse = ", "), "; ", nrow(d), " rows, ", long[[n]]) })), list(code = as.list(code), ask = c0$ask,
          right = right, why = c0$why, wrong = wrong, steps = steps, whatif = whatif),
     if (!is.null(c0$write)) list(write = write_of(id, c0$write, c0, code)))
 }
