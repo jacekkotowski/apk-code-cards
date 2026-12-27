@@ -1,0 +1,24 @@
+# A trial, only on this branch: does Copilot run with the token GitHub gives every workflow, so that no secret is needed?
+name: try
+on:
+  push:
+    branches: [claude/friendly-babbage-c7fgzf]
+permissions: {}
+jobs:
+  builtin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      copilot-requests: write
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Copilot with the built-in token
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          npm install -g --no-fund --no-audit @github/copilot@1.0.129
+          mkdir t; cd t
+          timeout 300 copilot -p "Create the file answer.txt with the single word ready. Do nothing else." --allow-tool=write --deny-tool=shell --no-ask-user --disable-builtin-mcps; echo "exit $?"
+          ls -la; cat answer.txt
