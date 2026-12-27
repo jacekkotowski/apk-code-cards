@@ -9,9 +9,9 @@ for d in tests/bad/*/; do n=$(basename "$d"); q "bad-$n" "$d" "$T/bad-$n.json"; 
 node tests/bad_write.js "$T/goals"; q goals "$T/goals" "$T/goals.json"
 # "keep": a good card beside a refused one is still written, and only it.
 mkdir "$T/mix"; cp cards/tidyverse-1/pack.json cards/tidyverse-1/tv-001.json "$T/mix/"; sed 's/"tv-004"/"tv-002"/; s/"answer": "[^"]*"/"answer": "nothing_here"/' cards/tidyverse-1/tv-004.json > "$T/mix/tv-002.json"
-# plotly and leaflet measure their texts in a browser: another machine with other fonts has to give the same pictures.
+# plotly and leaflet measure their texts in a browser, and a package may draw with a theme of its own (naniar): another machine with other fonts has to give the same pictures.
 mkdir "$T/fonts"; cp "$(Rscript -e 'cat(dirname(dirname(R.home())))')/fonts/Inconsolata-Regular.ttf" "$T/fonts/"; echo "<fontconfig><dir>$T/fonts</dir><cachedir>$T/fonts</cachedir></fontconfig>" > "$T/fonts.conf"
-FONTCONFIG_FILE="$T/fonts.conf" q fonts cards/plotly-2 "$T/fonts.json"; FONTCONFIG_FILE="$T/fonts.conf" q maps cards/leaflet-2 "$T/maps.json"
+FONTCONFIG_FILE="$T/fonts.conf" q fonts cards/plotly-2 "$T/fonts.json"; FONTCONFIG_FILE="$T/fonts.conf" q maps cards/leaflet-2 "$T/maps.json"; FONTCONFIG_FILE="$T/fonts.conf" q gaps cards/naniar "$T/gaps.json"
 q mix "$T/mix" "$T/mix.json"; q keep "$T/mix" "$T/keep.json" keep
 # DAX: a measure that was changed has no result yet, and a result that no card asks for any more has to go; what stays keeps every digit that Power BI wrote.
 mkdir "$T/new" "$T/old"; cp cards/dax-1/*.json "$T/new/"; sed -i 's/Sold = SUM/Sold = MAX/' "$T/new/dax-001.json"; cp cards/dax-1/{pack,results,dax-006}.json "$T/old/"
@@ -22,7 +22,7 @@ for d in cards/*/; do n=$(basename "$d"); cat "$T/pack-$n.log"; ran "pack-$n" ||
   cmp "$T/$n.json" "feed/$n.json" || { echo "$n: the pack in feed/ is not what the code gives; run: bash cards/feed.sh"; F=1; }
 done
 node cards/feed_index.js check || F=1
-cmp "$T/fonts.json" feed/plotly-2.json && cmp "$T/maps.json" feed/leaflet-2.json && echo "plotly and leaflet: the same pictures with other fonts on the machine" || F=1
+cmp "$T/fonts.json" feed/plotly-2.json && cmp "$T/maps.json" feed/leaflet-2.json && cmp "$T/gaps.json" feed/naniar.json && echo "plotly, leaflet and naniar: the same pictures with other fonts on the machine" || F=1
 [ ! -e Rplots.pdf ] || { echo "a card has left Rplots.pdf behind"; F=1; }
 for d in tests/bad/*/; do n=$(basename "$d")
   if ran "bad-$n"; then echo "$d was accepted"; F=1

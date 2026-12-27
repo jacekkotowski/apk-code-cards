@@ -13,7 +13,7 @@ small_svg <- function(x) {
   for (i in seq_along(ids)) x <- gsub(ids[i], paste0("c", i), x, fixed = TRUE)
   x <- sub("<defs><clipPath id='c1'>.*?</defs>", "", x, perl = TRUE); x <- gsub("<g clip-path='url[(]#c1[)]'>(.*?)</g>", "\\1", x, perl = TRUE)
   x <- each(x, "<[^>]*>", function(tag) {
-    tag <- gsub(" textLength='[^']*'| lengthAdjust='[^']*'| xml:space='[^']*'| ?font-family: \"card\";| ?font-size: 15.00px;", "", tag, perl = TRUE)
+    tag <- gsub(" textLength='[^']*'| lengthAdjust='[^']*'| xml:space='[^']*'| ?font-family: \"(card|sans)\";| ?font-size: 15.00px;", "", tag, perl = TRUE)
     tag <- gsub("(stroke-width: [0-9.]+; )?stroke: none;( stroke-linecap: butt;)?( stroke-linejoin: miter;)?", "stroke: none;", tag)
     tag <- vapply(tag, each, "", "(?<![#A-Za-z0-9.])-?[0-9]+\\.[0-9]+", function(n) sub("^-0$", "0", vapply(round(as.numeric(n), 1), format, "")), USE.NAMES = FALSE)
     gsub(" (/?>|')", "\\1", gsub(" style=''", "", gsub(";?'", "'", gsub("([;:]) ", "\\1", tag))))

@@ -55,7 +55,8 @@ engines$ggplot2 <- local({
   known <- list()
   look <- new.env(parent = globalenv())                                       # the complete themes, at the phone's size
   draw <- function(p, high) {
-    f <- file.path(dirname(dirname(R.home())), "fonts"); s <- svglite::svgstring(width = 328 / 72, height = high / 72, pointsize = 12, user_fonts = list(card = list(plain = file.path(f, "Ubuntu-R.ttf"), bold = file.path(f, "Ubuntu-B.ttf"))))
+    f <- file.path(dirname(dirname(R.home())), "fonts"); f <- list(plain = file.path(f, "Ubuntu-R.ttf"), bold = file.path(f, "Ubuntu-B.ttf"))
+    s <- svglite::svgstring(width = 328 / 72, height = high / 72, pointsize = 12, user_fonts = list(card = f, sans = f))   # sans: the plots that a package draws with a theme of its own
     # geom_raster() would be a photo inside the picture, and the app cannot turn its greys around in dark mode as it does with the legend.
     for (l in p$layers) if (inherits(l$geom, "GeomRaster")) l$geom <- ggplot2::GeomTile
     print(p); dev.off(); small_svg(as.character(s()))
