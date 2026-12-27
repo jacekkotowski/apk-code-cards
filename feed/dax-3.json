@@ -120,7 +120,40 @@
             "    -1, YEAR)",
             ")"
           ],
-          "why": "130 is the whole of 2025. PARALLELPERIOD gives full years, whatever the row is."
+          "why": "130 is the whole of 2025. PARALLELPERIOD gives full years, whatever the row is.",
+          "cols": [
+            "Month",
+            "Sold",
+            "LY"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              "20",
+              "130"
+            ],
+            [
+              "2026-02",
+              "blank",
+              "130"
+            ],
+            [
+              "2026-03",
+              "50",
+              "130"
+            ],
+            [
+              "Total",
+              "70",
+              "130"
+            ]
+          ],
+          "num": [
+            false,
+            true,
+            true
+          ],
+          "groups": []
         }
       ],
       "steps": [
@@ -1439,26 +1472,6 @@
               "12"
             ],
             [
-              "2026-09",
-              "blank",
-              "12"
-            ],
-            [
-              "2026-10",
-              "blank",
-              "12"
-            ],
-            [
-              "2026-11",
-              "blank",
-              "12"
-            ],
-            [
-              "2026-12",
-              "blank",
-              "12"
-            ],
-            [
               "Total",
               "42",
               "12"
@@ -1496,26 +1509,6 @@
             [
               "2026-08",
               "7",
-              "42"
-            ],
-            [
-              "2026-09",
-              "blank",
-              "42"
-            ],
-            [
-              "2026-10",
-              "blank",
-              "42"
-            ],
-            [
-              "2026-11",
-              "blank",
-              "42"
-            ],
-            [
-              "2026-12",
-              "blank",
               "42"
             ],
             [
@@ -1584,26 +1577,6 @@
                 "12"
               ],
               [
-                "2026-09",
-                "blank",
-                "12"
-              ],
-              [
-                "2026-10",
-                "blank",
-                "12"
-              ],
-              [
-                "2026-11",
-                "blank",
-                "12"
-              ],
-              [
-                "2026-12",
-                "blank",
-                "12"
-              ],
-              [
                 "Total",
                 "42",
                 "12"
@@ -1648,26 +1621,6 @@
                 "7"
               ],
               [
-                "2026-09",
-                "blank",
-                "7"
-              ],
-              [
-                "2026-10",
-                "blank",
-                "7"
-              ],
-              [
-                "2026-11",
-                "blank",
-                "7"
-              ],
-              [
-                "2026-12",
-                "blank",
-                "7"
-              ],
-              [
                 "Total",
                 "42",
                 "7"
@@ -1709,26 +1662,6 @@
               [
                 "2026-08",
                 "7",
-                "42"
-              ],
-              [
-                "2026-09",
-                "blank",
-                "42"
-              ],
-              [
-                "2026-10",
-                "blank",
-                "42"
-              ],
-              [
-                "2026-11",
-                "blank",
-                "42"
-              ],
-              [
-                "2026-12",
-                "blank",
                 "42"
               ],
               [
@@ -2645,11 +2578,9 @@
       "code": [
         "Sum12 = CALCULATE(",
         "  [Sold],",
-        "  DATESINPERIOD(",
-        "    Dates[Day],",
+        "  DATESINPERIOD(Dates[Day],",
         "    MAX(Dates[Day]),",
-        "    -12, MONTH",
-        "  )",
+        "    -12, MONTH)",
         ")"
       ],
       "ask": "In a table by Month for January to March 2026, what is Sum12 for 2026-03?",
@@ -2746,7 +2677,7 @@
       ],
       "steps": [
         {
-          "line": 7,
+          "line": 5,
           "from": 3,
           "note": "For 2026-03: 12 whole months, the row's own month among them.",
           "cols": [
