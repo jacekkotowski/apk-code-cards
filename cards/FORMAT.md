@@ -47,7 +47,10 @@ A pack in any other language than `R` has format 2, and only version 0.5 or late
 |---|---|
 | `relations` | `[{from: "Product[Item]", to: "Sales[Item]"}]`: the filter goes from the first table to the second, 1 to \*. Optional: `many: true` (\* to \*), `both: true` (in both directions), `active: false` |
 | `measures` | The measures that are given, one text each; they stand grey above the code |
-| `visual` | `{by: ["Product[Kind]"], show: ["Sold"], slicer: ["TREATAS({\"food\"}, Product[Kind])"]}`: the columns of the table, other measures beside this one, filters from outside. A wrong choice, a what if or a goal may have its own `visual` and `relations` |
+| `visual` | `{by: ["Product[Kind]"], show: ["Sold"], slicer: ["TREATAS({\"food\"}, Product[Kind])"]}`: the columns of the table, other measures beside this one, filters from outside. A wrong choice, a what if or a goal may have its own `visual`, `relations` and `marked` |
+| `marked` | Optional: `"Dates[Day]"`, the table is marked as a date table by this column |
+
+A date table has a row for every day, so it is not shown: a table of more than 10 rows whose first column is days without a gap becomes a line above the measure ("Dates: Day, Month; a row for every day, 1 January 2025 to 31 December 2026"). When the days of a card cover more than a year, they are shown with their year.
 
 The results cannot be made here: only the engine inside Power BI Desktop runs DAX, and that needs Windows. They are kept in `results.json` beside the cards, one line for each query. When a card is new or changed: `Rscript cards/run.R` adds its queries to that file and refuses the pack; commit and push it (any branch); `bash cards/dax.sh` waits for GitHub's Windows machine and writes the results; then `bash cards/feed.sh` and push again. `.github/workflows/dax.yml` runs all queries once more on every such push and is red when Power BI gives something else.
 
