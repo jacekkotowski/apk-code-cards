@@ -658,7 +658,7 @@
             "  collect()"
           ],
           "say": "Now it stops: the first file promises a tip that the second one does not have. So the order of the files decides between an error and silence.",
-          "stop": "getQueryResult: Error evaluating duckdb query: Invalid Input Error: Schema mismatch between globbed files"
+          "stop": "schema mismatch between globbed files"
         }
       ]
     },

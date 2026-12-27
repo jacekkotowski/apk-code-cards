@@ -43,6 +43,7 @@ engines$R <- list(
     if (!is.na(x <- has(m, 'formal argument "([^"]+)" matched by multiple'))) return(paste(x, "is given twice"))
     if (!is.na(x <- has(m, 'Names must be unique[^"]*"([^"]+)"'))) return(paste("two columns would be called", x))
     if (grepl("`...` can't be empty", m, fixed = TRUE)) return("there is no condition")
+    m <- sub("^GetQueryResult: Error evaluating duckdb query: ([A-Z]\\w+ )*Error: ", "", m)   # duckplyr names three places before the reason
     if (grepl("Can't convert .* <character> to match type of .* <factor", m)) return("a factor does not take a text that is none of its levels")
     in_words(m)
   })

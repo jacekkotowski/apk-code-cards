@@ -113,7 +113,7 @@
    "file": "big-files.json",
    "title": "Big files with duckplyr",
    "cards": 6,
-   "sha256": "c3c65ddc00b7572ad6891b15d2d0b3f4dbf778ee1fa8c0fa9dbf55d0e03033bf"
+   "sha256": "d8d34b5ddcfef9c16f1b5ab0f96d166556bd0a1226643539404a0bee03ddb8b0"
   },
   {
    "file": "sql-1.json",
