@@ -35,7 +35,7 @@ Refused by `run.R`: code that fails or warns, a setup that makes something else 
 | `ggplot2` | one plot, `+` at the line's end | the result is a picture; a warning is shown under it |
 | `plotly` | one chart: `plot_ly()` with `\|>` at the line's end, `subplot()` or `ggplotly()` | the result is a picture; `touch` |
 | `leaflet` | one map: `leaflet()` with `\|>` at the line's end | the result is a picture; `touch` |
-| `tidymodels` | one pipeline | a recipe, a model, a workflow or a split is shown in words, a plot as a picture; a warning is shown under the result |
+| `tidymodels` | one pipeline | a recipe, a model, a workflow, a split or a plan of pointblank is shown in words, checks that have run as a table (check, column or part, rows, pass), a plot as a picture; a warning is shown under the result |
 
 A pack in any other language than `R` has format 2, and only version 0.5 or later of the app shows it; `M` has format 3 and needs 0.6. Older versions pass over them.
 

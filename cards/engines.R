@@ -56,6 +56,8 @@ engines$ggplot2 <- local({
   look <- new.env(parent = globalenv())                                       # the complete themes, at the phone's size
   draw <- function(p, high) {
     f <- file.path(dirname(dirname(R.home())), "fonts"); s <- svglite::svgstring(width = 328 / 72, height = high / 72, pointsize = 12, user_fonts = list(card = list(plain = file.path(f, "Ubuntu-R.ttf"), bold = file.path(f, "Ubuntu-B.ttf"))))
+    # geom_raster() would be a photo inside the picture, and the app cannot turn its greys around in dark mode as it does with the legend.
+    for (l in p$layers) if (inherits(l$geom, "GeomRaster")) l$geom <- ggplot2::GeomTile
     print(p); dev.off(); small_svg(as.character(s()))
   }
   list(format = 2, na = "NA", logical = as.character, sep = " +", arg = ",", whole = function(p) engines$R$whole(p), args = engines$R$args,
@@ -237,6 +239,8 @@ engines$leaflet <- local({
 engines$tidymodels <- local({
   n_of <- function(n, one) paste0(n, " ", one, if (n == 1) "" else "s")
   kind <- function(class) { k <- c(split = "a split", model_fit = "a fitted model", "\"lm\"" = "a fitted model", workflow = "a workflow", recipe = "a recipe", data.frame = "a table"); c(k[vapply(names(k), grepl, NA, class, fixed = TRUE)], "this")[[1]] }
+  # An agent of pointblank after interrogate(), as a table: each check, the rows it looked at and how many passed.
+  asked <- function(v) { d <- v$validation_set; one <- vapply(d$column, function(x) paste(unlist(x), collapse = ", "), ""); part <- d$seg_val; tibble::tibble(check = d$assertion_type, !!!if (any(nzchar(one) & one != "NA") && all(is.na(part))) list(column = one), !!!if (!all(is.na(part))) list(part = part), rows = d$n, pass = d$n_passed) }
   # Hundreds of equal points become one path: a line without a length and with round ends is a point. A picture is five times smaller then.
   dots <- function(x) {
     one <- "<circle cx='([-0-9.]+)' cy='([-0-9.]+)' r='([0-9.]+)' style='stroke-width:([0-9.]+);(?:stroke:(#[0-9A-F]{6});)?(?:stroke-opacity:([0-9.]+);)?fill:(#[0-9A-F]{6})(?:;fill-opacity:\\6)?'/>"
@@ -255,7 +259,7 @@ engines$tidymodels <- local({
         if (is.null(said)) said <<- sub("^! ", "", sub("\\s*\\n.*$", "", sub("(?s)^.*Caused by warning[^\\n]*\\n", "", cli::ansi_strip(conditionMessage(w)), perl = TRUE))); invokeRestart("muffleWarning") })   # dplyr puts the real one below its own
       if (!is.null(said)) attr(v, "says") <- said; v
     },
-    show = function(v) if (inherits(v, "ggplot")) list(svg = dots(engines$ggplot2$draw(v, 190))) else list(words =
+    show = function(v) if (inherits(v, "ggplot")) list(svg = dots(engines$ggplot2$draw(v, 190))) else if (inherits(v, "ptblank_agent") && length(v$time_start)) table_of(asked(v)) else list(words =
       if (inherits(v, "recipe")) if (!length(v$steps)) "a recipe without steps" else paste0("a recipe with ", n_of(length(v$steps), "step"), if (all(vapply(v$steps, `[[`, NA, "trained"))) ", trained" else ", not trained yet")
       else if (inherits(v, "workflow")) if (v$trained) "a workflow, fitted: the recipe and the model" else "a workflow, not fitted yet: the recipe and the model"
       else if (inherits(v, "model_fit") || inherits(v, "lm")) "a fitted model"
@@ -263,7 +267,9 @@ engines$tidymodels <- local({
       else if (inherits(v, "earth")) "a fitted MARS model"
       else if (inherits(v, "cluster_spec")) "clusters, not fitted yet"
       else if (inherits(v, "cluster_fit")) "fitted clusters"
+      else if (inherits(v, "ptblank_agent")) if (nrow(v$validation_set)) paste0("a plan with ", n_of(nrow(v$validation_set), "check"), ", not run yet") else "a plan without checks"
       else if (inherits(v, "htest")) "the result of a test"
+      else if (inherits(v, "power.htest")) "the size of a test"
       else if (inherits(v, "rsplit")) paste("a split:", n_of(nrow(rsample::training(v)), "row"), "to train,", n_of(nrow(rsample::testing(v)), "row"), "to test")
       else stop("the result is not a table")),
     start = function(dir) {

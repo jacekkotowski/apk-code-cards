@@ -116,6 +116,18 @@
    "sha256": "d8d34b5ddcfef9c16f1b5ab0f96d166556bd0a1226643539404a0bee03ddb8b0"
   },
   {
+   "file": "naniar.json",
+   "title": "Missing values with naniar",
+   "cards": 12,
+   "sha256": "905003d8b3e090d0691adf27fbb042cd4b72e7903be39c31480f13ea12d78a35"
+  },
+  {
+   "file": "pointblank.json",
+   "title": "Checking data with pointblank",
+   "cards": 12,
+   "sha256": "8a3afb3c77e007a627cb89c00b5246b770ddc1782a33f89da3085f2d15a8799d"
+  },
+  {
    "file": "sql-1.json",
    "title": "Window functions",
    "cards": 15,
@@ -318,6 +330,12 @@
    "title": "What a model’s numbers say",
    "cards": 15,
    "sha256": "e14b85fcce6e10c15a93feeba39d309b86a15795c217c826a7ecdc725bf17d94"
+  },
+  {
+   "file": "abtest-1.json",
+   "title": "A/B tests",
+   "cards": 17,
+   "sha256": "bd522c562b91c3038455dc82ba9da432ef12bb1f7a01692d6e005561e180b575"
   },
   {
    "file": "gam-1.json",
